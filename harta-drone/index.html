@@ -1066,7 +1066,7 @@ button:disabled { opacity: .45; cursor: default; }
                  info: 'Zone pentru drone lângă aeroporturi și aerodromuri. Contactezi turnul de control înainte.' },
     ctrlive:   { name: 'CTR – zona de control a aeroportului', c: '--z-ctrlive', on: false, tag: 'CTR · aeroport', dash: true,
                  info: 'Spațiul aerian controlat din jurul aeroporturilor (ROMATSA). În categoria „deschisă” zbori până la 120 m, cu informare la turn.' },
-    notamabil: { name: 'Activabile prin NOTAM', c: '--z-notamabil', on: false, tag: 'Militar · NOTAM',
+    notamabil: { name: 'Zone militare activabile prin NOTAM', c: '--z-notamabil', on: true, tag: 'Militar · NOTAM',
                  info: 'Zone militare care se activează prin NOTAM (anunț temporar pentru piloți). Cât sunt active, ai nevoie de autorizare.' },
     notam:     { name: 'Activate prin NOTAM acum', c: '--z-notam', on: true, tag: 'NOTAM',
                  info: 'NOTAM = anunț temporar pentru piloți. Restricții valabile la data descărcării sau mai târziu: respecți textul NOTAM în intervalul lui.' },
@@ -1323,6 +1323,16 @@ button:disabled { opacity: .45; cursor: default; }
       pendMine.forEach(m => items.push(`Cererea ${m.cod}, zbor nr. ${m.zbor}: așteaptă avizul MApN.`)); items.push('Nu zbura aici până nu primești avizul pe aerofoto.'); }
     else if (needsAviz && mine.length) { cls = 'warn'; title = 'Avizul tău nu e valabil azi'; mine.forEach(m => items.push(`Aviz ${m.cod}, zbor nr. ${m.zbor}: valabil ${m.from}–${m.to}`)); }
     else if (needsAviz) { cls = 'warn'; title = 'Pentru filmare îți trebuie aviz MApN'; items.push('Locul nu e în niciunul dintre perimetrele tale aprobate.'); }
+    const conds = [];
+    rest.filter(h => h.cat === 'notamabil').forEach(z => conds.push(`${z.id}: zonă militară. Când e activată prin NOTAM nu zbori fără autorizare: în ziua zborului verifici pe harta ROMATSA dacă e activă.`));
+    rest.filter(h => h.cat === 'aip' && !/^LR(P|R3)/i.test(h.id) && startsAtGround(h.lo)).forEach(z => conds.push(`${z.id}: ${todo(z)}`));
+    rest.filter(h => h.cat === 'ctrlive').forEach(z => conds.push(`${z.id}: zona aeroportului. Trimiți o informare la turnul de control înainte de zbor.`));
+    if (rest.some(h => h.cat === 'border30')) conds.push('Zona de frontieră (30 km): anunți Poliția de Frontieră cu cel puțin o oră înainte.');
+    if (conds.length) {
+      if (title === 'Nicio zonă restricționată aici') { title = 'Poți zbura, dar cu condiții'; items = []; }
+      if (cls === 'ok') cls = 'warn';
+      items.push(...conds);
+    }
     if (cls === 'ok' && !needsAviz) items.push(`După ${DATE_TXT}. Se aplică regulile generale ale categoriei „deschise”.`);
     if (validMine.length && (other.length || activeNotam.length)) items.unshift(`Ești în avizul ${validMine.map(m => m.cod + ' / zbor ' + m.zbor).join(', ')}, dar:`);
     const head = `<div class="verdict ${cls}"><strong>${title}</strong><ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
