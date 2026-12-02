@@ -727,6 +727,7 @@ button:focus-visible, input:focus-visible, label.layer:focus-within { outline: 2
 .lim { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 13.5px; }
 .lim dt { color: var(--muted); } .lim dd { margin: 0; }
 .todo { font-size: 14px; }
+.hit .what { color: var(--muted); font-size: 13px; margin: -2px 0 0; }
 .contact { font-family: var(--font-mono); font-size: 12px; background: var(--bg); border-radius: 6px; padding: 6px 8px; overflow-wrap: anywhere; user-select: all; }
 pre.notam { font-family: var(--font-mono); font-size: 11.5px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; background: var(--bg); padding: 8px; border-radius: 6px; max-height: 180px; overflow: auto; }
 .empty { color: var(--muted); font-size: 14px; border: 1px dashed var(--line); border-radius: 10px; padding: 14px; }
@@ -741,7 +742,7 @@ label.layer input { margin: 3px 0 0; accent-color: var(--accent); }
 .count { font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding-top: 2px; }
 details { border-top: 1px solid var(--line); padding-top: 12px; }
 summary { cursor: pointer; font-family: var(--font-head); font-weight: 600; font-size: 15px; }
-.gloss { display: grid; grid-template-columns: 64px 1fr; gap: 6px 10px; font-size: 13.5px; margin-top: 10px; }
+.gloss { display: grid; grid-template-columns: 76px 1fr; gap: 6px 10px; font-size: 13.5px; margin-top: 10px; }
 .gloss dt { font-family: var(--font-mono); font-weight: 600; } .gloss dd { margin: 0; color: var(--ink); }
 .seg { display: flex; flex: none; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .seg button { border: 0; border-radius: 0; font-size: 12.5px; padding: 6px 9px; background: var(--panel); color: var(--muted); }
@@ -935,12 +936,23 @@ button:disabled { opacity: .45; cursor: default; }
     </section>
 
     <details>
-      <summary>Cum citești înălțimile zonelor</summary>
+      <summary>Ce înseamnă prescurtările</summary>
       <dl class="gloss">
+        <dt>UAS</dt><dd>Dronă („unmanned aircraft system”, aeronavă fără pilot la bord).</dd>
+        <dt>RZ</dt><dd>Zonă restricționată pentru drone („restricted zone”), cu numărul ei de pe harta ROMATSA. Ex.: RZ 570 = tot Bucureștiul.</dd>
+        <dt>MApN</dt><dd>Ministerul Apărării Naționale. Dă avizul de filmare cu drona, pe aerofoto.mapn.ro.</dd>
+        <dt>ROMATSA</dt><dd>Administrația română a serviciilor de trafic aerian. Publică harta oficială a zonelor pentru drone.</dd>
+        <dt>AIP</dt><dd>Cartea oficială a aviației române, cu zonele valabile pentru toate aeronavele.</dd>
+        <dt>LRR LRP LRD</dt><dd>Coduri de zone din AIP. LR = România; R = restricționată, P = interzisă, D = periculoasă (parașutism, planoare).</dd>
+        <dt>CTR</dt><dd>Zona controlată din jurul unui aeroport, unde dirijează turnul de control.</dd>
+        <dt>NOTAM</dt><dd>Anunț temporar pentru piloți: o zonă închisă sau limitată pentru o perioadă.</dd>
+        <dt>CNCAN</dt><dd>Comisia Națională pentru Controlul Activităților Nucleare (zone ca Cernavodă, Măgurele).</dd>
+        <dt>AACR</dt><dd>Autoritatea Aeronautică Civilă Română.</dd>
+        <dt>VFR</dt><dd>Zbor „la vedere” al avioanelor și elicopterelor.</dd>
         <dt>GND</dt><dd>Zona începe de la sol, deci și drona ta e în ea.</dd>
         <dt>AGL</dt><dd>Înălțime față de sol. Limita ta, în categoria „deschisă”, e 120 m AGL.</dd>
         <dt>AMSL</dt><dd>Față de nivelul mării. Bucureștiul e la aprox. 70 m, deci „2000 ft AMSL” ≈ 610 m ≈ 540 m deasupra solului.</dd>
-        <dt>FL</dt><dd>Nivel de zbor, în sute de picioare: FL105 ≈ 3.200 m. E plafonul zonei, nu limita ta.</dd>
+        <dt>FL</dt><dd>Nivel de zbor („flight level”), în sute de picioare: FL105 = 10.500 ft ≈ 3.200 m. E plafonul zonei, nu limita ta.</dd>
         <dt>ft</dt><dd>Picioare: 1 ft = 0,3048 m.</dd>
         <dt>H24</dt><dd>Activă non-stop.</dd>
       </dl>
@@ -1042,22 +1054,22 @@ button:disabled { opacity: .45; cursor: default; }
                  info: 'Zone pe care ți le propun pentru cereri viitoare. Nu sunt aprobate: le folosești ca punct de plecare în planificator.' },
     mine:      { name: 'Avizele mele', c: '--z-mine', on: true, tag: 'Aviz MApN',
                  info: 'Perimetrele aprobate în avizele tale. Înăuntru ai voie să filmezi, în perioada avizului, cu regulile categoriei „deschise”.' },
-    uas:       { name: 'Zone restricționate UAS', c: '--z-uas', on: true, tag: 'Zonă UAS · MApN',
+    uas:       { name: 'Zone restricționate pentru drone', c: '--z-uas', on: true, tag: 'Zonă drone · MApN',
                  info: 'Zone pentru drone stabilite la cererea instituțiilor. Cele cu contact aerofoto@mapn.ro cer aviz MApN pentru acces și filmare.' },
-    aip:       { name: 'Zone restricționate permanent (AIP)', c: '--z-aip', on: true, tag: 'Zonă AIP',
-                 info: 'Zone publicate în AIP România pentru toate aeronavele: LRP interzisă, LRR restricționată, LRD periculoasă.' },
+    aip:       { name: 'Zone restricționate permanent (AIP)', c: '--z-aip', on: true, tag: 'Zonă din AIP',
+                 info: 'Zone publicate în AIP, cartea oficială a aviației române, pentru toate aeronavele: LRP interzisă, LRR restricționată, LRD periculoasă.' },
     cncan:     { name: 'Zone nucleare (CNCAN)', c: '--z-cncan', on: true, tag: 'CNCAN',
                  info: 'În jurul instalațiilor nucleare. Zbori doar cu acordul CNCAN.' },
     economie:  { name: 'Zone Ministerul Economiei', c: '--z-economie', on: true, tag: 'Economie',
                  info: 'Obiective ale industriei de apărare. Ceri acordul la adresa din contact.' },
     ctr:       { name: 'Lângă aeroporturi (ROMATSA)', c: '--z-ctr', on: true, tag: 'Aeroport',
                  info: 'Zone pentru drone lângă aeroporturi și aerodromuri. Contactezi turnul de control înainte.' },
-    ctrlive:   { name: 'CTR – zona de control a aeroportului', c: '--z-ctrlive', on: false, tag: 'CTR', dash: true,
+    ctrlive:   { name: 'CTR – zona de control a aeroportului', c: '--z-ctrlive', on: false, tag: 'CTR · aeroport', dash: true,
                  info: 'Spațiul aerian controlat din jurul aeroporturilor (ROMATSA). În categoria „deschisă” zbori până la 120 m, cu informare la turn.' },
     notamabil: { name: 'Activabile prin NOTAM', c: '--z-notamabil', on: false, tag: 'Militar · NOTAM',
-                 info: 'Zone militare care se activează prin NOTAM. Cât sunt active, ai nevoie de autorizare.' },
+                 info: 'Zone militare care se activează prin NOTAM (anunț temporar pentru piloți). Cât sunt active, ai nevoie de autorizare.' },
     notam:     { name: 'Activate prin NOTAM acum', c: '--z-notam', on: true, tag: 'NOTAM',
-                 info: 'Restricții temporare valabile la data descărcării sau mai târziu. Respecți textul NOTAM în intervalul lui.' },
+                 info: 'NOTAM = anunț temporar pentru piloți. Restricții valabile la data descărcării sau mai târziu: respecți textul NOTAM în intervalul lui.' },
     border30:  { name: 'Frontiera – 30 km', c: '--z-border', on: true, tag: 'Frontieră', dash: true,
                  info: 'În zona de 30 km de la graniță anunți Poliția de Frontieră cu cel puțin o oră înainte.' },
   };
@@ -1069,35 +1081,52 @@ button:disabled { opacity: .45; cursor: default; }
     const t = s.toUpperCase().replace(/\s+/g, ' ').trim();
     let m;
     if (t === 'GND' || t === 'SFC') return 'de la sol';
-    if ((m = t.match(/^FL ?(\d+)/))) return `${s} ≈ ${Math.round(+m[1] * 100 * 0.3048).toLocaleString('ro-RO')} m deasupra nivelului mării`;
+    if ((m = t.match(/^FL ?(\d+)/))) return `≈ ${Math.round(+m[1] * 100 * 0.3048).toLocaleString('ro-RO')} m deasupra nivelului mării (${s})`;
     if ((m = t.match(/(\d+) ?M AGL/))) return `${m[1]} m față de sol`;
-    if ((m = t.match(/(\d+) ?FT ?(AMSL|QNH)/)) || (m = t.match(/ALT (\d+) ?FT/))) return `${s} ≈ ${Math.round(+m[1] * 0.3048).toLocaleString('ro-RO')} m deasupra nivelului mării`;
-    if ((m = t.match(/(\d+) ?FT/))) return `${s} ≈ ${Math.round(+m[1] * 0.3048).toLocaleString('ro-RO')} m`;
+    if ((m = t.match(/(\d+) ?FT ?(AMSL|QNH)/)) || (m = t.match(/ALT (\d+) ?FT/))) return `≈ ${Math.round(+m[1] * 0.3048).toLocaleString('ro-RO')} m deasupra nivelului mării (${s})`;
+    if ((m = t.match(/(\d+) ?FT/))) return `≈ ${Math.round(+m[1] * 0.3048).toLocaleString('ro-RO')} m (${s})`;
     return s;
   }
   const startsAtGround = s => /^(GND|SFC)$/i.test((s || '').trim());
+  // the ceiling, with a hint when it is far above the 120 m a drone may fly
+  function limHi(s) {
+    const t = (s || '').toUpperCase(); let m, ft = null;
+    if ((m = t.match(/^FL ?(\d+)/))) ft = +m[1] * 100;
+    else if ((m = t.match(/(\d+) ?FT/))) ft = +m[1];
+    return lim(s) + (ft !== null && ft * 0.3048 >= 400 ? ' · mult peste cei 120 m ai dronei' : '');
+  }
+  // one line in plain words: what the zone's code means
+  function what(z) {
+    const id = (z.id || '').toUpperCase();
+    let m;
+    if ((m = id.match(/^RZ ?(\d+)/))) return `Zonă restricționată pentru drone nr. ${m[1]} (RZ = „restricted zone”) de pe harta oficială ROMATSA.`;
+    if ((m = id.match(/^LR([RPD])(\d+)/))) return `Cod din AIP, cartea oficială a aviației: LR = România, ${m[1]} = ${{ R: 'restricționată', P: 'interzisă', D: 'periculoasă' }[m[1]]}, nr. ${m[2]}.`;
+    if (/CTR/.test(id)) return 'CTR = zona controlată din jurul aeroportului, unde dirijează turnul de control.';
+    return '';
+  }
+  const whatLine = z => { const w = what(z); return w ? `<p class="what">${esc(w)}</p>` : ''; };
 
   // what to do, per zone
   function todo(z) {
     const c = z.contact || '';
     if (z.cat === 'uas') {
-      if (/aerofoto@mapn\.ro/i.test(c)) return 'Pentru acces și pentru filmare sau fotografiere îți trebuie aviz MApN, cerut pe aerofoto.mapn.ro (cel puțin 7 zile lucrătoare înainte; 12 în București).';
+      if (/aerofoto@mapn\.ro/i.test(c)) return 'Pentru acces și pentru filmare sau fotografiere îți trebuie aviz de la MApN (Ministerul Apărării), cerut pe aerofoto.mapn.ro (cel puțin 7 zile lucrătoare înainte; 12 în București).';
       return 'Ceri acordul la contactul de mai jos înainte de zbor.';
     }
     if (z.cat === 'ctr') return 'Zonă lângă aeroport, de la sol. Contactezi turnul de control (datele de mai jos) înainte de zbor și respecți ce îți spun.';
     if (z.cat === 'notamabil') return 'Când zona e activată prin NOTAM, ai nevoie de autorizare. Verifici NOTAM-urile în ziua zborului; dacă nu e activă, restricția nu se aplică.';
-    if (z.cat === 'cncan') return 'Nu zbori fără acordul CNCAN, oricare ar fi avizul MApN.';
+    if (z.cat === 'cncan') return 'Nu zbori fără acordul CNCAN (Comisia pentru Controlul Activităților Nucleare), oricare ar fi avizul MApN.';
     if (z.cat === 'economie') return 'Nu zbori fără acordul Ministerului Economiei (adresa de mai jos).';
     if (z.cat === 'aip') {
       const id = (z.id || '').toUpperCase();
-      if (id.startsWith('LRR3')) return 'Are același contur ca RZ 570 București: pentru filmare te acoperă avizul MApN de pe aerofoto.';
+      if (id.startsWith('LRR3')) return 'Are același contur ca zona pentru drone RZ 570 București: pentru filmare te acoperă avizul MApN de pe aerofoto.';
       if (id.startsWith('LRP')) return 'Zonă interzisă: nu zbori. Pătrunderea într-o zonă interzisă e infracțiune (Codul aerian, art. 117).';
       if (id.startsWith('LRD')) return startsAtGround(z.lo) ? 'Zonă periculoasă (parașutism, planoare), activă ziua. Nu zbori cât e activă.' : `Zonă periculoasă care începe la ${lim(z.lo)}, mult deasupra celor 120 m ai tăi. La zbor normal nu o atingi, dar fii atent la avioane și parașutiști.`;
-      if (/VFR/.test(z.cond || '')) return 'Condiția publicată privește zborurile VFR (avioane, elicoptere). Pentru drone nu e spus explicit: întreabă aerofoto sau AACR înainte.';
+      if (/VFR/.test(z.cond || '')) return 'Condiția publicată privește zborurile VFR (avioane și elicoptere care zboară „la vedere”). Pentru drone nu e spus explicit: întreabă aerofoto sau AACR (Autoritatea Aeronautică Civilă) înainte.';
       return 'Zonă restricționată din AIP: zbori doar în condițiile publicate. Pentru drone întreabă aerofoto@mapn.ro.';
     }
     if (z.cat === 'notam') return 'Restricție temporară: în intervalul de mai jos respecți textul NOTAM. Dacă e o restricție pentru UAS, nu zbori în zonă.';
-    if (z.cat === 'ctrlive') return 'În categoria „deschisă” poți zbura în CTR până la 120 m fără autorizare de la turn, dar trimiți o informare la turnul de control (TWR), dacă locul nu e și într-o zonă interzisă sau restricționată (manualul AACR, p. 30–31).';
+    if (z.cat === 'ctrlive') return 'În categoria „deschisă” poți zbura în CTR până la 120 m fără autorizare de la turn, dar trimiți o informare la turnul de control al aeroportului, dacă locul nu e și într-o zonă interzisă sau restricționată (manualul AACR, p. 30–31).';
     if (z.cat === 'border30') return 'Anunți Poliția de Frontieră cu cel puțin o oră înainte de zbor.';
     return '';
   }
@@ -1315,12 +1344,12 @@ button:disabled { opacity: .45; cursor: default; }
     if (z.cat === 'mine') return `<div class="hit" style="--c:${c}"><div class="top"><span class="name">Aviz ${z.cod} · Zbor nr. ${z.zbor}</span><span class="tag">${CATS.mine.tag}</span></div>
       <dl class="lim"><dt>Perioada</dt><dd>${z.from} – ${z.to}</dd><dt>Înălțime</dt><dd>1–120 m</dd><dt>Decolare</dt><dd class="mono">${z.takeoff[0].toFixed(5)}, ${z.takeoff[1].toFixed(5)}</dd></dl>
       <p class="todo">Poți decola și ateriza din orice punct din interiorul perimetrului (răspuns aerofoto, 22.10.2026). Ai la tine PDF-ul avizului.</p></div>`;
-    if (z.cat === 'notam') return `<div class="hit" style="--c:${c}"><div class="top"><span class="name">NOTAM ${esc(z.id)}</span><span class="tag">${z.status === 'active' ? 'activ acum' : 'urmează'}</span></div>
+    if (z.cat === 'notam') return `<div class="hit" style="--c:${c}"><div class="top"><span class="name">NOTAM ${esc(z.id)}</span><span class="tag">${z.status === 'active' ? 'activ acum' : 'urmează'}</span></div><p class="what">NOTAM = anunț temporar pentru piloți (zbor interzis sau limitat o perioadă).</p>
       <dl class="lim"><dt>De la</dt><dd>${fmtT(z.from)}</dd><dt>Până la</dt><dd>${fmtT(z.to)}</dd></dl>
       <p class="todo">${esc(todo(z))}</p><pre class="notam">${esc(z.msg)}</pre></div>`;
     if (z.cat === 'border30') return `<div class="hit" style="--c:${c}"><div class="top"><span class="name">Zona de frontieră</span><span class="tag">${CATS.border30.tag}</span></div><p class="todo">${esc(todo(z))}</p></div>`;
-    return `<div class="hit" style="--c:${c}"><div class="top"><span class="name">${esc(z.id)}</span><span class="tag">${CATS[z.cat].tag}</span></div>
-      <dl class="lim"><dt>Începe</dt><dd>${esc(lim(z.lo))}</dd><dt>Până la</dt><dd>${esc(lim(z.hi))}</dd>${z.cond ? `<dt>Condiții</dt><dd>${esc(z.cond)}</dd>` : ''}</dl>
+    return `<div class="hit" style="--c:${c}"><div class="top"><span class="name">${esc(z.id)}</span><span class="tag">${CATS[z.cat].tag}</span></div>${whatLine(z)}
+      <dl class="lim"><dt>Începe</dt><dd>${esc(lim(z.lo))}</dd><dt>Până la</dt><dd>${esc(limHi(z.hi))}</dd>${z.cond ? `<dt>Condiții</dt><dd>${esc(z.cond)}</dd>` : ''}</dl>
       <p class="todo">${esc(todo(z))}</p>${z.contact ? `<div class="contact">${esc(z.contact)}</div>` : ''}</div>`;
   }
 
@@ -1967,7 +1996,7 @@ button:disabled { opacity: .45; cursor: default; }
     for (const m of fl) {
       if (seen[m.cod]) continue; seen[m.cod] = 1;
       const b = document.createElement('button'); b.type = 'button';
-      b.textContent = shortPlace(m) + ' · aviz ' + m.cod;
+      b.textContent = shortPlace(m) + (m.pending ? ' · cererea ' : ' · aviz ') + m.cod;
       b.addEventListener('click', () => { const pts = fl.filter(x => x.cod === m.cod).flatMap(x => x.poly); fitView(pts, 30); check(m.takeoff[0], m.takeoff[1]); });
       $('jumps').appendChild(b);
     }
