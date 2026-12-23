@@ -295,7 +295,7 @@ function buildKeys() {
   if (!narrow()) { lo = 48; hi = 79; }
   else if (mode === 'chords') { lo = 48; hi = 64; }
   else if (mode === 'free') { lo = 60; hi = 76; }
-  else { lo = 55; hi = 79; }
+  else { lo = mode === 'tune' ? Math.min(55, tune.low) : 55; hi = 79; }
   lo += 12 * shift; hi += 12 * shift;
   kb.classList.toggle('small', narrow()); $('t-cap').hidden = narrow();
   kb.textContent = ''; keyEls = {};
@@ -356,12 +356,16 @@ const TUNES = [
     ch: ['C', 'G', 'C', 'C G', 'C', 'G', 'C', 'G C', 'G', 'G', 'G', 'Am G', 'C', 'G', 'C', 'G C'] },
   { id: 'jingle', n: 'Jingle Bells', by: 'refrenul, James Pierpont', bpm: 110, bars: T('E4 E4 E4:2|E4 E4 E4:2|E4 G4 C4:1.5 D4:.5|E4:4|F4 F4 F4:1.5 F4:.5|F4 E4 E4 E4:.5 E4:.5|E4 D4 D4 E4|D4:2 G4:2|E4 E4 E4:2|E4 E4 E4:2|E4 G4 C4:1.5 D4:.5|E4:4|F4 F4 F4:1.5 F4:.5|F4 E4 E4 E4:.5 E4:.5|G4 G4 F4 D4|C4:4'),
     ch: ['C', 'C', 'C', 'C', 'F', 'C', 'D', 'G', 'C', 'C', 'C', 'C', 'F', 'C', 'G', 'C'] },
-  { id: 'studiu', n: 'Studiu în stil francez', by: 'piesă originală, scrisă pentru exersat', bpm: 100, key: 1, snd: 'accordion',
-    tip: 'Diezul de la începutul portativului înseamnă că toate notele Fa se cântă pe clapa neagră.',
-    bars: T('E5:.5 D#5:.5 E5 B4:2|C5:.5 B4:.5 C5 G4:2|B4:.5 A#4:.5 B4 D5:2|A4 F#4 A4:2|E5:.5 D#5:.5 E5 G5:2|E5 C5 A4:2|D5:.5 C#5:.5 D5 F#4 A4|D5:4|G4 B4 E5:2|G4 C5 E5:2|G5:.5 F#5:.5 E5:.5 D5:.5 B4:2|C5:.5 B4:.5 A4:.5 G4:.5 F#4:2|G4 B4 E5 G5|E5:.5 D#5:.5 E5 C5:2|B4:.5 C5:.5 D5 B4:2|A4 F#4 E4:2'),
-    ch: ['Em', 'C', 'G', 'D', 'Em', 'Am', 'D', 'D', 'Em', 'C', 'G', 'D', 'Em', 'C', 'G', 'D Em'] }
+  // transcris după înregistrare (2:16:30 – 2:16:56), scris cu o octavă mai jos, ca să încapă pe portativ
+  { id: 'acordeon', n: 'Acordeon în stil francez', by: 'transcris după înregistrare', bpm: 145, key: 1, snd: 'accordion',
+    tip: 'Toate notele Fa se cântă pe clapa neagră. 145 e viteza din înregistrare, așa că începe mai rar, pe la 70.',
+    bars: T('G3 E3:.5 F#3:.5 G3:.5 B3:.5 E4:.5 F#4:.5|A4:1.5 G4:1.5 A4|B4:4|A4:3 F#4|G4:2 F#5:2|E5:2 D5 C5|B4:4|B4:.25 C5:.5 B4:.25 A4:3|A4 B4:3|B4:.5 A4:.5 G4:1.5 A4:.5 F#4:.25 E4:.25 D4:.5|D4:3 C4:.5 B3:.5|A3:2 C4:.75 B3:.25 A3:.5 G3:.5|G3 E3:.5 F#3:.5 G3:.25 B3:.25 E4:.5 F#4:.25 G4:.25 A4:.5|B4:.5 A4 G4:.5 F#4:.5 E4 D4:.5|D4 B4:.25 C5:.25 B4:.25 C5:.25 B4:.5 A4:.5 G4:.25 F#4:.25 G4:.5|A4:.25 F#4:.25 D4:.5 B3:.25 D4:.25 F#4:.5 D4:2'),
+    ch: ['Em', 'C', 'G', 'D', 'Em', 'Am D', 'G', 'D', 'Em', 'C', 'G', 'D', 'Em', 'C', 'G', 'D'] }
 ];
-TUNES.forEach((t) => { t.notes = []; t.bars.forEach((b, i) => { let at = 0; b.forEach(([m, d]) => { t.notes.push({ m, d, bar: i, at }); at += d; }); }); });
+TUNES.forEach((t) => { t.notes = []; t.bars.forEach((b, i) => { let at = 0; b.forEach(([m, d]) => { t.notes.push({ m, d, bar: i, at }); at += d; }); });
+  // cât loc cere cea mai înghesuită măsură și cât coboară sub portativ cea mai joasă notă
+  t.dense = Math.max(...t.bars.map((b) => { const w = b.map(([, d]) => Math.pow(d, 0.6)); return w.reduce((a, x) => a + x, 0) / Math.min(...w); }));
+  t.low = Math.min(...t.notes.map((n) => n.m)); });
 
 /* ---------- portativ ---------- */
 const SP = 12, HALF = 6, HEAD = 14.2;
@@ -377,7 +381,7 @@ function head(n, x, key, noStem) {
   for (let k = 10; k <= d; k += 2) h += ln(x - 5, BOT - k * HALF, x + HEAD + 5, BOT - k * HALF, 1.4);
   h += gl(n.d >= 4 ? 'whole' : n.d >= 2 ? 'half' : 'black', n.d >= 4 ? x - 3 : x, y);
   if (isBlack(n.m) && !(key && n.m % 12 === 6)) h += gl('sharp', x - 14, y);
-  if (n.d === 1.5 || n.d === 3) h += gl('dot', x + HEAD + 5, d % 2 ? y : y - HALF);
+  if (n.d === .75 || n.d === 1.5 || n.d === 3) h += gl('dot', x + HEAD + 5, d % 2 ? y : y - HALF);
   if (n.d < 4 && !noStem) {
     if (d < 4) { h += ln(x + HEAD - .7, y - 2, x + HEAD - .7, y - 42, 1.5); if (n.d < 1) h += gl('fu', x + HEAD - 1.4, y - 42); }
     else { h += ln(x + .7, y + 2, x + .7, y + 42, 1.5); if (n.d < 1) h += gl('fd', x, y + 42); }
@@ -403,22 +407,30 @@ function system(t, from, count, W, cls, y0) {
     const cs = t.ch[i].split(' '); const at = cs.length === 3 ? [0, 1, 2] : [0, 2];
     cs.forEach((c, k) => { h += `<text x="${X(at[k]).toFixed(1)}" y="20" style="font:20px var(--font-body);fill:var(--orange)">${c}</text>`; });
     const ns = t.notes.map((n, k) => ({ n, k })).filter((o) => o.n.bar === i);
-    for (let q = 0; q < ns.length; q++) {
-      const a = ns[q], c = ns[q + 1];
-      if (a.n.d === .5 && c && c.n.d === .5 && a.n.at % 1 === 0) {
-        const xa = X(a.n.at), xc = X(c.n.at), up = deg(a.n.m) + deg(c.n.m) < 8, ya = yOf(a.n.m), yc = yOf(c.n.m);
-        const e = up ? Math.min(ya, yc) - 38 : Math.max(ya, yc) + 38, o = up ? HEAD - .7 : .7;
-        h += `<g class="${cls(a.k)}">${head(a.n, xa, t.key, true)}${ln(xa + o, ya, xa + o, e, 1.5)}</g><g class="${cls(c.k)}">${head(c.n, xc, t.key, true)}${ln(xc + o, yc, xc + o, e, 1.5)}</g>`;
-        h += `<rect x="${(xa + o - .7).toFixed(1)}" y="${(up ? e : e - 6).toFixed(1)}" width="${(xc - xa + 1.4).toFixed(1)}" height="6" fill="currentColor"/>`;
-        q++;
-      } else h += `<g class="${cls(a.k)}">${head(a.n, X(a.n.at), t.key)}</g>`;
+    for (let q = 0; q < ns.length;) {
+      // notele scurte din același timp stau sub o bară comună
+      let r = q + 1; if (ns[q].n.d < 1) while (r < ns.length && ns[r].n.d < 1 && Math.floor(ns[r].n.at) === Math.floor(ns[q].n.at)) r++;
+      const gr = ns.slice(q, r); q = r;
+      if (gr.length === 1) { h += `<g class="${cls(gr[0].k)}">${head(gr[0].n, X(gr[0].n.at), t.key)}</g>`; continue; }
+      const up = gr.reduce((v, o) => v + deg(o.n.m), 0) < 4 * gr.length, ys = gr.map((o) => yOf(o.n.m)), o = up ? HEAD - .7 : .7;
+      const xs = gr.map((g) => X(g.n.at)), e = up ? Math.min(...ys) - 38 : Math.max(...ys) + 38;
+      const beam = (x1, x2, y) => `<rect x="${(x1 + o - .7).toFixed(1)}" y="${y.toFixed(1)}" width="${(x2 - x1 + 1.4).toFixed(1)}" height="6" fill="currentColor"/>`;
+      gr.forEach((g, i) => { h += `<g class="${cls(g.k)}">${head(g.n, xs[i], t.key, true)}${ln(xs[i] + o, ys[i], xs[i] + o, e, 1.5)}</g>`; });
+      h += beam(xs[0], xs[xs.length - 1], up ? e : e - 6);
+      const y2 = up ? e + 9 : e - 15, s16 = gr.map((g) => g.n.d < .5);
+      s16.forEach((on, i) => {
+        if (!on) return;
+        if (s16[i + 1]) h += beam(xs[i], xs[i + 1], y2);
+        else if (!s16[i - 1]) h += i ? beam(xs[i] - 9, xs[i], y2) : beam(xs[i], xs[i] + 9, y2);
+      });
     }
   }
   return `<g transform="translate(0 ${y0})">${h}</g>`;
 }
-const SYS_H = 142;
+const sysH = (t) => 142 + Math.max(0, -5 - deg(t.low)) * HALF;
+const perRow = (t, W) => { const r = [[4, 820], [2, 480]].find(([p, min]) => W >= min && (W - 62) / p - 26 >= t.dense * 15.5); return r ? r[0] : 1; };
 function drawTune() {
-  const W = Math.max(300, Math.round($('stage').clientWidth)), per = W >= 820 ? 4 : W >= 480 ? 2 : 1;
+  const W = Math.max(300, Math.round($('stage').clientWidth)), per = perRow(tune, W), SYS_H = sysH(tune);
   const cur = playing ? playAt : Math.min(pos, tune.notes.length - 1), sys = Math.floor(tune.notes[cur].bar / per), first = Math.floor(sys / 2) * 2;
   const cls = (k) => (k === cur && (playing || pos < tune.notes.length) ? 'n-now' : k < cur || pos >= tune.notes.length && !playing ? 'n-done' : '');
   let h = ''; let rows = 0;
@@ -532,7 +544,7 @@ async function listen() {
 }
 const startMsg = () => (tune.tip && !pos ? tune.tip : 'Cântă nota colorată. Pagina așteaptă după tine, nu verifică ritmul.');
 function openTune(t) {
-  stopListen(); tune = t; pos = 0; wrong = 0; clean = 0; $('bpm').value = t.bpm; bpmOut(); if (t.snd) setSound(t.snd);
+  stopListen(); tune = t; if (narrow()) buildKeys(); pos = 0; wrong = 0; clean = 0; $('bpm').value = t.bpm; bpmOut(); if (t.snd) setSound(t.snd);
   mark('#opts-tune button', (b) => b.dataset.tune === t.id); drawTune(); msg(startMsg()); showNext();
 }
 
