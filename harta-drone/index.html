@@ -1,0 +1,2043 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Harta zonelor pentru drone din România: zonele ROMATSA, CTR, NOTAM, zone permanente AIP și frontiera, explicate pentru orice punct de pe hartă.">
+<meta name="author" content="George">
+<script>window.__MODE='site';try{document.documentElement.setAttribute('data-theme',localStorage.getItem('doodle-theme')==='dark'?'dark':'light')}catch(e){document.documentElement.setAttribute('data-theme','light')}</script>
+<title>Harta zonelor pentru drone</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* required styles */
+
+.leaflet-pane,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-tile-container,
+.leaflet-pane > svg,
+.leaflet-pane > canvas,
+.leaflet-zoom-box,
+.leaflet-image-layer,
+.leaflet-layer {
+	position: absolute;
+	left: 0;
+	top: 0;
+	}
+.leaflet-container {
+	overflow: hidden;
+	}
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	-webkit-user-select: none;
+	   -moz-user-select: none;
+	        user-select: none;
+	  -webkit-user-drag: none;
+	}
+/* Prevents IE11 from highlighting tiles in blue */
+.leaflet-tile::selection {
+	background: transparent;
+}
+/* Safari renders non-retina tile on retina better with this, but Chrome is worse */
+.leaflet-safari .leaflet-tile {
+	image-rendering: -webkit-optimize-contrast;
+	}
+/* hack that prevents hw layers "stretching" when loading new tiles */
+.leaflet-safari .leaflet-tile-container {
+	width: 1600px;
+	height: 1600px;
+	-webkit-transform-origin: 0 0;
+	}
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	display: block;
+	}
+/* .leaflet-container svg: reset svg max-width decleration shipped in Joomla! (joomla.org) 3.x */
+/* .leaflet-container img: map is broken in FF if you have max-width: 100% on tiles */
+.leaflet-container .leaflet-overlay-pane svg {
+	max-width: none !important;
+	max-height: none !important;
+	}
+.leaflet-container .leaflet-marker-pane img,
+.leaflet-container .leaflet-shadow-pane img,
+.leaflet-container .leaflet-tile-pane img,
+.leaflet-container img.leaflet-image-layer,
+.leaflet-container .leaflet-tile {
+	max-width: none !important;
+	max-height: none !important;
+	width: auto;
+	padding: 0;
+	}
+
+.leaflet-container img.leaflet-tile {
+	/* See: https://bugs.chromium.org/p/chromium/issues/detail?id=600120 */
+	mix-blend-mode: plus-lighter;
+}
+
+.leaflet-container.leaflet-touch-zoom {
+	-ms-touch-action: pan-x pan-y;
+	touch-action: pan-x pan-y;
+	}
+.leaflet-container.leaflet-touch-drag {
+	-ms-touch-action: pinch-zoom;
+	/* Fallback for FF which doesn't support pinch-zoom */
+	touch-action: none;
+	touch-action: pinch-zoom;
+}
+.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom {
+	-ms-touch-action: none;
+	touch-action: none;
+}
+.leaflet-container {
+	-webkit-tap-highlight-color: transparent;
+}
+.leaflet-container a {
+	-webkit-tap-highlight-color: rgba(51, 181, 229, 0.4);
+}
+.leaflet-tile {
+	filter: inherit;
+	visibility: hidden;
+	}
+.leaflet-tile-loaded {
+	visibility: inherit;
+	}
+.leaflet-zoom-box {
+	width: 0;
+	height: 0;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	z-index: 800;
+	}
+/* workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=888319 */
+.leaflet-overlay-pane svg {
+	-moz-user-select: none;
+	}
+
+.leaflet-pane         { z-index: 400; }
+
+.leaflet-tile-pane    { z-index: 200; }
+.leaflet-overlay-pane { z-index: 400; }
+.leaflet-shadow-pane  { z-index: 500; }
+.leaflet-marker-pane  { z-index: 600; }
+.leaflet-tooltip-pane   { z-index: 650; }
+.leaflet-popup-pane   { z-index: 700; }
+
+.leaflet-map-pane canvas { z-index: 100; }
+.leaflet-map-pane svg    { z-index: 200; }
+
+.leaflet-vml-shape {
+	width: 1px;
+	height: 1px;
+	}
+.lvml {
+	behavior: url(#default#VML);
+	display: inline-block;
+	position: absolute;
+	}
+
+
+/* control positioning */
+
+.leaflet-control {
+	position: relative;
+	z-index: 800;
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+.leaflet-top,
+.leaflet-bottom {
+	position: absolute;
+	z-index: 1000;
+	pointer-events: none;
+	}
+.leaflet-top {
+	top: 0;
+	}
+.leaflet-right {
+	right: 0;
+	}
+.leaflet-bottom {
+	bottom: 0;
+	}
+.leaflet-left {
+	left: 0;
+	}
+.leaflet-control {
+	float: left;
+	clear: both;
+	}
+.leaflet-right .leaflet-control {
+	float: right;
+	}
+.leaflet-top .leaflet-control {
+	margin-top: 10px;
+	}
+.leaflet-bottom .leaflet-control {
+	margin-bottom: 10px;
+	}
+.leaflet-left .leaflet-control {
+	margin-left: 10px;
+	}
+.leaflet-right .leaflet-control {
+	margin-right: 10px;
+	}
+
+
+/* zoom and fade animations */
+
+.leaflet-fade-anim .leaflet-popup {
+	opacity: 0;
+	-webkit-transition: opacity 0.2s linear;
+	   -moz-transition: opacity 0.2s linear;
+	        transition: opacity 0.2s linear;
+	}
+.leaflet-fade-anim .leaflet-map-pane .leaflet-popup {
+	opacity: 1;
+	}
+.leaflet-zoom-animated {
+	-webkit-transform-origin: 0 0;
+	    -ms-transform-origin: 0 0;
+	        transform-origin: 0 0;
+	}
+svg.leaflet-zoom-animated {
+	will-change: transform;
+}
+
+.leaflet-zoom-anim .leaflet-zoom-animated {
+	-webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1);
+	   -moz-transition:    -moz-transform 0.25s cubic-bezier(0,0,0.25,1);
+	        transition:         transform 0.25s cubic-bezier(0,0,0.25,1);
+	}
+.leaflet-zoom-anim .leaflet-tile,
+.leaflet-pan-anim .leaflet-tile {
+	-webkit-transition: none;
+	   -moz-transition: none;
+	        transition: none;
+	}
+
+.leaflet-zoom-anim .leaflet-zoom-hide {
+	visibility: hidden;
+	}
+
+
+/* cursors */
+
+.leaflet-interactive {
+	cursor: pointer;
+	}
+.leaflet-grab {
+	cursor: -webkit-grab;
+	cursor:    -moz-grab;
+	cursor:         grab;
+	}
+.leaflet-crosshair,
+.leaflet-crosshair .leaflet-interactive {
+	cursor: crosshair;
+	}
+.leaflet-popup-pane,
+.leaflet-control {
+	cursor: auto;
+	}
+.leaflet-dragging .leaflet-grab,
+.leaflet-dragging .leaflet-grab .leaflet-interactive,
+.leaflet-dragging .leaflet-marker-draggable {
+	cursor: move;
+	cursor: -webkit-grabbing;
+	cursor:    -moz-grabbing;
+	cursor:         grabbing;
+	}
+
+/* marker & overlays interactivity */
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-image-layer,
+.leaflet-pane > svg path,
+.leaflet-tile-container {
+	pointer-events: none;
+	}
+
+.leaflet-marker-icon.leaflet-interactive,
+.leaflet-image-layer.leaflet-interactive,
+.leaflet-pane > svg path.leaflet-interactive,
+svg.leaflet-image-layer.leaflet-interactive path {
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+
+/* visual tweaks */
+
+.leaflet-container {
+	background: #ddd;
+	outline-offset: 1px;
+	}
+.leaflet-container a {
+	color: #0078A8;
+	}
+.leaflet-zoom-box {
+	border: 2px dotted #38f;
+	background: rgba(255,255,255,0.5);
+	}
+
+
+/* general typography */
+.leaflet-container {
+	font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	font-size: 0.75rem;
+	line-height: 1.5;
+	}
+
+
+/* general toolbar styles */
+
+.leaflet-bar {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+	border-radius: 4px;
+	}
+.leaflet-bar a {
+	background-color: #fff;
+	border-bottom: 1px solid #ccc;
+	width: 26px;
+	height: 26px;
+	line-height: 26px;
+	display: block;
+	text-align: center;
+	text-decoration: none;
+	color: black;
+	}
+.leaflet-bar a,
+.leaflet-control-layers-toggle {
+	background-position: 50% 50%;
+	background-repeat: no-repeat;
+	display: block;
+	}
+.leaflet-bar a:hover,
+.leaflet-bar a:focus {
+	background-color: #f4f4f4;
+	}
+.leaflet-bar a:first-child {
+	border-top-left-radius: 4px;
+	border-top-right-radius: 4px;
+	}
+.leaflet-bar a:last-child {
+	border-bottom-left-radius: 4px;
+	border-bottom-right-radius: 4px;
+	border-bottom: none;
+	}
+.leaflet-bar a.leaflet-disabled {
+	cursor: default;
+	background-color: #f4f4f4;
+	color: #bbb;
+	}
+
+.leaflet-touch .leaflet-bar a {
+	width: 30px;
+	height: 30px;
+	line-height: 30px;
+	}
+.leaflet-touch .leaflet-bar a:first-child {
+	border-top-left-radius: 2px;
+	border-top-right-radius: 2px;
+	}
+.leaflet-touch .leaflet-bar a:last-child {
+	border-bottom-left-radius: 2px;
+	border-bottom-right-radius: 2px;
+	}
+
+/* zoom control */
+
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out {
+	font: bold 18px 'Lucida Console', Monaco, monospace;
+	text-indent: 1px;
+	}
+
+.leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out  {
+	font-size: 22px;
+	}
+
+
+/* layers control */
+
+.leaflet-control-layers {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.4);
+	background: #fff;
+	border-radius: 5px;
+	}
+.leaflet-control-layers-toggle {
+	background-image: url(images/layers.png);
+	width: 36px;
+	height: 36px;
+	}
+.leaflet-retina .leaflet-control-layers-toggle {
+	background-image: url(images/layers-2x.png);
+	background-size: 26px 26px;
+	}
+.leaflet-touch .leaflet-control-layers-toggle {
+	width: 44px;
+	height: 44px;
+	}
+.leaflet-control-layers .leaflet-control-layers-list,
+.leaflet-control-layers-expanded .leaflet-control-layers-toggle {
+	display: none;
+	}
+.leaflet-control-layers-expanded .leaflet-control-layers-list {
+	display: block;
+	position: relative;
+	}
+.leaflet-control-layers-expanded {
+	padding: 6px 10px 6px 6px;
+	color: #333;
+	background: #fff;
+	}
+.leaflet-control-layers-scrollbar {
+	overflow-y: scroll;
+	overflow-x: hidden;
+	padding-right: 5px;
+	}
+.leaflet-control-layers-selector {
+	margin-top: 2px;
+	position: relative;
+	top: 1px;
+	}
+.leaflet-control-layers label {
+	display: block;
+	font-size: 13px;
+	font-size: 1.08333em;
+	}
+.leaflet-control-layers-separator {
+	height: 0;
+	border-top: 1px solid #ddd;
+	margin: 5px -10px 5px -6px;
+	}
+
+/* Default icon URLs */
+.leaflet-default-icon-path { /* used only in path-guessing heuristic, see L.Icon.Default */
+	background-image: url(images/marker-icon.png);
+	}
+
+
+/* attribution and scale controls */
+
+.leaflet-container .leaflet-control-attribution {
+	background: #fff;
+	background: rgba(255, 255, 255, 0.8);
+	margin: 0;
+	}
+.leaflet-control-attribution,
+.leaflet-control-scale-line {
+	padding: 0 5px;
+	color: #333;
+	line-height: 1.4;
+	}
+.leaflet-control-attribution a {
+	text-decoration: none;
+	}
+.leaflet-control-attribution a:hover,
+.leaflet-control-attribution a:focus {
+	text-decoration: underline;
+	}
+.leaflet-attribution-flag {
+	display: inline !important;
+	vertical-align: baseline !important;
+	width: 1em;
+	height: 0.6669em;
+	}
+.leaflet-left .leaflet-control-scale {
+	margin-left: 5px;
+	}
+.leaflet-bottom .leaflet-control-scale {
+	margin-bottom: 5px;
+	}
+.leaflet-control-scale-line {
+	border: 2px solid #777;
+	border-top: none;
+	line-height: 1.1;
+	padding: 2px 5px 1px;
+	white-space: nowrap;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	background: rgba(255, 255, 255, 0.8);
+	text-shadow: 1px 1px #fff;
+	}
+.leaflet-control-scale-line:not(:first-child) {
+	border-top: 2px solid #777;
+	border-bottom: none;
+	margin-top: -2px;
+	}
+.leaflet-control-scale-line:not(:first-child):not(:last-child) {
+	border-bottom: 2px solid #777;
+	}
+
+.leaflet-touch .leaflet-control-attribution,
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	box-shadow: none;
+	}
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	border: 2px solid rgba(0,0,0,0.2);
+	background-clip: padding-box;
+	}
+
+
+/* popup */
+
+.leaflet-popup {
+	position: absolute;
+	text-align: center;
+	margin-bottom: 20px;
+	}
+.leaflet-popup-content-wrapper {
+	padding: 1px;
+	text-align: left;
+	border-radius: 12px;
+	}
+.leaflet-popup-content {
+	margin: 13px 24px 13px 20px;
+	line-height: 1.3;
+	font-size: 13px;
+	font-size: 1.08333em;
+	min-height: 1px;
+	}
+.leaflet-popup-content p {
+	margin: 17px 0;
+	margin: 1.3em 0;
+	}
+.leaflet-popup-tip-container {
+	width: 40px;
+	height: 20px;
+	position: absolute;
+	left: 50%;
+	margin-top: -1px;
+	margin-left: -20px;
+	overflow: hidden;
+	pointer-events: none;
+	}
+.leaflet-popup-tip {
+	width: 17px;
+	height: 17px;
+	padding: 1px;
+
+	margin: -10px auto 0;
+	pointer-events: auto;
+
+	-webkit-transform: rotate(45deg);
+	   -moz-transform: rotate(45deg);
+	    -ms-transform: rotate(45deg);
+	        transform: rotate(45deg);
+	}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+	background: white;
+	color: #333;
+	box-shadow: 0 3px 14px rgba(0,0,0,0.4);
+	}
+.leaflet-container a.leaflet-popup-close-button {
+	position: absolute;
+	top: 0;
+	right: 0;
+	border: none;
+	text-align: center;
+	width: 24px;
+	height: 24px;
+	font: 16px/24px Tahoma, Verdana, sans-serif;
+	color: #757575;
+	text-decoration: none;
+	background: transparent;
+	}
+.leaflet-container a.leaflet-popup-close-button:hover,
+.leaflet-container a.leaflet-popup-close-button:focus {
+	color: #585858;
+	}
+.leaflet-popup-scrolled {
+	overflow: auto;
+	}
+
+.leaflet-oldie .leaflet-popup-content-wrapper {
+	-ms-zoom: 1;
+	}
+.leaflet-oldie .leaflet-popup-tip {
+	width: 24px;
+	margin: 0 auto;
+
+	-ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";
+	filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678);
+	}
+
+.leaflet-oldie .leaflet-control-zoom,
+.leaflet-oldie .leaflet-control-layers,
+.leaflet-oldie .leaflet-popup-content-wrapper,
+.leaflet-oldie .leaflet-popup-tip {
+	border: 1px solid #999;
+	}
+
+
+/* div icon */
+
+.leaflet-div-icon {
+	background: #fff;
+	border: 1px solid #666;
+	}
+
+
+/* Tooltip */
+/* Base styles for the element that has a tooltip */
+.leaflet-tooltip {
+	position: absolute;
+	padding: 6px;
+	background-color: #fff;
+	border: 1px solid #fff;
+	border-radius: 3px;
+	color: #222;
+	white-space: nowrap;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	pointer-events: none;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+	}
+.leaflet-tooltip.leaflet-interactive {
+	cursor: pointer;
+	pointer-events: auto;
+	}
+.leaflet-tooltip-top:before,
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	position: absolute;
+	pointer-events: none;
+	border: 6px solid transparent;
+	background: transparent;
+	content: "";
+	}
+
+/* Directions */
+
+.leaflet-tooltip-bottom {
+	margin-top: 6px;
+}
+.leaflet-tooltip-top {
+	margin-top: -6px;
+}
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-top:before {
+	left: 50%;
+	margin-left: -6px;
+	}
+.leaflet-tooltip-top:before {
+	bottom: 0;
+	margin-bottom: -12px;
+	border-top-color: #fff;
+	}
+.leaflet-tooltip-bottom:before {
+	top: 0;
+	margin-top: -12px;
+	margin-left: -6px;
+	border-bottom-color: #fff;
+	}
+.leaflet-tooltip-left {
+	margin-left: -6px;
+}
+.leaflet-tooltip-right {
+	margin-left: 6px;
+}
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	top: 50%;
+	margin-top: -6px;
+	}
+.leaflet-tooltip-left:before {
+	right: 0;
+	margin-right: -12px;
+	border-left-color: #fff;
+	}
+.leaflet-tooltip-right:before {
+	left: 0;
+	margin-left: -12px;
+	border-right-color: #fff;
+	}
+
+/* Printing */
+
+@media print {
+	/* Prevent printers from removing background-images of controls. */
+	.leaflet-control {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+		}
+	}
+
+/* Layout: full-height app, map on the right, a briefing panel on the left (stacked under the map on phones). */
+:root {
+  --bg: #f3f5f2; --panel: #ffffff; --ink: #18211d; --muted: #5d6a63; --line: #d9dfda; --accent: #1f6f5c; --accent-ink: #ffffff;
+  --map-land: #eef0ea; --map-water: #a9cfe6; --map-green: #cfe3c2; --map-forest: #b9d6ad; --map-road: #ffffff; --map-road-edge: #c4c9c2;
+  --map-rail: #8a918c; --map-county: #7d8a83; --map-label: #3b4741;
+  --z-uas: #d64545; --z-ctr: #3b5bdb; --z-notamabil: #7c858d; --z-notam: #e3a008; --z-cncan: #c2255c; --z-economie: #8e5cd9; --z-aip: #e8590c;
+  --z-border: #6f8fb5; --z-prop: #7b4fc9; --z-ctrlive: #2f6fd1; --z-mine: #1f8a4c;
+  --ok-bg: #e3f3e8; --ok-ink: #17643a; --warn-bg: #fff3d6; --warn-ink: #8a5300; --bad-bg: #fde5e5; --bad-ink: #a12626;
+  --font-ui: "Barlow", "Segoe UI", system-ui, sans-serif; --font-head: "Barlow Semi Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --panel: #1a211e; --ink: #e6ece8; --muted: #9aa8a0; --line: #2d3732; --accent: #5cc2a3; --accent-ink: #0d1412;
+  --map-land: #1b2220; --map-water: #1f3b4d; --map-green: #22352a; --map-forest: #1f3326; --map-road: #3a4440; --map-road-edge: #2a322f;
+  --map-rail: #59625d; --map-county: #6d7b74; --map-label: #c4cec8;
+  --ok-bg: #173826; --ok-ink: #8fe0b0; --warn-bg: #3a2c0d; --warn-ink: #f5c86a; --bad-bg: #3d1a1a; --bad-ink: #ff9d9d; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121715; --panel: #1a211e; --ink: #e6ece8; --muted: #9aa8a0; --line: #2d3732; --accent: #5cc2a3; --accent-ink: #0d1412;
+  --map-land: #1b2220; --map-water: #1f3b4d; --map-green: #22352a; --map-forest: #1f3326; --map-road: #3a4440; --map-road-edge: #2a322f;
+  --map-rail: #59625d; --map-county: #6d7b74; --map-label: #c4cec8;
+  --ok-bg: #173826; --ok-ink: #8fe0b0; --warn-bg: #3a2c0d; --warn-ink: #f5c86a; --bad-bg: #3d1a1a; --bad-ink: #ff9d9d; color-scheme: dark }
+html, body { height: 100%; margin: 0; }
+[hidden] { display: none !important; }   /* the site page has no host reset, and the guide/toast/fab set their own display */
+body { background: var(--bg); color: var(--ink); font-family: var(--font-ui); font-size: 15px; }
+* { box-sizing: border-box; }
+.app { height: 100%; display: grid; grid-template-columns: minmax(320px, 400px) 1fr; }
+.panel { background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; min-width: 0;
+  padding-block: 16px 24px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: 16px; display: flex; flex-direction: column; gap: 18px; }
+#map { height: 100%; background: var(--map-land); }
+h1 { font-family: var(--font-head); font-weight: 700; font-size: 26px; line-height: 1.1; margin: 0; letter-spacing: .2px; text-wrap: balance; }
+h2 { font-family: var(--font-head); font-weight: 600; font-size: 13px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); margin: 0; }
+p { margin: 0; line-height: 1.45; }
+.sub { color: var(--muted); font-size: 13.5px; }
+.mono { font-family: var(--font-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+section { display: flex; flex-direction: column; gap: 10px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+input[type=text] { flex: 1 1 180px; min-width: 0; font: inherit; font-family: var(--font-mono); font-size: 13px; padding: 9px 10px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+button { font: inherit; font-weight: 600; font-size: 14px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button:focus-visible, input:focus-visible, label.layer:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chips button { font-size: 13px; padding: 6px 10px; }
+/* results */
+.verdict { border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.verdict.ok { background: var(--ok-bg); color: var(--ok-ink); } .verdict.warn { background: var(--warn-bg); color: var(--warn-ink); } .verdict.bad { background: var(--bad-bg); color: var(--bad-ink); }
+.verdict strong { font-family: var(--font-head); font-size: 18px; font-weight: 700; }
+.verdict ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
+.hit { min-width: 0; border: 1px solid var(--line); border-left: 6px solid var(--c); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; background: var(--panel); }
+.hit .top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.hit .name { font-family: var(--font-head); font-weight: 700; font-size: 17px; }
+.tag { font-size: 11.5px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: var(--c); }
+.lim { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 13.5px; }
+.lim dt { color: var(--muted); } .lim dd { margin: 0; }
+.todo { font-size: 14px; }
+.hit .what { color: var(--muted); font-size: 13px; margin: -2px 0 0; }
+.contact { font-family: var(--font-mono); font-size: 12px; background: var(--bg); border-radius: 6px; padding: 6px 8px; overflow-wrap: anywhere; user-select: all; }
+pre.notam { font-family: var(--font-mono); font-size: 11.5px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; background: var(--bg); padding: 8px; border-radius: 6px; max-height: 180px; overflow: auto; }
+.empty { color: var(--muted); font-size: 14px; border: 1px dashed var(--line); border-radius: 10px; padding: 14px; }
+/* layers */
+.layers { display: flex; flex-direction: column; gap: 2px; }
+label.layer { display: grid; grid-template-columns: auto 18px 1fr auto; gap: 10px; align-items: start; padding: 8px 6px; border-radius: 8px; cursor: pointer; }
+label.layer:hover { background: var(--bg); }
+label.layer input { margin: 3px 0 0; accent-color: var(--accent); }
+.sw { width: 18px; height: 14px; border-radius: 3px; margin-top: 3px; background: color-mix(in srgb, var(--c) 35%, transparent); border: 2px solid var(--c); }
+.sw.dash { border-style: dashed; }
+.layer b { font-weight: 600; display: block; } .layer small { color: var(--muted); font-size: 12.5px; line-height: 1.35; display: block; margin-top: 2px; }
+.count { font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding-top: 2px; }
+details { border-top: 1px solid var(--line); padding-top: 12px; }
+summary { cursor: pointer; font-family: var(--font-head); font-weight: 600; font-size: 15px; }
+.gloss { display: grid; grid-template-columns: 76px 1fr; gap: 6px 10px; font-size: 13.5px; margin-top: 10px; }
+.gloss dt { font-family: var(--font-mono); font-weight: 600; } .gloss dd { margin: 0; color: var(--ink); }
+.seg { display: flex; flex: none; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; font-size: 12.5px; padding: 6px 9px; background: var(--panel); color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.req { border: 1px solid var(--line); border-left: 6px solid var(--z-mine); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.req .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.req .name { font-family: var(--font-head); font-weight: 700; font-size: 17px; }
+.pill { font-size: 12px; font-weight: 600; border-radius: 99px; padding: 2px 9px; }
+.pill.ok { background: var(--ok-bg); color: var(--ok-ink); } .pill.warn { background: var(--warn-bg); color: var(--warn-ink); } .pill.bad { background: var(--bad-bg); color: var(--bad-ink); }
+textarea.coords { width: 100%; min-height: 120px; font-family: var(--font-mono); font-size: 12px; line-height: 1.5; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); resize: vertical; }
+.vx { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font: 600 11px var(--font-mono); border: 2px solid var(--panel); box-shadow: 0 1px 3px rgba(0,0,0,.35); cursor: grab; }
+.vm { display: block; border-radius: 50%; background: var(--panel); border: 2px solid var(--accent); opacity: .9; cursor: grab; }
+.prop { border: 1px solid var(--line); border-left: 6px dashed var(--z-prop); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.prop .name { font-family: var(--font-head); font-weight: 700; font-size: 16.5px; line-height: 1.2; }
+.prop ul { margin: 0; padding-left: 18px; font-size: 13.5px; display: flex; flex-direction: column; gap: 2px; }
+.zchip { font-family: var(--font-mono); font-size: 11.5px; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; color: var(--muted); }
+.pt-d, .pt-a { display: grid; place-items: center; border-radius: 6px; color: #fff; font: 700 13px var(--font-mono); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); cursor: grab; }
+.pt-d { background: #14213d; } .pt-a { background: #c2611a; border-radius: 50%; }
+.tscroll { overflow-x: auto; }
+.ctab { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.ctab th, .ctab td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.ctab thead th { font-family: var(--font-ui); font-size: 12px; color: var(--muted); font-weight: 600; }
+.ctab tbody th { color: var(--muted); font-weight: 600; font-family: var(--font-ui); }
+.ctab td[data-c] { cursor: copy; } .ctab td[data-c]:hover, .ctab td[data-c]:active { background: var(--bg); color: var(--accent); }
+.ctab tr.note td { color: var(--muted); font-family: var(--font-ui); font-size: 12px; padding-top: 0; }
+.ctab tr.sep td { font-family: var(--font-ui); font-weight: 600; color: var(--muted); padding-top: 10px; }
+button:disabled { opacity: .45; cursor: default; }
+.ml { font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--z-mine); background: color-mix(in srgb, var(--panel) 85%, transparent); border-radius: 4px; padding: 1px 4px; white-space: nowrap; pointer-events: none; }
+.saved { display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 13.5px; }
+.saved > span { min-width: 0; overflow-wrap: anywhere; }
+.saved .row { flex-wrap: nowrap; } .saved button { font-size: 12.5px; padding: 5px 8px; }
+.linkish { background: none; border: 0; padding: 0; color: var(--accent); font-weight: 600; font-size: 13.5px; text-align: left; text-decoration: underline; }
+.btnlike { font-weight: 600; font-size: 14px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.vh { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.row:has(.vh:focus-visible) .btnlike { outline: 2px solid var(--accent); outline-offset: 2px; }
+:root[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6); }
+.foot { font-size: 12px; color: var(--muted); line-height: 1.45; }
+/* map labels and controls */
+.place { font-family: var(--font-ui); font-size: 11.5px; font-weight: 600; color: var(--map-label); white-space: nowrap; text-shadow: 0 0 3px var(--map-land), 0 0 3px var(--map-land); pointer-events: none; }
+.place.r0 { font-size: 15px; } .place.r1 { font-size: 13px; }
+.zl { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; color: var(--ink); background: color-mix(in srgb, var(--panel) 80%, transparent); padding: 0 3px; border-radius: 3px; white-space: nowrap; pointer-events: none; }
+.leaflet-container { font-family: var(--font-ui); background: var(--map-land); }
+.leaflet-control-zoom a, .leaflet-bar a { background: var(--panel); color: var(--ink); border-color: var(--line); }
+.leaflet-control-attribution { background: color-mix(in srgb, var(--panel) 85%, transparent) !important; color: var(--muted); font-size: 10.5px; }
+.leaflet-control-attribution a { color: var(--accent); }
+.coordbox { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 3px 7px; font-family: var(--font-mono); font-size: 11.5px; }
+.grab, .fab, .drawbar { display: none; }
+.app.collapsed { grid-template-columns: minmax(0, 1fr); }
+.app.collapsed .panel { display: none; }
+.side-btn { display: flex; align-items: center; gap: 6px; font: 600 13.5px var(--font-ui); padding: 8px 11px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--panel); color: var(--ink); box-shadow: 0 1px 5px rgba(0, 0, 0, .2); cursor: pointer; }
+.side-btn svg { width: 16px; height: 16px; }
+.toast button { display: block; margin-top: 8px; background: var(--panel); color: var(--ink); border: 0; }
+.guide-back { position: fixed; inset: 0; z-index: 1300; background: rgba(10, 14, 12, .45); display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
+.guide { background: var(--panel); color: var(--ink); border-radius: 18px; width: min(520px, 100%); max-height: calc(100dvh - 24px); overflow-y: auto;
+  padding: 16px max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 12px; }
+.guide .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.guide h2 { font-size: 15px; color: var(--ink); letter-spacing: .4px; }
+.guide .top button { width: 36px; height: 36px; padding: 0; border-radius: 50%; }
+.steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 12px; font-size: 14.5px; line-height: 1.45; }
+.steps .row { margin-top: 6px; flex-wrap: nowrap; align-items: center; } .steps .contact { flex: 1; min-width: 0; }
+.ios { margin: 6px 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--bg); }
+.ios-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 12px; font-size: 14px; border-top: 1px solid var(--line); }
+.ios-row:first-child { border-top: 0; }
+.ios-row span { color: var(--muted); }
+.tick { color: #1a73e8 !important; font-weight: 700; }
+.sw-on { width: 38px; height: 23px; border-radius: 12px; background: #34c759; position: relative; flex: none; }
+.sw-on::after { content: ""; position: absolute; right: 2px; top: 2px; width: 19px; height: 19px; border-radius: 50%; background: #fff; }
+@media (min-width: 761px) { .guide-back { align-items: center; } }
+.toast { position: fixed; z-index: 1200; top: calc(env(safe-area-inset-top, 0px) + 12px); right: max(12px, env(safe-area-inset-right, 0px)); max-width: min(380px, calc(100vw - 24px));
+  background: var(--ink); color: var(--panel); border-radius: 12px; padding: 10px 14px; font-size: 14px; line-height: 1.4; box-shadow: 0 6px 20px rgba(0, 0, 0, .25); cursor: pointer; }
+@media (max-width: 760px) { .toast { left: 12px; right: 70px; max-width: none; } }
+@media (max-width: 760px) {
+  /* the map fills the screen; the panel is a sheet over its lower part that you drag up or down */
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  .app { display: block; position: relative; height: 100dvh; }
+  #map { position: absolute; inset: 0; height: auto; }
+  .panel { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1000; height: var(--sheet-h, 42dvh); border-right: 0;
+    border-radius: 18px 18px 0 0; box-shadow: 0 -6px 24px rgba(0, 0, 0, .18); overscroll-behavior: contain;
+    padding-top: 0; padding-bottom: max(24px, env(safe-area-inset-bottom, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); transition: height .22s ease; }
+  .panel.dragging { transition: none; }
+  .grab { display: flex; position: sticky; top: 0; z-index: 2; margin: 0 -16px; padding: 8px 16px 10px; background: var(--panel); border-radius: 18px 18px 0 0;
+    flex-direction: column; align-items: center; gap: 6px; touch-action: none; cursor: grab; border-bottom: 1px solid var(--line); }
+  .grab .pill { width: 44px; height: 5px; border-radius: 3px; background: var(--line); }
+  .grab .row { width: 100%; justify-content: space-between; align-items: center; flex-wrap: nowrap; }
+  .grab b { font-family: var(--font-head); font-size: 15px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .grab button { font-size: 13px; padding: 6px 10px; flex: none; }
+  h1 { font-size: 22px; }
+  input[type=text] { font-size: 16px; }   /* iPhone zooms the page into smaller inputs */
+  .fab { display: flex; flex-direction: column; gap: 8px; position: absolute; z-index: 900;
+    right: max(10px, env(safe-area-inset-right, 0px)); top: calc(env(safe-area-inset-top, 0px) + 10px); }
+  .fab button { width: 44px; height: 44px; padding: 0; border-radius: 12px; background: var(--panel); box-shadow: 0 2px 8px rgba(0, 0, 0, .2); font-size: 18px; line-height: 1; }
+  .drawbar { position: absolute; z-index: 950; left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px));
+    top: calc(env(safe-area-inset-top, 0px) + 10px); background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .2); flex-direction: column; gap: 8px; }
+  .drawbar.on { display: flex; }
+  .drawbar p { font-size: 13.5px; }
+  .drawbar .row button { flex: 1 1 auto; }
+  .app.drawing .fab { top: auto; bottom: calc(var(--sheet-h, 42dvh) + 10px); }
+  .leaflet-top { top: env(safe-area-inset-top, 0px); }
+  .leaflet-left { left: env(safe-area-inset-left, 0px); }
+  .leaflet-control-zoom a { width: 40px !important; height: 40px !important; line-height: 40px !important; font-size: 20px !important; }
+  .leaflet-bottom.leaflet-right { bottom: var(--sheet-h, 42dvh); }
+  .leaflet-bottom.leaflet-left { display: none; }
+  .side-ctl { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+</style>
+
+</head>
+<body>
+<div class="app">
+  <aside class="panel" id="panel">
+    <div class="grab" id="grab" aria-label="Trage ca să mărești sau micșorezi panoul">
+      <span class="pill"></span>
+      <div class="row"><b id="grab-title">Harta zonelor pentru drone</b><button type="button" id="sheet-btn">Mărește</button></div>
+    </div>
+    <header style="display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <h1>Harta zonelor pentru drone</h1>
+        <div class="seg" role="group" aria-label="Temă">
+          <button type="button" data-t="light" aria-pressed="false">Luminos</button><button type="button" data-t="dark" aria-pressed="false">Întunecat</button>
+        </div>
+      </div>
+      <p class="sub" id="srcline">Se încarcă zonele…</p>
+    </header>
+
+    <section aria-labelledby="h-go">
+      <h2 id="h-go">Verifică un loc</h2>
+      <p class="sub">Atinge harta oriunde sau scrie coordonatele (ca în cererea aerofoto).</p>
+      <form class="row" id="go">
+        <input type="text" id="coord" placeholder="44.42252, 26.15580" aria-label="Coordonate lat, lon" autocomplete="off">
+        <button class="primary" type="submit">Verifică</button>
+      </form>
+      <div class="chips" id="jumps"></div>
+      <button type="button" id="gps" hidden>Unde sunt acum</button>
+      <button type="button" class="linkish" id="gps-help">Localizarea nu merge? Vezi unde o activezi</button>
+      <p class="sub" id="gpsmsg" hidden></p>
+    </section>
+
+    <section aria-labelledby="h-req">
+      <h2 id="h-req">Cererile mele</h2>
+      <div id="reqs" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="row"><label class="btnlike" for="imp">Adaugă un aviz (PDF de pe aerofoto)</label><input type="file" id="imp" accept="application/pdf,.pdf" multiple class="vh"></div>
+      <p class="sub" id="imp-msg" hidden></p>
+      <p class="sub">Avizele adăugate rămân doar în acest browser. Nu se trimit nicăieri.</p>
+    </section>
+
+    <section aria-labelledby="h-prop">
+      <h2 id="h-prop">Locuri propuse pentru cereri noi</h2>
+      <p class="sub" id="prop-intro">Locuri bune de filmat, verificate față de toate zonele. Deschide unul în planificator, ajustează colțurile și copiază coordonatele în aerofoto.</p>
+      <div id="props" style="display:flex;flex-direction:column;gap:8px"></div>
+      <details id="avoid-box"><summary>Locuri pe care le-aș evita</summary><div id="avoid" style="display:flex;flex-direction:column;gap:6px;margin-top:8px"></div></details>
+    </section>
+
+    <section aria-labelledby="h-plan" id="plan">
+      <h2 id="h-plan">Plănuiește o cerere nouă</h2>
+      <p class="sub" id="draw-hint">Desenează zona în care ai vrea să zbori. Îți arăt ce zone atinge, ce cerere îți trebuie și coordonatele gata de copiat în formularul aerofoto.</p>
+      <div class="row" id="draw-btns">
+        <button type="button" class="primary" id="d-start">Desenează o zonă</button>
+        <button type="button" id="d-undo" hidden>Șterge ultimul punct</button>
+        <button type="button" id="d-free" hidden>Desen liber</button>
+        <button type="button" id="d-done" hidden>Gata cu colțurile</button>
+        <button type="button" id="d-tk" hidden>Alege decolarea</button>
+        <button type="button" id="d-land" hidden>Alege aterizarea</button>
+        <button type="button" id="d-clear" hidden>Renunță</button>
+      </div>
+      <div class="row" id="d-history" hidden><button type="button" id="d-hundo" title="Ctrl/Cmd+Z">↶ Anulează</button><button type="button" id="d-hredo" title="Ctrl/Cmd+Shift+Z">↷ Refă</button><span class="sub" id="autosave-st" aria-live="polite"></span></div>
+      <div id="draft-out" style="display:flex;flex-direction:column;gap:10px"></div>
+      <h2 style="margin-top:6px">Zonele mele salvate</h2>
+      <div id="draft-saved" style="display:flex;flex-direction:column;gap:6px"></div>
+      <div id="xfer" style="display:flex;flex-direction:column;gap:8px" hidden>
+        <div class="row">
+          <button type="button" id="xfer-copy">Copiază toate ca text</button>
+          <button type="button" id="xfer-send">Trimite / salvează fișierul</button>
+          <label class="btnlike" for="xfer-imp">Importă zone</label><input type="file" id="xfer-imp" accept="application/json,.json" class="vh">
+        </div>
+        <p class="sub">Zonele stau în browserul în care le-ai desenat. Ca să le ai pe laptop: pe tabletă apasă „Trimite” (AirDrop, Mail, Fișiere sau Notițe), iar pe laptop deschide harta și apasă „Importă zone”. Sau „Copiază toate ca text” și lipește-le într-o notiță.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-res" id="results">
+      <h2 id="h-res">Ce se aplică aici</h2>
+      <div class="empty" id="res-empty">Alege un loc pe hartă. Aici apar toate zonele care îl acoperă, ce înseamnă fiecare și pe cine trebuie să contactezi.</div>
+      <div id="res" style="display:flex;flex-direction:column;gap:10px"></div>
+    </section>
+
+    <section aria-labelledby="h-lay">
+      <h2 id="h-lay">Straturi</h2>
+      <div class="layers" id="layers"></div>
+    </section>
+
+    <details>
+      <summary>Ce înseamnă prescurtările</summary>
+      <dl class="gloss">
+        <dt>UAS</dt><dd>Dronă („unmanned aircraft system”, aeronavă fără pilot la bord).</dd>
+        <dt>RZ</dt><dd>Zonă restricționată pentru drone („restricted zone”), cu numărul ei de pe harta ROMATSA. Ex.: RZ 570 = tot Bucureștiul.</dd>
+        <dt>MApN</dt><dd>Ministerul Apărării Naționale. Dă avizul de filmare cu drona, pe aerofoto.mapn.ro.</dd>
+        <dt>ROMATSA</dt><dd>Administrația română a serviciilor de trafic aerian. Publică harta oficială a zonelor pentru drone.</dd>
+        <dt>AIP</dt><dd>Cartea oficială a aviației române, cu zonele valabile pentru toate aeronavele.</dd>
+        <dt>LRR LRP LRD</dt><dd>Coduri de zone din AIP. LR = România; R = restricționată, P = interzisă, D = periculoasă (parașutism, planoare).</dd>
+        <dt>CTR</dt><dd>Zona controlată din jurul unui aeroport, unde dirijează turnul de control.</dd>
+        <dt>NOTAM</dt><dd>Anunț temporar pentru piloți: o zonă închisă sau limitată pentru o perioadă.</dd>
+        <dt>CNCAN</dt><dd>Comisia Națională pentru Controlul Activităților Nucleare (zone ca Cernavodă, Măgurele).</dd>
+        <dt>AACR</dt><dd>Autoritatea Aeronautică Civilă Română.</dd>
+        <dt>VFR</dt><dd>Zbor „la vedere” al avioanelor și elicopterelor.</dd>
+        <dt>GND</dt><dd>Zona începe de la sol, deci și drona ta e în ea.</dd>
+        <dt>AGL</dt><dd>Înălțime față de sol. Limita ta, în categoria „deschisă”, e 120 m AGL.</dd>
+        <dt>AMSL</dt><dd>Față de nivelul mării. Bucureștiul e la aprox. 70 m, deci „2000 ft AMSL” ≈ 610 m ≈ 540 m deasupra solului.</dd>
+        <dt>FL</dt><dd>Nivel de zbor („flight level”), în sute de picioare: FL105 = 10.500 ft ≈ 3.200 m. E plafonul zonei, nu limita ta.</dd>
+        <dt>ft</dt><dd>Picioare: 1 ft = 0,3048 m.</dd>
+        <dt>H24</dt><dd>Activă non-stop.</dd>
+      </dl>
+    </details>
+
+    <details>
+      <summary>Care hartă e cea oficială?</summary>
+      <div class="sub" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+        <p>Zonele pentru drone le publică ROMATSA, pe flightplan.romatsa.ro/init/drones. Harta de pe aerofoto.mapn.ro folosește aceleași zone, dar dintr-o copie din 12.09.2024, la care adaugă zonele permanente din AIP, frontiera și județele. Față de copia aceea, ROMATSA are acum 3 zone noi (RZ 1076 și RZ 1077 OMV Petrom, RZ 4436 militară).</p>
+        <p id="official">Harta de aici le pune pe toate la un loc: zonele ROMATSA, straturile aerofoto și avizele tale. E o unealtă de lucru, nu o sursă oficială.</p>
+        <p><b>În ziua zborului</b> te uiți pe harta live ROMATSA (zone și NOTAM-uri de azi) și respecți avizul MApN cu condițiile lui. <b>Când faci o cerere</b>, desenezi zona pe aerofoto, iar aici verifici dinainte ce atinge.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Ce nu arată harta</summary>
+      <p class="sub" style="margin-top:10px" id="limits">Datele sunt o copie din ziua descărcării. NOTAM-urile se schimbă zilnic: în ziua zborului verifică harta live ROMATSA (flightplan.romatsa.ro/init/drones) și aerofoto.mapn.ro. Fundalul detaliat (lacuri, parcuri, drumuri) e doar pentru București–Ilfov; în rest vezi doar județele. Explicațiile sunt ale mele, nu consultanță juridică.</p>
+    </details>
+    <p class="foot"><a href="../" style="color:var(--accent)">← georgealex-m.github.io</a> · Surse: ROMATSA (zone UAS, CTR, NOTAM), aerofoto.mapn.ro (zone permanente, frontiera), © OpenStreetMap contributors (fundal). Explicațiile nu sunt consultanță juridică.</p>
+  </aside>
+  <div id="map" role="application" aria-label="Harta zonelor"></div>
+  <div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button type="button" id="toast-guide" hidden>Arată-mi unde activez</button><button type="button" id="toast-open" hidden>Vezi detaliile în panou</button></div>
+  <div class="guide-back" id="guide" hidden>
+    <div class="guide" role="dialog" aria-modal="true" aria-labelledby="guide-h">
+      <div class="top"><h2 id="guide-h">Pornește localizarea pentru hartă</h2><button type="button" id="guide-x" aria-label="Închide">✕</button></div>
+      <p class="sub">Un site nu are voie să deschidă setările dispozitivului, așa că îți arăt exact ce să atingi. Durează un minut.</p>
+      <div id="guide-ios">
+        <ol class="steps">
+          <li><b>Deschide harta direct în Safari</b>, nu din Claude, Gmail sau WhatsApp. Copiază adresa și lipește-o în Safari:
+            <div class="row"><span class="contact" id="guide-url">georgealex-m.github.io/harta-drone</span><button type="button" id="guide-copy">Copiază</button></div></li>
+          <li>Deschide aplicația <b>Setări</b> și mergi la:
+            <div class="ios"><div class="ios-row">Confidențialitate și securitate<span>›</span></div><div class="ios-row">Servicii de localizare<span class="sw-on"></span></div></div>
+            Comutatorul de sus trebuie să fie verde.</li>
+          <li>În aceeași listă, coboară la <b>Site-uri Safari</b> și alege:
+            <div class="ios"><div class="ios-row">Niciodată<span></span></div><div class="ios-row">Întreabă data viitoare sau când partajez<span class="tick">✓</span></div><div class="ios-row">Cât timp folosiți aplicația<span class="tick">✓</span></div><div class="ios-row">Locație exactă<span class="sw-on"></span></div></div>
+            Oricare din cele două bifate merge. „Locație exactă” trebuie să fie pornită.</li>
+          <li>Înapoi în Safari, pe hartă: apasă <b>aA</b> (sau ⋯) în bara de adrese → <b>Setări site web</b> → <b>Localizare</b> → <b>Permite</b>.</li>
+          <li>Apasă butonul de mai jos. Când apare întrebarea „Permiteți accesul la locație?”, apasă <b>Permite</b>.</li>
+        </ol>
+        <p class="sub">Folosești Chrome pe iPhone? La pasul 3 intri în Setări → <b>Chrome</b> → Localizare → „Cât timp folosiți aplicația”.</p>
+      </div>
+      <div id="guide-desktop" hidden>
+        <ol class="steps">
+          <li>În bara de adrese, apasă iconița din stânga adresei (lacătul sau „i”) → <b>Permisiuni pentru acest site</b> → <b>Locație</b> → <b>Permite</b>.</li>
+          <li id="guide-win"><b>Windows:</b> Setări → Confidențialitate și securitate → <b>Localizare</b>:
+            <div class="ios"><div class="ios-row">Servicii de localizare<span class="sw-on"></span></div><div class="ios-row">Permiteți aplicațiilor desktop să vă acceseze locația<span class="sw-on"></span></div></div>
+            Al doilea comutator contează pentru Edge și Chrome.</li>
+          <li id="guide-mac"><b>Mac:</b> Setări de sistem → Confidențialitate și securitate → <b>Servicii de localizare</b> → pornește-le și bifează browserul tău.</li>
+          <li>Apasă butonul de mai jos și alege <b>Permite</b>. Pe laptop poziția vine din Wi-Fi, deci poate fi aproximativă (zeci sau sute de metri).</li>
+        </ol>
+      </div>
+      <div id="guide-android" hidden>
+        <ol class="steps">
+          <li>Trage din partea de sus a ecranului și pornește <b>Locație</b>.</li>
+          <li>În Chrome, pe hartă: atinge iconița din stânga adresei → <b>Permisiuni</b> → <b>Locație</b> → <b>Permite</b>.</li>
+          <li>Apasă butonul de mai jos și alege <b>Permite</b> când te întreabă.</li>
+        </ol>
+      </div>
+      <div class="row"><button type="button" class="primary" id="guide-retry">Am activat, încearcă din nou</button><button type="button" id="guide-close">Închide</button></div>
+    </div>
+  </div>
+  <div class="fab" id="fab">
+    <button type="button" id="fab-gps" aria-label="Unde sunt acum" title="Unde sunt acum">◎</button>
+    <button type="button" id="fab-map" aria-label="Arată toată harta" title="Arată toată harta">⤢</button>
+  </div>
+  <div class="drawbar" id="drawbar" role="toolbar" aria-label="Desenează zona">
+    <p id="drawbar-hint"></p>
+    <div class="row">
+      <button type="button" id="db-undo" aria-label="Anulează">↶</button><button type="button" id="db-redo" aria-label="Refă">↷</button><button type="button" id="db-free">Desen liber</button>
+      <button type="button" class="primary" id="db-done">Gata</button><button type="button" id="db-clear">Renunță</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+
+<script>
+(function () {
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const $ = id => document.getElementById(id);
+
+  // theme: light by default (the map reads better), dark on request; remembered in this browser
+  const MODE = window.__MODE || (window.__DATA ? 'offline' : 'artifact');
+  let theme = 'light';
+  try { theme = localStorage.getItem('doodle-theme') === 'dark' ? 'dark' : 'light'; } catch (e) {}
+  function setTheme(t) {
+    theme = t;
+    document.documentElement.setAttribute('data-theme', t);
+    document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === t)));
+    try { localStorage.setItem('doodle-theme', t); } catch (e) {}
+  }
+  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.t)));
+  setTheme(theme);
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // ---------- what each layer means ----------
+  const CATS = {
+    prop:      { name: 'Locuri propuse', c: '--z-prop', on: true, tag: 'Propunere', dash: true,
+                 info: 'Zone pe care ți le propun pentru cereri viitoare. Nu sunt aprobate: le folosești ca punct de plecare în planificator.' },
+    mine:      { name: 'Avizele mele', c: '--z-mine', on: true, tag: 'Aviz MApN',
+                 info: 'Perimetrele aprobate în avizele tale. Înăuntru ai voie să filmezi, în perioada avizului, cu regulile categoriei „deschise”.' },
+    uas:       { name: 'Zone restricționate pentru drone', c: '--z-uas', on: true, tag: 'Zonă drone · MApN',
+                 info: 'Zone pentru drone stabilite la cererea instituțiilor. Cele cu contact aerofoto@mapn.ro cer aviz MApN pentru acces și filmare.' },
+    aip:       { name: 'Zone restricționate permanent (AIP)', c: '--z-aip', on: true, tag: 'Zonă din AIP',
+                 info: 'Zone publicate în AIP, cartea oficială a aviației române, pentru toate aeronavele: LRP interzisă, LRR restricționată, LRD periculoasă.' },
+    cncan:     { name: 'Zone nucleare (CNCAN)', c: '--z-cncan', on: true, tag: 'CNCAN',
+                 info: 'În jurul instalațiilor nucleare. Zbori doar cu acordul CNCAN.' },
+    economie:  { name: 'Zone Ministerul Economiei', c: '--z-economie', on: true, tag: 'Economie',
+                 info: 'Obiective ale industriei de apărare. Ceri acordul la adresa din contact.' },
+    ctr:       { name: 'Lângă aeroporturi (ROMATSA)', c: '--z-ctr', on: true, tag: 'Aeroport',
+                 info: 'Zone pentru drone lângă aeroporturi și aerodromuri. Contactezi turnul de control înainte.' },
+    ctrlive:   { name: 'CTR – zona de control a aeroportului', c: '--z-ctrlive', on: false, tag: 'CTR · aeroport', dash: true,
+                 info: 'Spațiul aerian controlat din jurul aeroporturilor (ROMATSA). În categoria „deschisă” zbori până la 120 m, cu informare la turn.' },
+    notamabil: { name: 'Zone militare activabile prin NOTAM', c: '--z-notamabil', on: false, tag: 'Militar · NOTAM',
+                 info: 'Zone militare care se activează prin NOTAM (anunț temporar pentru piloți). Cât sunt active, ai nevoie de autorizare.' },
+    notam:     { name: 'Activate prin NOTAM acum', c: '--z-notam', on: true, tag: 'NOTAM',
+                 info: 'NOTAM = anunț temporar pentru piloți. Restricții valabile la data descărcării sau mai târziu: respecți textul NOTAM în intervalul lui.' },
+    border30:  { name: 'Frontiera – 30 km', c: '--z-border', on: true, tag: 'Frontieră', dash: true,
+                 info: 'În zona de 30 km de la graniță anunți Poliția de Frontieră cu cel puțin o oră înainte.' },
+  };
+  const ORDER = ['prop', 'mine', 'uas', 'aip', 'cncan', 'economie', 'ctr', 'ctrlive', 'notam', 'notamabil', 'border30'];
+
+  // ---------- heights in plain words ----------
+  function lim(s) {
+    if (!s) return '—';
+    const t = s.toUpperCase().replace(/\s+/g, ' ').trim();
+    let m;
+    if (t === 'GND' || t === 'SFC') return 'de la sol';
+    if ((m = t.match(/^FL ?(\d+)/))) return `≈ ${Math.round(+m[1] * 100 * 0.3048).toLocaleString('ro-RO')} m deasupra nivelului mării (${s})`;
+    if ((m = t.match(/(\d+) ?M AGL/))) return `${m[1]} m față de sol`;
+    if ((m = t.match(/(\d+) ?FT ?(AMSL|QNH)/)) || (m = t.match(/ALT (\d+) ?FT/))) return `≈ ${Math.round(+m[1] * 0.3048).toLocaleString('ro-RO')} m deasupra nivelului mării (${s})`;
+    if ((m = t.match(/(\d+) ?FT/))) return `≈ ${Math.round(+m[1] * 0.3048).toLocaleString('ro-RO')} m (${s})`;
+    return s;
+  }
+  const startsAtGround = s => /^(GND|SFC)$/i.test((s || '').trim());
+  // the ceiling, with a hint when it is far above the 120 m a drone may fly
+  function limHi(s) {
+    const t = (s || '').toUpperCase(); let m, ft = null;
+    if ((m = t.match(/^FL ?(\d+)/))) ft = +m[1] * 100;
+    else if ((m = t.match(/(\d+) ?FT/))) ft = +m[1];
+    return lim(s) + (ft !== null && ft * 0.3048 >= 400 ? ' · mult peste cei 120 m ai dronei' : '');
+  }
+  // one line in plain words: what the zone's code means
+  function what(z) {
+    const id = (z.id || '').toUpperCase();
+    let m;
+    if ((m = id.match(/^RZ ?(\d+)/))) return `Zonă restricționată pentru drone nr. ${m[1]} (RZ = „restricted zone”) de pe harta oficială ROMATSA.`;
+    if ((m = id.match(/^LR([RPD])(\d+)/))) return `Cod din AIP, cartea oficială a aviației: LR = România, ${m[1]} = ${{ R: 'restricționată', P: 'interzisă', D: 'periculoasă' }[m[1]]}, nr. ${m[2]}.`;
+    if (/CTR/.test(id)) return 'CTR = zona controlată din jurul aeroportului, unde dirijează turnul de control.';
+    return '';
+  }
+  const whatLine = z => { const w = what(z); return w ? `<p class="what">${esc(w)}</p>` : ''; };
+
+  // what to do, per zone
+  function todo(z) {
+    const c = z.contact || '';
+    if (z.cat === 'uas') {
+      if (/aerofoto@mapn\.ro/i.test(c)) return 'Pentru acces și pentru filmare sau fotografiere îți trebuie aviz de la MApN (Ministerul Apărării), cerut pe aerofoto.mapn.ro (cel puțin 7 zile lucrătoare înainte; 12 în București).';
+      return 'Ceri acordul la contactul de mai jos înainte de zbor.';
+    }
+    if (z.cat === 'ctr') return 'Zonă lângă aeroport, de la sol. Contactezi turnul de control (datele de mai jos) înainte de zbor și respecți ce îți spun.';
+    if (z.cat === 'notamabil') return 'Când zona e activată prin NOTAM, ai nevoie de autorizare. Verifici NOTAM-urile în ziua zborului; dacă nu e activă, restricția nu se aplică.';
+    if (z.cat === 'cncan') return 'Nu zbori fără acordul CNCAN (Comisia pentru Controlul Activităților Nucleare), oricare ar fi avizul MApN.';
+    if (z.cat === 'economie') return 'Nu zbori fără acordul Ministerului Economiei (adresa de mai jos).';
+    if (z.cat === 'aip') {
+      const id = (z.id || '').toUpperCase();
+      if (id.startsWith('LRR3')) return 'Are același contur ca zona pentru drone RZ 570 București: pentru filmare te acoperă avizul MApN de pe aerofoto.';
+      if (id.startsWith('LRP')) return 'Zonă interzisă: nu zbori. Pătrunderea într-o zonă interzisă e infracțiune (Codul aerian, art. 117).';
+      if (id.startsWith('LRD')) return startsAtGround(z.lo) ? 'Zonă periculoasă (parașutism, planoare), activă ziua. Nu zbori cât e activă.' : `Zonă periculoasă care începe la ${lim(z.lo)}, mult deasupra celor 120 m ai tăi. La zbor normal nu o atingi, dar fii atent la avioane și parașutiști.`;
+      if (/VFR/.test(z.cond || '')) return 'Condiția publicată privește zborurile VFR (avioane și elicoptere care zboară „la vedere”). Pentru drone nu e spus explicit: întreabă aerofoto sau AACR (Autoritatea Aeronautică Civilă) înainte.';
+      return 'Zonă restricționată din AIP: zbori doar în condițiile publicate. Pentru drone întreabă aerofoto@mapn.ro.';
+    }
+    if (z.cat === 'notam') return 'Restricție temporară: în intervalul de mai jos respecți textul NOTAM. Dacă e o restricție pentru UAS, nu zbori în zonă.';
+    if (z.cat === 'ctrlive') return 'În categoria „deschisă” poți zbura în CTR până la 120 m fără autorizare de la turn, dar trimiți o informare la turnul de control al aeroportului, dacă locul nu e și într-o zonă interzisă sau restricționată (manualul AACR, p. 30–31).';
+    if (z.cat === 'border30') return 'Anunți Poliția de Frontieră cu cel puțin o oră înainte de zbor.';
+    return '';
+  }
+
+  // ---------- geometry ----------
+  function bbox(geom) { let a = 90, b = 180, c = -90, d = -180; for (const p of geom) for (const [y, x] of p[0]) { if (y < a) a = y; if (y > c) c = y; if (x < b) b = x; if (x > d) d = x; } return [a, b, c, d]; }
+  function inRing(lat, lon, r) { let ins = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [yi, xi] = r[i], [yj, xj] = r[j]; if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) ins = !ins; } return ins; }
+  function inGeom(lat, lon, geom) { for (const p of geom) { if (inRing(lat, lon, p[0]) && !p.slice(1).some(h => inRing(lat, lon, h))) return true; } return false; }
+
+  const now = new Date();
+  const fmtT = s => new Date(s).toLocaleString('ro-RO', { timeZone: 'Europe/Bucharest', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const pd = s => { const [d, m, y] = s.split('.'); return new Date(+y, +m - 1, +d); };
+
+  // ---------- map ----------
+  const map = L.map('map', { preferCanvas: true, zoomControl: true, minZoom: 6, maxZoom: 22, zoomSnap: 0.5, zoomDelta: 1, wheelPxPerZoomLevel: 90, attributionControl: true }).setView([44.425, 26.105], 11);
+  new ResizeObserver(() => map.invalidateSize()).observe($('map'));
+
+  // ---------- hide / show the side panel (tablet and laptop), remembered in this browser ----------
+  const sideCtl = L.control({ position: 'topleft' });
+  sideCtl.onAdd = () => {
+    const wrap = L.DomUtil.create('div', 'leaflet-control side-ctl');
+    const b = L.DomUtil.create('button', 'side-btn', wrap); b.type = 'button'; b.id = 'side-btn';
+    L.DomEvent.disableClickPropagation(wrap);
+    b.addEventListener('click', () => setSide(!document.querySelector('.app').classList.contains('collapsed')));
+    return wrap;
+  };
+  sideCtl.addTo(map);
+  function setSide(collapsed) {
+    const c = map.getCenter();
+    document.querySelector('.app').classList.toggle('collapsed', collapsed);
+    const ic = collapsed ? '<path d="M3 4h18v16H3zM9 4v16" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 9l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2"/>'
+                         : '<path d="M3 4h18v16H3zM9 4v16" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 9l-3 3 3 3" fill="none" stroke="currentColor" stroke-width="2"/>';
+    $('side-btn').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${collapsed ? 'Arată panoul' : 'Ascunde panoul'}`;
+    $('side-btn').setAttribute('aria-expanded', String(!collapsed));
+    try { localStorage.setItem('drone-side', collapsed ? 'hidden' : 'shown'); } catch (e) {}
+    setTimeout(() => { map.invalidateSize(); map.panTo(c, { animate: false }); }, 0);   // keep the same spot in the middle
+  }
+  let sideHidden = false; try { sideHidden = localStorage.getItem('drone-side') === 'hidden'; } catch (e) {}
+  setSide(sideHidden && !matchMedia('(max-width: 760px)').matches);
+
+  // ---------- phone layout: bottom sheet ----------
+  const PHONE = matchMedia('(max-width: 760px)');
+  const SHEET = { peek: 0.16, half: 0.45, full: 0.9 };
+  let sheet = 'half';
+  const sheetPx = () => PHONE.matches ? $('panel').getBoundingClientRect().height : 0;
+  function setSheet(st, px) {
+    sheet = st;
+    const h = px != null ? px + 'px' : Math.round(SHEET[st] * 100) + 'dvh';
+    document.documentElement.style.setProperty('--sheet-h', h);
+    $('sheet-btn').textContent = st === 'full' ? 'Micșorează' : 'Mărește';
+  }
+  // fit or centre the map in the part of the screen the sheet leaves free
+  function fitView(latlngs, pad) {
+    const b = sheetPx();
+    map.fitBounds(latlngs, { paddingTopLeft: [pad, pad], paddingBottomRight: [pad, pad + b] });
+  }
+  function centreOn(lat, lon, z) {
+    map.setView([lat, lon], z);
+    const b = sheetPx(); if (b) map.panBy([0, b / 2], { animate: false });
+  }
+  $('sheet-btn').addEventListener('click', e => { e.stopPropagation(); setSheet(sheet === 'full' ? 'half' : 'full'); });
+  $('fab-map').addEventListener('click', () => setSheet(sheet === 'peek' ? 'half' : 'peek'));
+  (function dragSheet() {
+    const g = $('grab'), pnl = $('panel');
+    let y0 = null, h0 = 0, moved = false;
+    g.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; y0 = e.clientY; h0 = pnl.getBoundingClientRect().height; moved = false; pnl.classList.add('dragging'); g.setPointerCapture?.(e.pointerId); });
+    g.addEventListener('pointermove', e => {
+      if (y0 == null) return;
+      const h = Math.max(70, Math.min(innerHeight * .94, h0 + (y0 - e.clientY)));
+      if (Math.abs(y0 - e.clientY) > 4) moved = true;
+      document.documentElement.style.setProperty('--sheet-h', h + 'px');
+    });
+    const end = e => {
+      if (y0 == null) return;
+      pnl.classList.remove('dragging');
+      const f = pnl.getBoundingClientRect().height / innerHeight; y0 = null;
+      if (!moved) { setSheet(sheet === 'peek' ? 'half' : sheet === 'half' ? 'full' : 'half'); return; }
+      setSheet(f < .3 ? 'peek' : f < .68 ? 'half' : 'full');
+    };
+    g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+  })();
+  setSheet('half');
+  $('panel').addEventListener('scroll', () => {
+    if (!PHONE.matches) return;
+    const secs = [...$('panel').querySelectorAll('section h2')], top = $('panel').getBoundingClientRect().top + 60;
+    let t = 'Harta zonelor pentru drone';
+    for (const h of secs) if (h.getBoundingClientRect().top < top) t = h.textContent;
+    $('grab-title').textContent = t.charAt(0) + t.slice(1).toLowerCase();
+  }, { passive: true });   // the panel and fonts settle after the map starts
+  map.attributionControl.setPrefix('').addAttribution((window.__MODE === 'site' ? '' : '© OpenStreetMap contributors · ') + 'ROMATSA · MApN');
+  const renderer = L.canvas({ padding: 0.3 });
+  const coordCtl = L.control({ position: 'bottomleft' });
+  coordCtl.onAdd = () => { const d = L.DomUtil.create('div', 'coordbox'); d.textContent = '—'; return d; };
+  coordCtl.addTo(map);
+  map.on('mousemove', e => { coordCtl.getContainer().textContent = `${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`; });
+
+  let DATA, all = [], groups = {}, baseLayers = [], labelLayer, highlight, pin;
+
+  // big zones (RZ 570, LRR3, the border band) get almost no fill, so stacked zones don't hide the lakes and parks underneath
+  function zoneStyle(cat, z) {
+    const col = css(CATS[cat].c), big = z && z.bb && (z.bb[2] - z.bb[0]) * (z.bb[3] - z.bb[1]) > 0.01;
+    return { renderer, color: col, weight: cat === 'mine' ? 3 : big ? 2 : 1.4, opacity: .95, fillColor: col,
+      fillOpacity: cat === 'mine' ? .22 : cat === 'border30' || big ? .03 : .12, dashArray: z && z.pending ? '8 6' : CATS[cat].dash || big ? '7 5' : null, interactive: false };
+  }
+
+  let tiles;
+  function drawBase() {
+    if (MODE === 'site') {
+      if (!tiles) tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxNativeZoom: 19, maxZoom: 22, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
+      return;
+    }
+    baseLayers.forEach(l => map.removeLayer(l)); baseLayers = [];
+    const B = DATA.base, add = l => { l.addTo(map); baseLayers.push(l); };
+    const poly = (arr, fill) => add(L.polygon(arr, { renderer, stroke: false, fillColor: fill, fillOpacity: 1, interactive: false }));
+    const line = (arr, color, w, dash) => add(L.polyline(arr, { renderer, color, weight: w, opacity: 1, dashArray: dash, interactive: false }));
+    poly(B.forest, css('--map-forest')); poly(B.green, css('--map-green')); poly(B.water, css('--map-water'));
+    line(B.river, css('--map-water'), 2);
+    line(B.road3, css('--map-road-edge'), 1.2); line(B.road2, css('--map-road-edge'), 2.2); line(B.road1, css('--map-road-edge'), 3.4);
+    line(B.road2, css('--map-road'), 1.2); line(B.road1, css('--map-road'), 2);
+    line(B.rail, css('--map-rail'), 1, '4 3');
+    line(DATA.zones.judete.flatMap(j => j.geom.map(p => p[0])), css('--map-county'), 1, '2 3');
+    baseLayers.slice().reverse().forEach(l => l.bringToBack());   // keep the drawing order: forest, parks, water, roads under the zones
+  }
+
+  function drawPlaces() {
+    if (MODE === 'site' || !DATA.base) return;   // the tiles carry their own names
+    if (labelLayer) map.removeLayer(labelLayer);
+    labelLayer = L.layerGroup().addTo(map);
+    const z = map.getZoom(), b = map.getBounds().pad(.2);
+    for (const [n, lat, lon, r] of DATA.base.places) {
+      if (r > (z >= 13 ? 3 : z >= 12 ? 2 : z >= 10 ? 1 : 0) || !b.contains([lat, lon])) continue;
+      L.marker([lat, lon], { interactive: false, keyboard: false, icon: L.divIcon({ className: '', html: `<span class="place r${r}">${esc(n)}</span>`, iconSize: [0, 0] }) }).addTo(labelLayer);
+    }
+  }
+
+  function buildZones() {
+    Object.values(groups).forEach(g => map.removeLayer(g)); groups = {};
+    for (const k of ORDER) groups[k] = L.layerGroup();
+    for (const z of all) {
+      const pl = L.polygon(z.geom, zoneStyle(z.cat, z));
+      pl.addTo(groups[z.cat]); z.layer = pl;
+      if (z.cat === 'mine') {   // label each approved flight and mark its declared takeoff point
+        const ring = z.geom[0][0], c = [ring.reduce((s, p) => s + p[0], 0) / ring.length, ring.reduce((s, p) => s + p[1], 0) / ring.length];
+        L.marker(c, { interactive: false, keyboard: false, icon: L.divIcon({ className: '', html: `<span class="ml">${z.cod} · Z${z.zbor}${z.pending ? ' · trimisă' : ''}</span>`, iconSize: [0, 0] }) }).addTo(groups.mine);
+        L.circleMarker(z.takeoff, { renderer, radius: 4, color: css('--z-mine'), weight: 2, fillColor: css('--panel'), fillOpacity: 1, interactive: false }).addTo(groups.mine);
+      }
+    }
+    for (const k of ORDER) if (layerOn(k)) groups[k].addTo(map);
+  }
+
+  // ---------- layer list ----------
+  const state = {};
+  function layerOn(k) { return state[k] ?? CATS[k].on; }
+  function buildLayerList() {
+    const box = $('layers'); box.innerHTML = '';
+    for (const k of ORDER) {
+      const n = all.filter(z => z.cat === k).length;
+      const lab = document.createElement('label'); lab.className = 'layer'; lab.style.setProperty('--c', css(CATS[k].c));
+      lab.innerHTML = `<input type="checkbox" id="ly-${k}" ${layerOn(k) ? 'checked' : ''}><span class="sw${CATS[k].dash ? ' dash' : ''}"></span>
+        <span><b>${CATS[k].name}</b><small>${CATS[k].info}</small></span><span class="count">${n}</span>`;
+      lab.querySelector('input').addEventListener('change', e => { state[k] = e.target.checked; e.target.checked ? groups[k].addTo(map) : map.removeLayer(groups[k]); });
+      box.appendChild(lab);
+    }
+  }
+
+  // ---------- results ----------
+  function check(lat, lon, fromGps) {
+    if (pin) map.removeLayer(pin);
+    pin = L.circleMarker([lat, lon], { radius: 7, color: css('--ink'), weight: 2, fillColor: css('--accent'), fillOpacity: 1, renderer }).addTo(map);
+    const hits = all.filter(z => lat >= z.bb[0] && lat <= z.bb[2] && lon >= z.bb[1] && lon <= z.bb[3] && inGeom(lat, lon, z.geom))
+      .filter(z => z.cat !== 'notam' || z.status !== 'expired');
+    if (highlight) map.removeLayer(highlight);
+    highlight = L.layerGroup(hits.map(z => L.polygon(z.geom, { renderer, color: css('--ink'), weight: 2.5, fill: false, interactive: false }))).addTo(map);
+    renderResults(lat, lon, hits, fromGps);
+    if (PHONE.matches && sheet === 'peek') setSheet('half');
+    $('results').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+
+  function renderResults(lat, lon, hits, fromGps) {
+    $('res-empty').hidden = true;
+    const mine = hits.filter(h => h.cat === 'mine'), rest = hits.filter(h => h.cat !== 'mine');
+    const other = rest.filter(h => ['cncan', 'economie', 'ctr'].includes(h.cat) || (h.cat === 'uas' && !/aerofoto@mapn\.ro/i.test(h.contact || '')));
+    const prohibited = rest.filter(h => h.cat === 'aip' && /^LRP/i.test(h.id));
+    const activeNotam = rest.filter(h => h.cat === 'notam' && h.status === 'active');
+    const needsAviz = rest.some(h => (h.cat === 'uas' && /aerofoto@mapn\.ro/i.test(h.contact || '')) || (h.cat === 'aip' && /^LRR3/i.test(h.id)));
+    const pendMine = mine.filter(m => m.pending);
+    const validMine = mine.filter(m => !m.pending && now >= pd(m.from) && now <= new Date(pd(m.to).getTime() + 86399e3));
+    let cls = 'ok', title = 'Nicio zonă restricționată aici', items = [];
+    if (prohibited.length) { cls = 'bad'; title = 'Zonă interzisă'; items.push('Nu zbori aici.'); }
+    else if (other.length || activeNotam.length) { cls = 'bad'; title = 'Ai nevoie și de alte acorduri';
+      other.forEach(o => items.push(`${CATS[o.cat].tag}: ${o.id}`)); activeNotam.forEach(n => items.push(`NOTAM activ acum: ${n.id}`)); }
+    else if (needsAviz && validMine.length) { title = 'Ești în perimetrul avizului tău'; validMine.forEach(m => items.push(`Aviz ${m.cod}, zbor nr. ${m.zbor}: valabil ${m.from}–${m.to}`)); }
+    else if (needsAviz && pendMine.length && pendMine.length === mine.length) { cls = 'warn'; title = 'Cererea ta e trimisă, avizul nu a venit încă';
+      pendMine.forEach(m => items.push(`Cererea ${m.cod}, zbor nr. ${m.zbor}: așteaptă avizul MApN.`)); items.push('Nu zbura aici până nu primești avizul pe aerofoto.'); }
+    else if (needsAviz && mine.length) { cls = 'warn'; title = 'Avizul tău nu e valabil azi'; mine.forEach(m => items.push(`Aviz ${m.cod}, zbor nr. ${m.zbor}: valabil ${m.from}–${m.to}`)); }
+    else if (needsAviz) { cls = 'warn'; title = 'Pentru filmare îți trebuie aviz MApN'; items.push('Locul nu e în niciunul dintre perimetrele tale aprobate.'); }
+    const conds = [];
+    rest.filter(h => h.cat === 'notamabil').forEach(z => conds.push(`${z.id}: zonă militară. Când e activată prin NOTAM nu zbori fără autorizare: în ziua zborului verifici pe harta ROMATSA dacă e activă.`));
+    rest.filter(h => h.cat === 'aip' && !/^LR(P|R3)/i.test(h.id) && startsAtGround(h.lo)).forEach(z => conds.push(`${z.id}: ${todo(z)}`));
+    rest.filter(h => h.cat === 'ctrlive').forEach(z => conds.push(`${z.id}: zona aeroportului. Trimiți o informare la turnul de control înainte de zbor.`));
+    if (rest.some(h => h.cat === 'border30')) conds.push('Zona de frontieră (30 km): anunți Poliția de Frontieră cu cel puțin o oră înainte.');
+    if (conds.length) {
+      if (title === 'Nicio zonă restricționată aici') { title = 'Poți zbura, dar cu condiții'; items = []; }
+      if (cls === 'ok') cls = 'warn';
+      items.push(...conds);
+    }
+    if (cls === 'ok' && !needsAviz) items.push(`După ${DATE_TXT}. Se aplică regulile generale ale categoriei „deschise”.`);
+    if (validMine.length && (other.length || activeNotam.length)) items.unshift(`Ești în avizul ${validMine.map(m => m.cod + ' / zbor ' + m.zbor).join(', ')}, dar:`);
+    const head = `<div class="verdict ${cls}"><strong>${title}</strong><ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
+      <span class="mono">${lat.toFixed(5)}, ${lon.toFixed(5)}${fromGps ? ' · poziția ta' : ''}</span></div>`;
+    const cards = hits.sort((a, b) => ORDER.indexOf(a.cat) - ORDER.indexOf(b.cat)).map(card).join('');
+    const general = `<div class="hit" style="--c:${css('--accent')}"><div class="top"><span class="name">Mereu, în categoria „deschisă”</span></div>
+      <p class="todo">Max. 120 m față de sol, drona la vedere (VLOS), niciodată peste mulțimi. În aviz: dacă apar oameni sau aeronave aproape, oprești zborul.</p></div>`;
+    $('res').innerHTML = head + cards + general;
+    if (!PHONE.matches && document.querySelector('.app').classList.contains('collapsed')) say(`${title}. ${items[0] || ''}`, 0, false, true);
+  }
+
+  function card(z) {
+    if (z.cat === 'prop') return `<div class="hit" style="--c:${css('--z-prop')}"><div class="top"><span class="name">${esc(z.id)}</span><span class="tag">propunere</span></div>
+      <p class="todo">${esc(z.why)}</p><p class="sub">Nu e o zonă aprobată. O găsești la „Locuri propuse”.</p></div>`;
+    const c = css(CATS[z.cat].c);
+    if (z.cat === 'mine' && z.pending) return `<div class="hit" style="--c:${c}"><div class="top"><span class="name">Cererea ${z.cod} · Zbor nr. ${z.zbor}</span><span class="tag">trimisă</span></div>
+      <dl class="lim"><dt>Perioada cerută</dt><dd>${z.from} – ${z.to}</dd><dt>Înălțime</dt><dd>1–120 m</dd><dt>Decolare</dt><dd class="mono">${z.takeoff[0].toFixed(5)}, ${z.takeoff[1].toFixed(5)}</dd></dl>
+      <p class="todo">Cererea e trimisă la MApN și așteaptă avizul. Până vine avizul nu zbori aici. Când îl primești, adaugă PDF-ul lui la „Cererile mele”.</p></div>`;
+    if (z.cat === 'mine') return `<div class="hit" style="--c:${c}"><div class="top"><span class="name">Aviz ${z.cod} · Zbor nr. ${z.zbor}</span><span class="tag">${CATS.mine.tag}</span></div>
+      <dl class="lim"><dt>Perioada</dt><dd>${z.from} – ${z.to}</dd><dt>Înălțime</dt><dd>1–120 m</dd><dt>Decolare</dt><dd class="mono">${z.takeoff[0].toFixed(5)}, ${z.takeoff[1].toFixed(5)}</dd></dl>
+      <p class="todo">Poți decola și ateriza din orice punct din interiorul perimetrului (răspuns aerofoto, 22.10.2026). Ai la tine PDF-ul avizului.</p></div>`;
+    if (z.cat === 'notam') return `<div class="hit" style="--c:${c}"><div class="top"><span class="name">NOTAM ${esc(z.id)}</span><span class="tag">${z.status === 'active' ? 'activ acum' : 'urmează'}</span></div><p class="what">NOTAM = anunț temporar pentru piloți (zbor interzis sau limitat o perioadă).</p>
+      <dl class="lim"><dt>De la</dt><dd>${fmtT(z.from)}</dd><dt>Până la</dt><dd>${fmtT(z.to)}</dd></dl>
+      <p class="todo">${esc(todo(z))}</p><pre class="notam">${esc(z.msg)}</pre></div>`;
+    if (z.cat === 'border30') return `<div class="hit" style="--c:${c}"><div class="top"><span class="name">Zona de frontieră</span><span class="tag">${CATS.border30.tag}</span></div><p class="todo">${esc(todo(z))}</p></div>`;
+    return `<div class="hit" style="--c:${c}"><div class="top"><span class="name">${esc(z.id)}</span><span class="tag">${CATS[z.cat].tag}</span></div>${whatLine(z)}
+      <dl class="lim"><dt>Începe</dt><dd>${esc(lim(z.lo))}</dd><dt>Până la</dt><dd>${esc(limHi(z.hi))}</dd>${z.cond ? `<dt>Condiții</dt><dd>${esc(z.cond)}</dd>` : ''}</dl>
+      <p class="todo">${esc(todo(z))}</p>${z.contact ? `<div class="contact">${esc(z.contact)}</div>` : ''}</div>`;
+  }
+
+  // ---------- input ----------
+  map.on('click', e => {
+    const p = [e.latlng.lat, e.latlng.lng];
+    if (draft.mode === 'free') return;   // the outline comes from the stroke, not from clicks
+    if (draft.mode === 'pts') { draft.pts.push(p); redrawDraft(); return; }
+    if (placePoint(p)) return;
+    check(p[0], p[1]);
+  });
+
+  // ---------- approved requests ----------
+  const ST = { valid: ['valabil azi', 'ok'], upcoming: ['începe mai târziu', 'warn'], expired: ['expirat', 'bad'], pending: ['așteaptă avizul', 'warn'] };
+  const reqStatus = m => m.pending ? 'pending' : now < pd(m.from) ? 'upcoming' : now > new Date(pd(m.to).getTime() + 86399e3) ? 'expired' : 'valid';
+  // the place is whatever the request itself says (its purpose line), so no names live in this page
+  const placeName = m => m.loc ? m.loc.charAt(0).toUpperCase() + m.loc.slice(1) : 'Aviz ' + m.cod;
+  const shortPlace = m => { const t = placeName(m).replace(/^(Filmare\/?foto|Filmarefoto|peisaj|Peisaj)\s*/i, ''); return t.length > 26 ? t.slice(0, 25) + '…' : t; };
+  function buildRequests() {
+    const box = $('reqs'); box.innerHTML = '';
+    const by = {};
+    for (const m of myFlights()) (by[m.cod] = by[m.cod] || []).push(m);
+    if (!Object.keys(by).length) box.innerHTML = '<p class="empty">Niciun aviz încă. Adaugă PDF-ul cererii aprobate, descărcat de pe aerofoto („Cererile mele” → Descarcă).</p>';
+    for (const cod of Object.keys(by)) {
+      const fl = by[cod], st = reqStatus(fl[0]);
+      const el = document.createElement('div'); el.className = 'req';
+      el.innerHTML = `<div class="top"><span class="name">${fl[0].pending ? 'Cererea' : 'Aviz'} ${esc(cod)}</span><span class="pill ${ST[st][1]}">${ST[st][0]}</span></div>
+        <p class="sub">${esc(placeName(fl[0]))} · ${fl[0].from} – ${fl[0].to} · ${fl.length} ${fl.length > 1 ? 'zboruri' : 'zbor'}, 1–120 m</p><div class="chips"></div>`;
+      const ch = el.querySelector('.chips');
+      const btn = (t, fn) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = t; x.addEventListener('click', fn); ch.appendChild(x); return x; };
+      if (fl.length > 1) btn('Toate', () => fitView(fl.flatMap(x => x.poly), 30));
+      for (const m of fl) btn('Zbor ' + m.zbor, () => { fitView(m.poly, 40); check(m.takeoff[0], m.takeoff[1]); });
+      if (fl[0].imp) {
+        const del = btn('Scoate', () => {
+          if (!del.dataset.armed) { del.dataset.armed = '1'; del.textContent = 'Sigur?'; setTimeout(() => { if (del.isConnected) { delete del.dataset.armed; del.textContent = 'Scoate'; } }, 4000); return; }
+          saveImported(loadImported().filter(x => x.cod !== cod)); refreshMine(); buildZones(); buildLayerList(); buildRequests(); buildJumps();
+        });
+      }
+      box.appendChild(el);
+    }
+  }
+
+  // ---------- planning a new request ----------
+  const draft = { pts: [], tk: null, land: null, mode: null, markers: [], poly: null, name: '' };
+  const COARSE = matchMedia('(pointer: coarse)').matches;
+  let PEN_SEEN = false;
+  let drafts = [];
+  try { drafts = JSON.parse(localStorage.getItem('drone-drafts') || '[]'); } catch (e) { drafts = []; }
+  const saveDrafts = () => { try { localStorage.setItem('drone-drafts', JSON.stringify(drafts)); } catch (e) {} };
+  const HINT = $('draw-hint').textContent;
+
+  // undo / redo over the whole drawing, and an autosave so a refresh loses nothing
+  const snap = () => JSON.stringify({ pts: draft.pts, tk: draft.tk, land: draft.land, name: draft.name || '' });
+  const hist = { stack: [snap()], i: 0, busy: false };
+  function record() {
+    if (hist.busy) return;
+    const s = snap();
+    if (hist.stack[hist.i] === s) return;
+    hist.stack = hist.stack.slice(0, hist.i + 1).concat([s]);
+    if (hist.stack.length > 300) hist.stack.shift();
+    hist.i = hist.stack.length - 1;
+  }
+  function restore(s) {
+    const o = JSON.parse(s);
+    hist.busy = true;
+    Object.assign(draft, { pts: o.pts.map(p => p.slice()), tk: o.tk, land: o.land, name: o.name || '' });
+    if (draft.pts.length < 3 && (draft.mode === 'tk' || draft.mode === 'land')) draft.mode = null;
+    redrawDraft(); hist.busy = false;
+  }
+  const undo = () => { if (hist.i > 0) { hist.i--; restore(hist.stack[hist.i]); } };
+  const redo = () => { if (hist.i < hist.stack.length - 1) { hist.i++; restore(hist.stack[hist.i]); } };
+  function autosave() {   // on every change, so closing the tablet's lid or a refresh loses nothing
+    try {
+      localStorage.setItem('drone-current', snap());
+      const t = new Date().toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      $('autosave-st').textContent = draft.pts.length ? `Salvat automat la ${t}` : '';
+    } catch (e) { $('autosave-st').textContent = 'Nu pot salva automat în acest browser (navigare privată?). Salvează zona cu nume.'; }
+  }
+  // also when the page goes to the background (lid closed, app switched), in case a drag was still in progress
+  document.addEventListener('visibilitychange', () => { if (document.hidden) autosave(); });
+  addEventListener('pagehide', autosave);
+  const savedMatch = () => drafts.some(d => d.name === draft.name && JSON.stringify({ pts: d.pts, tk: d.tk, land: d.land || null, name: d.name }) === snap());
+  function restoreCurrent() {   // after a refresh: bring back the zone being drawn
+    let o = null; try { o = JSON.parse(localStorage.getItem('drone-current') || 'null'); } catch (e) {}
+    if (!o || !o.pts || !o.pts.length) return;
+    hist.busy = true; Object.assign(draft, { pts: o.pts, tk: o.tk, land: o.land, name: o.name || '' }); redrawDraft(); hist.busy = false;
+    hist.stack = [snap()]; hist.i = 0; drawButtons();
+    if (draft.pts.length > 2) fitView(draft.pts, 40);
+    say(`Am păstrat zona la care lucrai${draft.name ? ' („' + draft.name + '”)' : ''}: ${draft.pts.length} colțuri.`, 5000);
+  }
+
+  function setMode(m) {
+    draft.mode = m;
+    $('draw-hint').textContent = m === 'pts' ? (PEN_SEEN
+        ? 'Cu Apple Pencil trasezi conturul zonei dintr-o singură mișcare sau atingi colțurile pe rând. Cu degetul muți și mărești harta.'
+        : COARSE ? 'Atinge harta la fiecare colț al zonei, de jur împrejur, sau apasă „Desen liber” și trasează conturul cu degetul.'
+        : 'Atinge harta ca să adaugi colțurile zonei, în ordine, de jur împrejur, sau apasă „Desen liber” și trasează conturul.')
+      : m === 'free' ? 'Trasează conturul zonei dintr-o singură mișcare. La final îl transform în colțuri pe care le poți ajusta.'
+      : m === 'tk' ? 'Atinge harta în interiorul zonei, acolo unde vrei să decolezi (D).'
+      : m === 'land' ? 'Atinge harta în interiorul zonei, acolo unde vrei să aterizezi (A). Dacă e același loc ca decolarea, nu alege nimic.'
+      : draft.pts.length ? 'Poți trage de colțuri și de punctele D și A ca să ajustezi zona.' : HINT;
+    $('map').style.cursor = m ? 'crosshair' : '';
+    const bar = m && PHONE.matches;
+    $('drawbar').classList.toggle('on', !!bar);
+    document.querySelector('.app').classList.toggle('drawing', !!bar);
+    if (bar) { setSheet('peek'); $('drawbar-hint').textContent = $('draw-hint').textContent; }
+    else if (PHONE.matches && draft.pts.length > 2 && sheet === 'peek') setSheet('half');
+    drawButtons();
+  }
+  // a tap on the map while choosing the takeoff or landing point
+  function placePoint(p) {
+    if (draft.mode === 'tk') draft.tk = p; else if (draft.mode === 'land') draft.land = p; else return false;
+    setMode(null); redrawDraft(); return true;
+  }
+  function drawButtons() {
+    const n = draft.pts.length, drawing = draft.mode === 'pts' || draft.mode === 'free';
+    $('d-free').hidden = !drawing;
+    $('d-free').setAttribute('aria-pressed', String(draft.mode === 'free'));
+    $('d-free').textContent = draft.mode === 'free' ? 'Înapoi la colțuri' : 'Desen liber';
+    $('d-start').hidden = drawing;
+    $('d-start').textContent = n ? 'Zonă nouă' : 'Desenează o zonă';
+    $('d-undo').hidden = n === 0 || !drawing;
+    $('d-done').hidden = !drawing || n < 3;
+    $('d-tk').hidden = n < 3 || drawing;
+    $('d-tk').textContent = draft.tk ? 'Mută decolarea' : 'Alege decolarea';
+    $('d-land').hidden = n < 3 || drawing;
+    $('d-land').textContent = draft.land ? 'Mută aterizarea' : 'Alege aterizarea';
+    $('d-clear').hidden = n === 0 && !drawing;
+    for (const [id, off] of [['d-hundo', hist.i <= 0], ['d-hredo', hist.i >= hist.stack.length - 1], ['db-undo', hist.i <= 0], ['db-redo', hist.i >= hist.stack.length - 1]]) $(id).disabled = off;
+    $('d-history').hidden = hist.stack.length < 2;
+  }
+  function pinIcon(letter, cls) { const S = COARSE ? 30 : 24; return L.divIcon({ className: '', html: `<span class="${cls}" style="width:${S}px;height:${S}px">${letter}</span>`, iconSize: [S, S], iconAnchor: [S / 2, S / 2] }); }
+  function redrawDraft() {
+    draft.markers.forEach(m => map.removeLayer(m)); draft.markers = [];
+    if (draft.poly) { map.removeLayer(draft.poly); draft.poly = null; }
+    const st = { renderer, color: css('--accent'), weight: 3, dashArray: '6 4', fillColor: css('--accent'), fillOpacity: .15, interactive: false };
+    if (draft.pts.length > 2) draft.poly = L.polygon(draft.pts, st).addTo(map);
+    else if (draft.pts.length) draft.poly = L.polyline(draft.pts, st).addTo(map);
+    const S = COARSE ? 30 : 22;   // bigger handles for a finger or the Apple Pencil
+    draft.pts.forEach((p, i) => {
+      const mk = L.marker(p, { draggable: true, icon: L.divIcon({ className: '', html: `<span class="vx" style="width:${S}px;height:${S}px">${i + 1}</span>`, iconSize: [S, S], iconAnchor: [S / 2, S / 2] }) }).addTo(map);
+      mk.on('drag', e => { draft.pts[i] = [e.latlng.lat, e.latlng.lng]; if (draft.poly) draft.poly.setLatLngs(draft.pts); });
+      mk.on('dragend', redrawDraft);
+      // double tap (or a long press) removes a corner, as long as 3 remain
+      const drop = () => { if (draft.pts.length > 3) { draft.pts.splice(i, 1); redrawDraft(); } };
+      mk.on('dblclick contextmenu', e => { L.DomEvent.stop(e); drop(); });
+      draft.markers.push(mk);
+    });
+    // a small handle in the middle of each side: drag it to add a corner there
+    if (draft.pts.length > 2 && draft.mode !== 'pts') draft.pts.forEach((p, i) => {
+      const q = draft.pts[(i + 1) % draft.pts.length], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], h = Math.round(S * .55);
+      const mid = L.marker(m, { draggable: true, icon: L.divIcon({ className: '', html: `<span class="vm" style="width:${h}px;height:${h}px"></span>`, iconSize: [h, h], iconAnchor: [h / 2, h / 2] }) }).addTo(map);
+      mid.on('dragstart', () => { draft.pts.splice(i + 1, 0, m.slice()); });
+      mid.on('drag', e => { draft.pts[i + 1] = [e.latlng.lat, e.latlng.lng]; if (draft.poly) draft.poly.setLatLngs(draft.pts); });
+      mid.on('dragend', redrawDraft);
+      draft.markers.push(mid);
+    });
+    // takeoff (D) and landing (A): drag them to move
+    for (const [key, letter, cls] of [['tk', 'D', 'pt-d'], ['land', 'A', 'pt-a']]) {
+      if (!draft[key]) continue;
+      const mk = L.marker(draft[key], { draggable: true, zIndexOffset: 500, icon: pinIcon(letter, cls) }).addTo(map);
+      mk.on('dragend', e => { draft[key] = [e.target.getLatLng().lat, e.target.getLatLng().lng]; redrawDraft(); });
+      draft.markers.push(mk);
+    }
+    record(); autosave(); analyseDraft(); drawButtons();
+  }
+
+  const segX = (a, b, c, d) => { const o = (p, q, r) => Math.sign((q[1] - p[1]) * (r[0] - q[0]) - (q[0] - p[0]) * (r[1] - q[1])); return o(a, b, c) !== o(a, b, d) && o(c, d, a) !== o(c, d, b); };
+  function overlaps(pts, z) {
+    const la = pts.map(p => p[0]), lo = pts.map(p => p[1]);
+    if (Math.max(...la) < z.bb[0] || Math.min(...la) > z.bb[2] || Math.max(...lo) < z.bb[1] || Math.min(...lo) > z.bb[3]) return false;
+    if (pts.some(p => inGeom(p[0], p[1], z.geom))) return true;
+    for (const poly of z.geom) {
+      const r = poly[0];
+      if (r.some(p => inRing(p[0], p[1], pts))) return true;
+      for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; for (let j = 0; j < r.length - 1; j++) if (segX(a, b, r[j], r[j + 1])) return true; }
+    }
+    return false;
+  }
+  function areaM2(pts) {
+    const k = Math.cos(pts[0][0] * Math.PI / 180) * 111320, q = pts.map(p => [p[1] * k, p[0] * 110540]);
+    let s = 0; for (let i = 0; i < q.length; i++) { const [x1, y1] = q[i], [x2, y2] = q[(i + 1) % q.length]; s += x1 * y2 - x2 * y1; }
+    return Math.abs(s / 2);
+  }
+  function addWorkdays(d, n) { const x = new Date(d); while (n > 0) { x.setDate(x.getDate() + 1); if (x.getDay() % 6) n--; } return x; }
+  const dmy = d => d.toLocaleDateString('ro-RO', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const fmtPt = p => `${p[0].toFixed(8)}° N   ${p[1].toFixed(8)}° E`;
+  const c8 = v => v.toFixed(8);
+  // one zone as text, in the order of the aerofoto form
+  function zoneText(z) {
+    const land = z.land || z.tk;
+    return [`Zona: ${z.name || 'fără nume'}`,
+      `Coordonate punct de decolare: ${z.tk ? fmtPt(z.tk) : '(nealeasă)'}`,
+      `Coordonate punct de aterizare: ${land ? fmtPt(land) : '(nealeasă)'}${z.land ? '' : (z.tk ? '  (aceeași ca decolarea)' : '')}`,
+      'Înălțimea de zbor: 1 m / 120 m',
+      `Zona de operare – Perimetru (${z.pts.length} colțuri):`].concat(z.pts.map((p, i) => `${i + 1}. ${fmtPt(p)}`)).join('\n');
+  }
+  async function copyText(t, what) {
+    try { await navigator.clipboard.writeText(t); say(`Copiat: ${what}`, 1800); }
+    catch (e) { say('Nu am putut copia automat. Ține apăsat pe valoare și alege Copiază.', 4000); }
+  }
+
+  function analyseDraft() {
+    const out = $('draft-out'), n = draft.pts.length;
+    if (n < 3) { out.innerHTML = n ? `<p class="sub">${n} ${n === 1 ? 'colț' : 'colțuri'}. Îți trebuie cel puțin 3.</p>` : ''; renderSaved(); return; }
+    const hits = all.filter(z => z.cat !== 'prop' && (z.cat !== 'notam' || z.status !== 'expired')).filter(z => overlaps(draft.pts, z));
+    const isAerofoto = h => (h.cat === 'uas' && /aerofoto@mapn\.ro/i.test(h.contact || '')) || (h.cat === 'aip' && /^LRR3/i.test(h.id));
+    const needs = hits.some(isAerofoto);
+    const other = hits.filter(h => ['cncan', 'economie', 'ctr'].includes(h.cat) || (h.cat === 'uas' && !isAerofoto(h)) || (h.cat === 'aip' && !isAerofoto(h)));
+    const notamA = hits.filter(h => h.cat === 'notam');
+    const mineHit = hits.filter(h => h.cat === 'mine');
+    const bucuresti = hits.some(h => h.id === 'RZ 570');
+    const inside = p => p && inRing(p[0], p[1], draft.pts);
+    const a = areaM2(draft.pts);
+    let cls = 'ok', title = 'Nu ai nevoie de aviz MApN aici', items = ['În afara zonelor restricționate, filmarea în categoria „deschisă” nu cere aviz MApN (HG 859, art. 5 alin. (1) lit. e). Se aplică regulile generale.'];
+    if (needs) { cls = 'warn'; title = 'Faci cerere de aviz pe aerofoto.mapn.ro'; items = [`Cel mai devreme început al zborurilor: ${dmy(addWorkdays(now, bucuresti ? 12 : 7))} (${bucuresti ? '12' : '7'} zile lucrătoare de azi; sărbătorile legale nu sunt numărate, adaugă-le tu).`]; }
+    if (other.length) { cls = 'bad'; title = needs ? 'Aviz MApN, plus alte acorduri' : 'Zona atinge zone cu alte reguli'; other.forEach(o => items.push(`${CATS[o.cat].tag}: ${o.id}. Mută colțurile ca să nu intri în ea sau cere acordul.`)); }
+    if (notamA.length) items.push(`NOTAM-uri în zonă: ${notamA.map(x => x.id).join(', ')} (verifică perioada).`);
+    if (mineHit.length) items.push(`Se suprapune cu avizul tău: ${mineHit.map(m => m.cod + ' / zbor ' + m.zbor).join(', ')}.`);
+    if (!draft.tk) items.push('Alege punctul de decolare (D). Formularul aerofoto îl cere.');
+    if (draft.tk && !inside(draft.tk)) { if (cls === 'ok') cls = 'warn'; items.push('Punctul de decolare (D) e în afara zonei. Mută-l înăuntru.'); }
+    if (draft.land && !inside(draft.land)) { if (cls === 'ok') cls = 'warn'; items.push('Punctul de aterizare (A) e în afara zonei. Mută-l înăuntru.'); }
+    const land = draft.land || draft.tk;
+    const row = (label, p, note) => p ? `<tr><th>${label}</th><td data-c="${c8(p[0])}">${c8(p[0])}</td><td data-c="${c8(p[1])}">${c8(p[1])}</td></tr>${note ? `<tr class="note"><td colspan="3">${note}</td></tr>` : ''}` : `<tr><th>${label}</th><td colspan="2" class="sub">nealeasă</td></tr>`;
+    out.innerHTML = `<div class="verdict ${cls}"><strong>${title}</strong><ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>
+      <dl class="lim"><dt>Suprafață</dt><dd>${a >= 10000 ? (a / 10000).toFixed(2).replace('.', ',') + ' ha' : Math.round(a).toLocaleString('ro-RO') + ' m²'}</dd><dt>Colțuri</dt><dd>${n}</dd><dt>Înălțime</dt><dd>1 m – 120 m</dd></dl>
+      <p class="sub">Atinge orice valoare ca s-o copiezi, apoi o lipești în câmpul ei din formularul aerofoto.</p>
+      <div class="tscroll"><table class="ctab"><thead><tr><th></th><th>Latitudine (N)</th><th>Longitudine (E)</th></tr></thead><tbody>
+        ${row('Decolare', draft.tk)}${row('Aterizare', land, !draft.land && draft.tk ? 'aceeași ca decolarea' : '')}
+        <tr class="sep"><td colspan="3">Perimetru</td></tr>
+        ${draft.pts.map((p, i) => row(i + 1, p)).join('')}
+      </tbody></table></div>
+      <div class="row"><button type="button" class="primary" id="d-copy">Copiază toată zona ca text</button></div>
+      <form class="row" id="d-save"><input type="text" id="d-name" placeholder="Nume, de ex. Tineretului deal" aria-label="Numele zonei" value="${esc(draft.name || '')}"><button type="submit">${savedMatch() ? 'Salvată ✓' : 'Salvează zona'}</button></form>
+      ${hits.filter(h => h.cat !== 'mine').map(card).join('')}`;
+    out.querySelectorAll('td[data-c]').forEach(td => td.addEventListener('click', () => copyText(td.dataset.c, td.dataset.c)));
+    $('d-copy').addEventListener('click', () => copyText(zoneText(draft), 'toată zona'));
+    $('d-name').addEventListener('change', () => { draft.name = $('d-name').value.trim(); record(); autosave(); });
+    $('d-save').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = $('d-name').value.trim() || 'Zonă ' + dmy(new Date());
+      draft.name = name;
+      drafts = drafts.filter(d => d.name !== name);
+      drafts.unshift({ name, pts: draft.pts.map(p => p.slice()), tk: draft.tk, land: draft.land, saved: new Date().toISOString() });
+      saveDrafts(); record(); autosave(); analyseDraft(); say(`Zona „${name}” e salvată în acest browser.`, 2500);
+    });
+    renderSaved();
+  }
+  function renderSaved() {
+    const box = $('draft-saved');
+    $('xfer').hidden = false;
+    $('xfer-send').disabled = $('xfer-copy').disabled = !drafts.length;
+    if (!drafts.length) { box.innerHTML = '<p class="sub">Nicio zonă salvată încă.</p>'; return; }
+    box.innerHTML = `<p class="sub">Zone salvate în acest browser (${drafts.length}). O cerere aerofoto are cel mult 5 zboruri.</p>`;
+    drafts.forEach((d, i) => {
+      const el = document.createElement('div'); el.className = 'saved';
+      el.innerHTML = `<span><b>${esc(d.name)}</b> · ${d.pts.length} colțuri${d.tk ? ' · D' : ''}${d.land ? ' · A' : ''} · ${dmy(new Date(d.saved))}</span><span class="row"><button type="button">Deschide</button><button type="button">Șterge</button></span>`;
+      const [open, del] = el.querySelectorAll('button');
+      open.addEventListener('click', () => {
+        Object.assign(draft, { pts: d.pts.map(p => p.slice()), tk: d.tk, land: d.land || null, name: d.name });
+        setMode(null); redrawDraft(); fitView(draft.pts, 40);
+        if (PHONE.matches) setSheet('half');
+        $('plan').scrollIntoView({ block: 'start', behavior: 'smooth' });
+      });
+      del.addEventListener('click', () => {
+        if (del.dataset.armed) { drafts.splice(i, 1); saveDrafts(); renderSaved(); if (draft.pts.length > 2) analyseDraft(); return; }
+        del.dataset.armed = '1'; del.textContent = 'Sigur?';
+        setTimeout(() => { if (del.isConnected) { delete del.dataset.armed; del.textContent = 'Șterge'; } }, 4000);
+      });
+      box.appendChild(el);
+    });
+  }
+
+  // ---------- moving zones between the tablet and the laptop ----------
+  const xferJSON = () => JSON.stringify({ app: 'harta-drone', version: 1, exported: new Date().toISOString(), zones: drafts }, null, 1);
+  $('xfer-copy').addEventListener('click', () => copyText(drafts.map(zoneText).join('\n\n'), `${drafts.length} ${drafts.length === 1 ? 'zonă' : 'zone'}`));
+  $('xfer-send').addEventListener('click', async () => {
+    const name = `zone-drona-${new Date().toISOString().slice(0, 10)}.json`, json = xferJSON();
+    const file = new File([json], name, { type: 'application/json' });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Zone dronă' }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    say(`Am salvat fișierul ${name}. Pe celălalt dispozitiv folosește „Importă zone”.`, 5000);
+  });
+  $('xfer-imp').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try {
+      const o = JSON.parse(await f.text());
+      const zs = (o && o.zones) || [];
+      if (!Array.isArray(zs) || !zs.every(z => z && Array.isArray(z.pts) && z.pts.length >= 3)) throw new Error('nu e un fișier cu zone de pe hartă');
+      let added = 0;
+      for (const z of zs) {
+        const same = drafts.find(d => d.name === z.name);
+        if (same && JSON.stringify(same.pts) === JSON.stringify(z.pts)) continue;
+        drafts.push(Object.assign({}, z, { name: same ? z.name + ' (importat)' : z.name, saved: z.saved || new Date().toISOString() })); added++;
+      }
+      saveDrafts(); renderSaved();
+      say(added ? `Am adăugat ${added} ${added === 1 ? 'zonă' : 'zone'}.` : 'Zonele din fișier erau deja aici.', 3500);
+    } catch (err) { say('Nu am putut citi fișierul: ' + err.message + '.', 5000); }
+  });
+
+  $('d-start').addEventListener('click', () => {
+    const b = $('d-start');
+    if (draft.pts.length && !savedMatch() && !b.dataset.armed) {   // an unsaved zone: ask once (it stays in Undo anyway)
+      b.dataset.armed = '1'; b.textContent = 'Zona nu e salvată. Apasă din nou';
+      setTimeout(() => { if (b.dataset.armed) { delete b.dataset.armed; drawButtons(); } }, 4000); return;
+    }
+    delete b.dataset.armed;
+    Object.assign(draft, { pts: [], tk: null, land: null, name: '' }); setMode('pts'); redrawDraft();
+  });
+  $('d-undo').addEventListener('click', () => { draft.pts.pop(); if (draft.pts.length < 3) { draft.tk = null; draft.land = null; } if (!draft.pts.length && draft.mode !== 'pts') setMode(null); redrawDraft(); });
+  $('d-done').addEventListener('click', () => { setMode(null); redrawDraft(); });   // redraw so the side handles appear
+  $('d-tk').addEventListener('click', () => setMode('tk'));
+  $('d-land').addEventListener('click', () => setMode('land'));
+  $('d-clear').addEventListener('click', () => { Object.assign(draft, { pts: [], tk: null, land: null, name: '' }); setMode(null); redrawDraft(); });
+  $('d-free').addEventListener('click', () => setMode(draft.mode === 'free' ? 'pts' : 'free'));
+  $('d-hundo').addEventListener('click', undo);
+  $('d-hredo').addEventListener('click', redo);
+  $('db-undo').addEventListener('click', undo);
+  $('db-redo').addEventListener('click', redo);
+  $('db-free').addEventListener('click', () => { $('d-free').click(); $('db-free').textContent = draft.mode === 'free' ? 'Colțuri' : 'Desen liber'; });
+  $('db-done').addEventListener('click', () => { if (draft.mode === 'tk' || draft.mode === 'land') { setMode(null); return; } if (draft.pts.length >= 3) $('d-done').click(); else setMode(null); });
+  $('db-clear').addEventListener('click', () => $('d-clear').click());
+  document.addEventListener('keydown', e => {   // Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z or Ctrl+Y, outside text fields
+    if (!(e.ctrlKey || e.metaKey) || e.target.closest('input, textarea')) return;
+    const k = e.key.toLowerCase();
+    if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); } else if ((k === 'z' && e.shiftKey) || k === 'y') { e.preventDefault(); redo(); }
+  });
+
+  // ---------- Apple Pencil (and freehand with mouse or finger) ----------
+  // In drawing mode the pencil draws and the finger keeps moving the map; a pencil tap adds one corner,
+  // a pencil stroke becomes the whole outline. "Desen liber" lets a mouse or a finger trace the outline too.
+  const mapEl = $('map');
+  let stroke = null;
+  function simplifyPx(pts, tol) {
+    if (pts.length < 3) return pts;
+    const keep = new Array(pts.length).fill(false); keep[0] = keep[pts.length - 1] = true;
+    const st = [[0, pts.length - 1]];
+    while (st.length) {
+      const [a, b] = st.pop(); let best = 0, bi = -1;
+      const [x1, y1] = pts[a], [x2, y2] = pts[b], dx = x2 - x1, dy = y2 - y1, n2 = dx * dx + dy * dy || 1;
+      for (let i = a + 1; i < b; i++) { const t = Math.max(0, Math.min(1, ((pts[i][0] - x1) * dx + (pts[i][1] - y1) * dy) / n2)); const ex = pts[i][0] - x1 - t * dx, ey = pts[i][1] - y1 - t * dy, d = ex * ex + ey * ey; if (d > best) { best = d; bi = i; } }
+      if (best > tol * tol) { keep[bi] = true; st.push([a, bi], [bi, b]); }
+    }
+    return pts.filter((p, i) => keep[i]);
+  }
+  const drawsHere = e => draft.mode && (e.pointerType === 'pen' || (draft.mode === 'free' && e.isPrimary));
+  mapEl.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'pen' && !PEN_SEEN) { PEN_SEEN = true; if (draft.mode) setMode(draft.mode); }
+    if (!drawsHere(e) || e.target.closest('.leaflet-marker-icon, .leaflet-control')) return;
+    e.preventDefault(); e.stopPropagation();
+    map.dragging.disable();
+    try { mapEl.setPointerCapture(e.pointerId); } catch (err) {}   // keeps the stroke even if the pencil leaves the map
+    const r = mapEl.getBoundingClientRect();
+    stroke = { id: e.pointerId, px: [[e.clientX - r.left, e.clientY - r.top]], line: L.polyline([], { renderer, color: css('--accent'), weight: 3, interactive: false }).addTo(map) };
+  }, true);
+  mapEl.addEventListener('pointermove', e => {
+    const r = mapEl.getBoundingClientRect(), pt = [e.clientX - r.left, e.clientY - r.top];
+    if (e.pointerType === 'pen' && !stroke) {   // pencil hover: show where it points before it touches
+      const ll = map.containerPointToLatLng(pt); coordCtl.getContainer().textContent = `${ll.lat.toFixed(5)}, ${ll.lng.toFixed(5)}`;
+    }
+    if (!stroke || e.pointerId !== stroke.id) return;
+    e.preventDefault(); e.stopPropagation();
+    const last = stroke.px[stroke.px.length - 1];
+    if (Math.hypot(pt[0] - last[0], pt[1] - last[1]) < 2) return;
+    stroke.px.push(pt);
+    stroke.line.addLatLng(map.containerPointToLatLng(pt));
+  }, true);
+  function endStroke(e) {
+    if (!stroke || e.pointerId !== stroke.id) return;
+    e.preventDefault(); e.stopPropagation();
+    map.removeLayer(stroke.line); map.dragging.enable();
+    const px = stroke.px; stroke = null;
+    const len = px.reduce((s, p, i) => i ? s + Math.hypot(p[0] - px[i - 1][0], p[1] - px[i - 1][1]) : 0, 0);
+    if (len < 12) {   // a tap: one corner, or the takeoff point
+      const ll = map.containerPointToLatLng(px[0]);
+      if (!placePoint([ll.lat, ll.lng])) { draft.pts.push([ll.lat, ll.lng]); redrawDraft(); }
+      return;
+    }
+    let simple = simplifyPx(px, 7);
+    const d0 = Math.hypot(simple[0][0] - simple[simple.length - 1][0], simple[0][1] - simple[simple.length - 1][1]);
+    if (d0 < 25 && simple.length > 3) simple = simple.slice(0, -1);   // closed outline: drop the duplicate end
+    for (let tol = 9; simple.length > 30; tol += 3) simple = simplifyPx(px, tol);   // keep the corner list short enough for the form
+    if (simple.length < 3) { $('draw-hint').textContent = 'Conturul e prea mic. Mărește harta și mai trasează o dată.'; return; }
+    draft.pts = simple.map(p => { const ll = map.containerPointToLatLng(p); return [ll.lat, ll.lng]; });
+    setMode(null); redrawDraft();
+  }
+  mapEl.addEventListener('pointerup', endStroke, true);
+  mapEl.addEventListener('pointercancel', e => { if (stroke && e.pointerId === stroke.id) { map.removeLayer(stroke.line); map.dragging.enable(); stroke = null; } }, true);
+  // a pencil tap also produces a click; drop that one so the corner is not added twice
+  mapEl.addEventListener('click', e => { if (draft.mode && e.pointerType === 'pen') { e.stopPropagation(); } }, true);
+  $('go').addEventListener('submit', e => {
+    e.preventDefault();
+    const m = $('coord').value.replace(/[°NE]/gi, ' ').match(/(-?\d+(?:[.,]\d+)?)[\s,;]+(-?\d+(?:[.,]\d+)?)/);
+    if (!m) { $('coord').setCustomValidity('Scrie latitudinea și longitudinea, de exemplu 44.42252, 26.15580'); $('coord').reportValidity(); return; }
+    $('coord').setCustomValidity('');
+    const lat = +m[1].replace(',', '.'), lon = +m[2].replace(',', '.');
+    centreOn(lat, lon, Math.max(map.getZoom(), 15)); check(lat, lon);
+  });
+  $('coord').addEventListener('input', () => $('coord').setCustomValidity(''));
+  // ---------- where am I: the browser asks the visitor for permission the first time ----------
+  let geoWatch = null, meDot = null, meAcc = null, meFirst = true, waitT = null;
+  function say(text, ms, guide, details) {   // a note over the map, so it is seen even when the phone's sheet is down
+    const t = $('toast'); $('toast-text').textContent = text; t.hidden = !text; $('toast-guide').hidden = !guide; $('toast-open').hidden = !details;
+    clearTimeout(say.t); if (text && ms) say.t = setTimeout(() => { t.hidden = true; }, ms);
+    $('gpsmsg').hidden = !text; $('gpsmsg').textContent = text;
+  }
+  const GEO_ERR = {
+    1: MODE === 'artifact'
+      ? 'Pagina de pe Claude nu are voie să ceară locația. Deschide harta de pe site, georgealex-m.github.io/harta-drone, și apasă din nou.'
+      : 'Locația e blocată pentru această pagină. Apasă butonul de mai jos ca să vezi unde o activezi pe dispozitivul tău.',
+    2: 'Telefonul nu găsește poziția acum. Verifică dacă localizarea e pornită și încearcă din nou, ideal afară.',
+    3: 'Găsirea poziției durează prea mult. Încearcă din nou, afară sau lângă o fereastră.',
+  };
+  function showMe(p) {
+    clearTimeout(waitT);
+    const ll = [p.coords.latitude, p.coords.longitude], acc = Math.round(p.coords.accuracy || 0);
+    if (!meDot) {
+      meAcc = L.circle(ll, { renderer, radius: acc, color: '#1a73e8', weight: 1, fillColor: '#1a73e8', fillOpacity: .12, interactive: false }).addTo(map);
+      meDot = L.circleMarker(ll, { renderer, radius: 8, color: '#ffffff', weight: 3, fillColor: '#1a73e8', fillOpacity: 1, interactive: false }).addTo(map);
+    } else { meDot.setLatLng(ll); meAcc.setLatLng(ll).setRadius(acc); }
+    if (meFirst) {
+      meFirst = false;
+      centreOn(ll[0], ll[1], Math.max(map.getZoom(), 16)); check(ll[0], ll[1], true);
+      say(`Ești aici (precizie de aprox. ${acc} m). Punctul albastru te urmărește cât ții pagina deschisă.`, 6000);
+    }
+  }
+  async function geoPermission() {
+    try { return (await navigator.permissions.query({ name: 'geolocation' })).state; } catch (e) { return 'unknown'; }
+  }
+  async function locate() {
+    const perm = await geoPermission();
+    if (!('geolocation' in navigator)) { say('Browserul acesta nu oferă locația. Scrie coordonatele de mână.'); return; }
+    if (!window.isSecureContext) { say('Locația merge doar pe o pagină sigură (https). Deschide harta de pe georgealex-m.github.io/harta-drone.'); return; }
+    if (geoWatch !== null && meDot) { const ll = meDot.getLatLng(); centreOn(ll.lat, ll.lng, Math.max(map.getZoom(), 16)); check(ll.lat, ll.lng, true); return; }
+    meFirst = true;
+    say('Caut poziția… Dacă browserul te întreabă, apasă „Permite”.');
+    let precise = true;
+    // if neither a position nor an error arrives, the question was probably never shown: say what to check
+    clearTimeout(waitT);
+    waitT = setTimeout(() => {
+      if (!meFirst) return;
+      if (perm === 'granted') say('Caut încă poziția… Locația e permisă, doar că durează. Pe laptop poziția vine din Wi-Fi și poate dura mai mult.');
+      else say('Nu apare întrebarea „Permiteți accesul la locație?”. De obicei dispozitivul o blochează din setări.', 0, true);
+    }, 7000);
+    const start = () => {
+      geoWatch = navigator.geolocation.watchPosition(showMe, e => {
+        if (e.code === 3 && precise) {   // no GPS fix in time: try again with the network position
+          precise = false; navigator.geolocation.clearWatch(geoWatch); start(); return;
+        }
+        navigator.geolocation.clearWatch(geoWatch); geoWatch = null; clearTimeout(waitT);
+        say((GEO_ERR[e.code] || 'Poziția nu e disponibilă acum. Încearcă din nou.') + ` (cod ${e.code}${e.message ? ': ' + e.message : ''})`, 0, e.code === 1 && MODE !== 'artifact');
+        if (e.code === 1 && MODE !== 'artifact' && perm !== 'granted') openGuide();
+      }, { enableHighAccuracy: precise, timeout: precise ? 15000 : 25000, maximumAge: 10000 });
+    };
+    start();
+  }
+  $('gps').hidden = false;
+  $('gps').addEventListener('click', locate);
+  $('gps-help').addEventListener('click', () => openGuide());
+  $('fab-gps').addEventListener('click', locate);
+  $('toast').addEventListener('click', e => { if (e.target.id !== 'toast-guide') $('toast').hidden = true; });
+  $('toast-open').addEventListener('click', () => { setSide(false); setTimeout(() => $('results').scrollIntoView({ block: 'start' }), 50); });
+  // ---------- the guide ----------
+  const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const ANDROID = /Android/i.test(navigator.userAgent);
+  function openGuide() {
+    const desk = !IOS && !ANDROID, mac = /Macintosh/.test(navigator.userAgent) && !IOS;
+    $('guide-ios').hidden = !IOS; $('guide-android').hidden = !ANDROID; $('guide-desktop').hidden = !desk;
+    $('guide-win').hidden = mac; $('guide-mac').hidden = !mac;
+    $('guide-h').textContent = desk ? 'Pornește localizarea în browser' : 'Pornește localizarea pentru hartă';
+    $('guide-url').textContent = location.host + location.pathname;
+    $('toast').hidden = true;   // the guide says it all
+    $('guide').hidden = false; $('guide-retry').focus();
+  }
+  const closeGuide = () => { $('guide').hidden = true; };
+  $('toast-guide').addEventListener('click', () => { $('toast').hidden = true; openGuide(); });
+  $('guide-x').addEventListener('click', closeGuide);
+  $('guide-close').addEventListener('click', closeGuide);
+  $('guide').addEventListener('click', e => { if (e.target.id === 'guide') closeGuide(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('guide').hidden) closeGuide(); });
+  $('guide-copy').addEventListener('click', () => {
+    const url = 'https://' + $('guide-url').textContent, b = $('guide-copy');
+    const done = () => { b.textContent = 'Copiat'; setTimeout(() => { b.textContent = 'Copiază'; }, 2000); };
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => { getSelection().selectAllChildren($('guide-url')); done(); });
+    else { getSelection().selectAllChildren($('guide-url')); done(); }
+  });
+  $('guide-retry').addEventListener('click', () => {
+    closeGuide();
+    if (geoWatch !== null) { navigator.geolocation.clearWatch(geoWatch); geoWatch = null; }
+    locate();
+  });
+
+  // ---------- load ----------
+  // ---------- data: live from ROMATSA on the website, a saved copy in the artifact and the offline file ----------
+  const WFS = n => `https://flightplan.romatsa.ro/init/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=carto%3A${n}&maxFeatures=5000&outputFormat=application%2Fjson`;
+  const rd = v => Math.round(v * 1e5) / 1e5;
+  const toPolys = g => !g ? [] : (g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : []).map(p => p.map(r => r.map(c => [rd(c[1]), rd(c[0])])));
+  const clean = s => String(s ?? '').replace(/\s+/g, ' ').trim();
+  const ftLim = s => { s = clean(s); return /^\d+$/.test(s) ? (+s) + ' FT AMSL' : s; };
+  // same split as the aerofoto map, by the zone's contact
+  function category(c) {
+    c = c || '';
+    if (/@cncan\.ro|Nuclear Energy/.test(c)) return 'cncan';
+    if (/secretariat\.aparare@economie\.gov\.ro/.test(c)) return 'economie';
+    if (/NOTAM/.test(c)) return 'notamabil';
+    if (/@romatsa\.ro/.test(c) || /military ctr/i.test(c)) return 'ctr';
+    return 'uas';
+  }
+  async function getJSON(url, ms) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms || 30000);
+    try { const r = await fetch(url, { signal: ctl.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+    finally { clearTimeout(t); }
+  }
+  async function load() {
+    if (window.__DATA) return Object.assign({ source: 'copy' }, window.__DATA);
+    if (MODE !== 'site') {
+      const [zones, base, mine, props] = await Promise.all(['zones', 'base', 'mine', 'proposals'].map(n => getJSON('data/' + n + '.json').catch(() => null)));
+      return { zones, base, mine: mine || [], props, source: 'copy' };
+    }
+    const copy = await getJSON('data/zones.json');   // the AIP zones and the border band come from this copy; the rest is replaced live
+    const mine = await getJSON('data/mine.json').catch(() => []);   // only the approved areas that may be public
+    const props = await getJSON('data/proposals.json').catch(() => null);
+    try {
+      const [rz, nt, ctr] = await Promise.all([getJSON(WFS('zone_restrictionate_uav')), getJSON(WFS('restrictii_notam_pt_uav')), getJSON(WFS('CTR_LRBB'))]);
+      const live = rz.features.map(f => ({ cat: category(f.properties.contact), id: clean(f.properties.zone_id), lo: clean(f.properties.lower_lim),
+        hi: clean(f.properties.upper_lim), contact: clean(f.properties.contact), geom: toPolys(f.geometry) }));
+      const ctrs = ctr.features.map(f => ({ cat: 'ctrlive', id: clean(f.properties.arsp_name), lo: ftLim(f.properties.lower_limit), hi: ftLim(f.properties.upper_limit), geom: toPolys(f.geometry) }));
+      copy.zones = copy.zones.filter(z => z.cat === 'aip').concat(live, ctrs);
+      copy.notams = nt.features.map(f => ({ cat: 'notam', id: f.properties.serie, from: f.properties.dfrom, to: f.properties.dto, tip: f.properties.tip,
+        msg: String(f.properties.mesaj || '').replace(/\r/g, '\n').trim(), geom: toPolys(f.geometry) }));
+      return { zones: copy, mine, props, source: 'live', at: new Date() };
+    } catch (e) {
+      return { zones: copy, mine, props, source: 'copy', error: e };
+    }
+  }
+
+  // ---------- my approved requests: built in (artifact, offline file) plus PDFs added in this browser ----------
+  const loadImported = () => { try { return JSON.parse(localStorage.getItem('drone-avize') || '[]'); } catch (e) { return []; } };
+  const saveImported = list => { try { localStorage.setItem('drone-avize', JSON.stringify(list)); } catch (e) {} };
+  function myFlights() {
+    const seen = new Set(), out = [];
+    for (const m of loadImported().concat(DATA.mine)) { const k = m.cod + '/' + m.zbor; if (!seen.has(k)) { seen.add(k); out.push(m); } }
+    return out;
+  }
+  function refreshMine() {
+    for (let i = all.length - 1; i >= 0; i--) if (all[i].cat === 'mine') all.splice(i, 1);
+    for (const m of myFlights()) {
+      const z = { cat: 'mine', id: `Aviz ${m.cod} zbor ${m.zbor}`, cod: m.cod, zbor: m.zbor, from: m.from, to: m.to, takeoff: m.takeoff, loc: m.loc, imp: m.imp, pending: !!m.pending, geom: [[m.poly]] };
+      z.bb = bbox(z.geom); all.push(z);
+    }
+  }
+  function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('nu s-a putut încărca ' + src)); document.head.appendChild(s); }); }
+  async function readAviz(file) {
+    if (!window.pdfjsLib) {   // loaded only when needed; the worker script makes pdf.js run on the page itself
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js');
+    }
+    const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+    let text = '';
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const tc = await (await pdf.getPage(i)).getTextContent();
+      text += tc.items.map(it => it.str + (it.hasEOL ? '\n' : ' ')).join('') + '\n';
+    }
+    const cod = (text.match(/COD:\s*(\d+)/) || [])[1];
+    if (!cod) throw new Error(`${file.name}: nu pare o cerere de pe aerofoto (nu găsesc „COD:”).`);
+    const scop = ((text.match(/Filmare[^\n]{0,160}/) || [])[0] || '').replace(/^Filmare\/?(foto)?\s*/, '').split(/\s+cu\s+DJI|,?\s+DJI/)[0];
+    const where = scop || (text.match(/(Municipiul [^\n]+?Sectorul \d|Judetul [^\n]+?(?:comuna|oras|orașul|municipiul) [A-Za-zĂÂÎȘȚăâîșț-]+)/i) || [])[1] || '';
+    const parts = text.split(/Zbor nr\.\s*(\d+)/);
+    const blocks = [];
+    if (parts.length > 1) for (let i = 1; i < parts.length; i += 2) blocks.push([parts[i], parts[i + 1]]); else blocks.push(['1', text]);
+    const out = [];
+    for (const [n, b] of blocks) {
+      const per = b.match(/(\d\d\.\d\d\.\d{4})\s+(\d\d\.\d\d\.\d{4})/);
+      const dec = b.match(/decolare\s+([\d.]+)°\s*N\s+([\d.]+)°\s*E/);
+      const pts = [...(b.split('Perimetru')[1] || '').matchAll(/([\d.]+)°\s*N\s+([\d.]+)°\s*E/g)].map(m => [+m[1], +m[2]]);
+      if (!per || pts.length < 3) continue;
+      out.push({ cod, zbor: +n, from: per[1], to: per[2], takeoff: dec ? [+dec[1], +dec[2]] : pts[0], poly: pts, loc: clean(where), imp: true });
+    }
+    if (!out.length) throw new Error(`${file.name}: nu găsesc zboruri cu perimetru în el.`);
+    return out;
+  }
+
+  const DATE_COPY = '21.11.2026';
+  let DATE_TXT = 'datele din ' + DATE_COPY;
+  if (MODE === 'site') {
+    $('official').textContent = 'Harta de aici citește zonele, CTR-urile și NOTAM-urile direct de la ROMATSA, de fiecare dată când o deschizi, deci sunt aceleași ca pe harta ROMATSA. Rămâne o unealtă neoficială: legal contează publicațiile ROMATSA și avizul tău MApN.';
+    $('limits').textContent = 'Zonele permanente din AIP și frontiera de 30 km sunt o copie din aerofoto (se schimbă rar). Dacă ROMATSA nu răspunde, harta arată ultima copie salvată și îți spune asta sus. Explicațiile sunt ale mele, nu consultanță juridică.';
+  }
+  load().then(d => {
+    DATA = d;
+    const t = d.at ? d.at.toLocaleString('ro-RO', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+    if (d.source === 'live') {
+      DATE_TXT = 'datele ROMATSA de la ' + t;
+      $('srcline').textContent = `Zonele, CTR-urile și NOTAM-urile vin direct de la ROMATSA, încărcate acum (${t}). Zonele permanente din AIP și frontiera sunt din aerofoto.`;
+    } else if (MODE === 'site') {
+      $('srcline').textContent = `ROMATSA nu a răspuns acum, așa că arăt copia din ${DATE_COPY}. Reîncarcă pagina mai târziu ca să ai datele la zi.`;
+    } else {
+      $('srcline').textContent = `Zonele ROMATSA, zonele permanente din AIP, NOTAM-urile și avizele tale, explicate. Copie din ${DATE_COPY}.`;
+    }
+    for (const z of d.zones.zones) all.push(z);
+    for (const n of d.zones.notams) { const st = now > new Date(n.to) ? 'expired' : now < new Date(n.from) ? 'upcoming' : 'active'; if (st !== 'expired') all.push(Object.assign(n, { status: st })); }
+    all.push({ cat: 'border30', id: 'Frontiera 30 km', geom: d.zones.border30 });
+    for (const p of (d.props && d.props.places) || []) all.push({ cat: 'prop', id: p.name, why: p.why, geom: [[p.poly]], key: p.key });
+    for (const z of all) z.bb = bbox(z.geom);
+    refreshMine();
+    drawBase(); buildZones(); buildLayerList(); drawPlaces(); buildRequests(); renderSaved(); buildJumps(); buildProposals(); restoreCurrent();
+    map.on('zoomend moveend', drawPlaces);
+  }).catch(err => { $('res-empty').textContent = 'Datele hărții nu s-au încărcat (' + err.message + '). Reîncarcă pagina.'; });
+
+  function buildProposals() {
+    const P = DATA.props, box = $('props');
+    if (!P || !P.places) { box.closest('section').hidden = true; return; }
+    box.innerHTML = '';
+    for (const p of P.places) {
+      const el = document.createElement('div'); el.className = 'prop';
+      const days = p.inBucharest ? 12 : 7;
+      el.innerHTML = `<span class="name">${esc(p.name)}</span><p class="sub">${esc(p.why)}</p>
+        <div class="chips">${p.zones.map(z => `<span class="zchip">${esc(z)}</span>`).join('')}</div>
+        <p class="sub">${p.contacts.length === 1 && p.contacts[0] === 'aerofoto' ? `Toate zonele au contact aerofoto: o singură cerere de aviz MApN, cu cel puțin ${days} zile lucrătoare înainte.` : 'Atinge și zone cu alte contacte: vezi detaliile după ce o deschizi.'}</p>
+        <ul>${p.watch.map(w => `<li>${esc(w)}</li>`).join('')}</ul><div class="row"></div>`;
+      const row = el.querySelector('.row');
+      const b1 = document.createElement('button'); b1.type = 'button'; b1.textContent = 'Vezi pe hartă';
+      b1.addEventListener('click', () => fitView(p.poly, 30));
+      const b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'primary'; b2.textContent = 'Deschide în planificator';
+      b2.addEventListener('click', () => {
+        Object.assign(draft, { pts: p.poly.map(q => q.slice()), tk: p.takeoff ? p.takeoff.slice() : null, land: null, name: p.name });
+        setMode(null); redrawDraft(); fitView(p.poly, 40);
+        if (PHONE.matches) setSheet('half');
+        $('plan').scrollIntoView({ block: 'start', behavior: 'smooth' });
+      });
+      row.append(b1, b2); box.appendChild(el);
+    }
+    $('avoid').innerHTML = (P.avoid || []).map(a => `<p class="sub"><b>${esc(a.name)}.</b> ${esc(a.why)}</p>`).join('');
+    $('prop-intro').textContent = `Locuri bune de filmat, verificate pe ${P.checked} față de toate zonele. Deschide unul în planificator, ajustează colțurile (cu Apple Pencil e cel mai ușor) și copiază coordonatele în aerofoto. Pe teren, alege tu punctul exact de decolare.`;
+  }
+
+  function buildJumps() {
+    $('jumps').innerHTML = '';
+    const fl = myFlights(), seen = {};
+    for (const m of fl) {
+      if (seen[m.cod]) continue; seen[m.cod] = 1;
+      const b = document.createElement('button'); b.type = 'button';
+      b.textContent = shortPlace(m) + (m.pending ? ' · cererea ' : ' · aviz ') + m.cod;
+      b.addEventListener('click', () => { const pts = fl.filter(x => x.cod === m.cod).flatMap(x => x.poly); fitView(pts, 30); check(m.takeoff[0], m.takeoff[1]); });
+      $('jumps').appendChild(b);
+    }
+    const ro = document.createElement('button'); ro.type = 'button'; ro.textContent = 'Toată țara';
+    ro.addEventListener('click', () => map.setView([45.9, 24.9], 7)); $('jumps').appendChild(ro);
+  }
+  $('imp').addEventListener('change', async e => {
+    const files = [...e.target.files]; e.target.value = '';
+    if (!files.length) return;
+    const msg = $('imp-msg'); msg.hidden = false; msg.textContent = 'Citesc PDF-ul…';
+    const done = [], errs = [];
+    let list = loadImported();
+    for (const f of files) {
+      try { const fl = await readAviz(f); list = list.filter(x => x.cod !== fl[0].cod).concat(fl); done.push(`aviz ${fl[0].cod} (${fl.length} ${fl.length > 1 ? 'zboruri' : 'zbor'})`); }
+      catch (err) { errs.push(err.message); }
+    }
+    saveImported(list);
+    msg.textContent = (done.length ? 'Am adăugat ' + done.join(', ') + '. ' : '') + errs.join(' ');
+    refreshMine(); buildZones(); buildLayerList(); buildRequests(); buildJumps();
+  });
+
+  // redraw colors when the theme changes
+  const restyle = () => { if (!DATA) return; drawBase(); for (const z of all) z.layer && z.layer.setStyle(zoneStyle(z.cat, z)); buildLayerList(); drawPlaces(); };
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', restyle);
+  new MutationObserver(() => {
+    // the viewer can also set data-theme; keep the choice made on this page
+    if (document.documentElement.getAttribute('data-theme') !== theme) document.documentElement.setAttribute('data-theme', theme);
+    restyle();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+})();
+</script>
+
+</body>
+</html>
