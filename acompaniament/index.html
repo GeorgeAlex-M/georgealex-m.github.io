@@ -3,7 +3,7 @@
 <head>
   <!--
     Acompaniament cu două mâini: bas în stânga, acord în dreapta, pe o claviatură împărțită (split).
-    Sunete de pian: Salamander Grand Piano V3, Alexander Holm, CC BY 3.0 (din ../pian/sunete).
+    Sunete de pian: Salamander Grand Piano V3, Alexander Holm, CC BY 3.0 (din ../sunete).
     Basul, acordeonul și orga sunt sintetizate în pagină.
     Semnele muzicale: conturate din fontul Bravura, Steinberg, SIL Open Font License 1.1.
   -->
@@ -91,7 +91,7 @@
   </style>
 </head>
 <body>
-<div class="in top"><a href="../index.html">Acasă</a><a href="../teorie/index.html">Lecțiile</a><button class="themetoggle"></button></div>
+<div class="in top"><a href="../index.html">Acasă</a><button class="themetoggle"></button></div>
 <main class="in" style="max-width:1240px;padding-bottom:0">
   <h1>Acompaniezi cu două mâini</h1>
   <p>„Hai cu trăsioara”, în Fa minor: <span class="l">bas</span>, <span class="r">acorduri</span>, <span class="m">acordeon</span> (melodie de exemplu).</p>
@@ -201,7 +201,7 @@ function audio() {
     const pw = (a) => ctx.createPeriodicWave(new Float32Array(a.length), new Float32Array(a));
     waves.accordion = pw([0, 1, .62, .5, .34, .3, .2, .17, .12, .1, .07, .05, .04]); waves.organ = pw([0, 1, .7, .45, .4, 0, .18, 0, .22]);
     waves.bass = pw([0, 1, .75, .45, .28, .16, .1, .06]); // armonice destule cât să se audă și în boxa unui telefon
-    const all = Promise.all(Object.keys(FILES).map((f) => fetch('../pian/sunete/' + f + '.mp3').then((r) => r.ok ? r.arrayBuffer() : Promise.reject()).then((b) => ctx.decodeAudioData(b)).then((buf) => { const a = buf.getChannelData(0); let i = 0; while (i < a.length && Math.abs(a[i]) < .004) i++; smp[FILES[f]] = { buf, at: Math.max(0, i / buf.sampleRate - .002) }; }).catch(() => { /* rămâne sunetul de orgă */ })));
+    const all = Promise.all(Object.keys(FILES).map((f) => fetch('../sunete/' + f + '.mp3').then((r) => r.ok ? r.arrayBuffer() : Promise.reject()).then((b) => ctx.decodeAudioData(b)).then((buf) => { const a = buf.getChannelData(0); let i = 0; while (i < a.length && Math.abs(a[i]) < .004) i++; smp[FILES[f]] = { buf, at: Math.max(0, i / buf.sampleRate - .002) }; }).catch(() => { /* rămâne sunetul de orgă */ })));
     ready = Promise.race([all, new Promise((r) => setTimeout(r, 2500))]);
   }
   if (ctx.state !== 'running') ctx.resume();

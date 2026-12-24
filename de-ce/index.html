@@ -3,7 +3,7 @@
 <head>
   <!--
     De ce învăț asta? — întrebări și răspunsuri despre rostul teoriei, cu exemple care se aud și se văd pe clape.
-    Sunete de pian: Salamander Grand Piano V3, Alexander Holm, CC BY 3.0 (din ../pian/sunete).
+    Sunete de pian: Salamander Grand Piano V3, Alexander Holm, CC BY 3.0 (din ../sunete).
   -->
   <meta charset="utf-8">
   <title>De ce învăț asta?</title>
@@ -72,7 +72,7 @@
   </style>
 </head>
 <body>
-<div class="in top"><a href="../teorie/index.html">Lecțiile</a><a href="../index.html">Acasă</a><button class="themetoggle"></button></div>
+<div class="in top"><a href="../index.html">Acasă</a><button class="themetoggle"></button></div>
 
 <header class="in hero2">
   <div>
@@ -174,10 +174,10 @@ const LEC = [
   ['Hijaz', 'De ce solo-ul meu nu sună „ca la ei”?', 'Hijazul dă culoarea orientală. Peste acordul potrivit, te apropie de stil de la primele note.'],
   ['Cu trupa', 'De ce I, IV, V și nu numele acordurilor?', 'Numerele rămân aceleași în orice ton. Ții minte piesa o dată și o cânți unde îi vine bine cântărețului.']
 ];
-const les = (n) => n ? `<p class="les">Se învață la <a href="../teorie/index.html">pasul „${LEC[n - 1][0]}”</a>.</p>` : '';
+const les = () => '';
 const btn = (d, i, j) => `<button class="doodle-btn play" data-i="${i}" data-j="${j}">▶ ${d.l}</button>`;
 $('main').innerHTML = GR.map(([t, p], g) => `<section><h2>${t}</h2><p>${p}</p><div class="qs">${QA.map((q, i) => q.g !== g ? '' : `<article class="q" id="${q.id}"><h3>${q.q}</h3><p><b>De ce apare.</b> ${q.w}</p><p class="scurt"><b>Pe scurt: ${q.s}</b></p>${q.p.map((x) => `<p>${x}</p>`).join('')}${q.mut ? '<div class="mut"><div class="bar"><button class="doodle-btn" id="jos" aria-label="Cu un semiton mai jos">−</button><output id="cat"></output><button class="doodle-btn" id="sus" aria-label="Cu un semiton mai sus">+</button><button class="doodle-btn play" data-i="' + i + '" data-j="0">▶ Ascultă</button></div><div class="ac" id="ac"></div></div>' : ''}${q.d ? `<div class="bar">${q.d.map((d, j) => btn(d, i, j)).join('')}</div>` : ''}${les(q.l)}</article>`).join('')}</div></section>`).join('')
-  + `<section id="lectii"><h2>De ce fiecare lecție</h2><p>Citește întrebarea înainte să deschizi lecția. <a href="../teorie/index.html">Lecțiile sunt aici.</a></p><div class="lec">${LEC.map((l, i) => `<div><h3>${l[1]}</h3><p>${l[2]}</p><p class="les">${l[0]}</p></div>`).join('')}</div></section><p class="cred">Melodiile din exemple sunt compuse pentru pagina asta. Sunet de pian: Salamander Grand Piano, Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, scurtat.</p>`;
+  + `<section id="lectii"><h2>De ce fiecare temă</h2><div class="lec">${LEC.map((l, i) => `<div><h3>${l[1]}</h3><p>${l[2]}</p><p class="les">${l[0]}</p></div>`).join('')}</div></section><p class="cred">Melodiile din exemple sunt compuse pentru pagina asta. Sunet de pian: Salamander Grand Piano, Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, scurtat.</p>`;
 $('cinci').innerHTML = QA.filter((q) => !q.g).map((q) => `<li><a href="#${q.id}">${q.q}</a></li>`).join('');
 $('hk').innerHTML = Array.from({ length: 17 }, (_, i) => `<rect x="${348 + i * 14}" y="360" width="14" height="25" fill="#fffefb"/>`).join('') + Array.from({ length: 16 }, (_, i) => [2, 6].includes(i % 7) ? '' : `<rect x="${358 + i * 14}" y="360" width="8" height="14" fill="#1e1e1e"/>`).join('');
 
@@ -211,7 +211,7 @@ function audio() {
     const c = ctx.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 4; c.connect(ctx.destination);
     out = ctx.createGain(); out.gain.value = .7; out.connect(c);
     noise = ctx.createBuffer(1, ctx.sampleRate / 4, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    const all = Promise.all(Object.keys(FILES).map((f) => fetch('../pian/sunete/' + f + '.mp3').then((r) => r.ok ? r.arrayBuffer() : Promise.reject()).then((b) => ctx.decodeAudioData(b)).then((buf) => { const a = buf.getChannelData(0); let i = 0; while (i < a.length && Math.abs(a[i]) < .004) i++; smp[FILES[f]] = { buf, at: Math.max(0, i / buf.sampleRate - .002) }; }).catch(() => { /* rămâne sunetul sintetic */ })));
+    const all = Promise.all(Object.keys(FILES).map((f) => fetch('../sunete/' + f + '.mp3').then((r) => r.ok ? r.arrayBuffer() : Promise.reject()).then((b) => ctx.decodeAudioData(b)).then((buf) => { const a = buf.getChannelData(0); let i = 0; while (i < a.length && Math.abs(a[i]) < .004) i++; smp[FILES[f]] = { buf, at: Math.max(0, i / buf.sampleRate - .002) }; }).catch(() => { /* rămâne sunetul sintetic */ })));
     // un exemplu nu amestecă pianul cu sunetul sintetic: așteaptă puțin probele
     ready = Promise.race([all, new Promise((r) => setTimeout(r, 2500))]);
   }
