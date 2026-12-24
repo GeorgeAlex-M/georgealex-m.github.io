@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <!--
+    Acompaniament cu două mâini: bas în stânga, acord în dreapta, pe o claviatură împărțită (split).
+    Sunete de pian: Salamander Grand Piano V3, Alexander Holm, CC BY 3.0 (din ../pian/sunete).
+    Basul, acordeonul și orga sunt sintetizate în pagină.
+  -->
+  <meta charset="utf-8">
+  <title>Acompaniament cu două mâini</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Vezi și auzi ce clape apasă fiecare mână când acompaniezi în Fa minor: stânga cântă basul, dreapta acordul.">
+  <meta name="author" content="George">
+  <link rel="icon" type="image/x-icon" href="../images/fav-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../doodle/doodle.css">
+  <script defer src="../doodle/engine/palette.js"></script>
+  <style>
+    /* Gochi Hand nu are ă, ș, ț, deci titlurile folosesc Patrick Hand */
+    :root { --font-hand: var(--font-body); --muted: #5c636a; --right: #9fdbe6; --left: #ffc078; --lt: #a83a00; --rt: #0b7285; }
+    :root[data-theme=dark] { --muted: #bfc6cd; --lt: #ffb27a; --rt: #7fd0de; }
+    * { min-width: 0; }
+    body { font-size: 1.2rem; line-height: 1.5; overflow-x: clip; -webkit-text-size-adjust: 100%; }
+    .in { max-width: 1240px; margin: 0 auto; padding: 0 clamp(14px, 3vw, 40px); }
+    .top { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.4rem; padding-top: 0.5rem; }
+    .top a { min-height: 44px; display: flex; align-items: center; }
+    .top .themetoggle { position: static; min-height: 44px; margin-left: auto; }
+    h1, h2 { font-weight: 400; line-height: 1.12; text-wrap: balance; }
+    h1 { font-size: clamp(1.9rem, 4.4vw, 3rem); margin: 0.3rem 0 0.4rem; }
+    h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); margin: 2.4rem 0 0.4rem; }
+    p { margin: 0 0 0.75rem; max-width: 38em; }
+    li { max-width: 38em; margin-bottom: 0.35rem; }
+    .l { color: var(--lt); } .r { color: var(--rt); }
+    .now { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 1.4rem; align-items: center; margin: 0.6rem 0 0.5rem; }
+    #ch { font-size: clamp(2.8rem, 8vw, 4.4rem); line-height: 1; min-width: 2.1em; }
+    #hands { line-height: 1.35; }
+    #next { text-align: right; line-height: 1.2; color: var(--muted); } #next b { display: block; font-size: 1.7rem; font-weight: 400; color: var(--ink); }
+    .beat { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 0.6rem; text-align: center; }
+    .beat span { border: 1.7px solid var(--ink); border-radius: 10px; line-height: 1.7; }
+    .beat .on.a { background: var(--left); color: #1e1e1e; } .beat .on.b { background: var(--right); color: #1e1e1e; }
+    .kbs { display: flex; }
+    .zone h3 { margin: 0; font-weight: 400; font-size: 1.1rem; line-height: 1.5; white-space: nowrap; }
+    .zone { flex: var(--n) 0 0; }
+    .zl .mid { flex: 7 0 0; } .zl .low { flex: 7 0 0; } .pair { display: flex; }
+    .zr { border-left: 4px dashed var(--ink); } .zr h3 { padding-left: 0.5rem; }
+    .kb { position: relative; height: clamp(120px, 24vh, 230px); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+    .kb button { position: absolute; top: 0; margin: 0; padding: 0 0 6px; font: 1.1rem/1 var(--font-body); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; border: 1.7px solid #1e1e1e; cursor: pointer; touch-action: none; }
+    .kb .w { height: 100%; background: #fffefb; color: #1e1e1e; border-radius: 0 0 8px 8px; }
+    .kb .b { height: 60%; background: #1e1e1e; color: #fff; border-radius: 0 0 6px 6px; z-index: 2; font-size: 0.95rem; }
+    :root[data-theme=dark] .kb .b { border-color: #868e96; border-top-color: #1e1e1e; }
+    .kb .g::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #2f9e44; }
+    .kb .b.g::before { background: #69db7c; }
+    .kb .w.hl, .kb .b.hl { background: var(--left); color: #1e1e1e; } .kb .w.hr, .kb .b.hr { background: var(--right); color: #1e1e1e; }
+    .kb .b.hl { background: #ffa94d; } .kb .b.hr { background: #5cc4d6; }
+    .kb .hl::before, .kb .hr::before { background: #1e1e1e !important; }
+    .leg { font-size: 1.02rem; color: var(--muted); margin: 0.35rem 0 0.6rem; } .leg i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #2f9e44; margin-right: 0.35em; }
+    .doodle-btn { min-height: 46px; padding: 0.3rem 1rem; font-size: 1.12rem; touch-action: manipulation; }
+    .doodle-btn[aria-pressed=true] { color: var(--bg); background: var(--ink); border-color: var(--ink); }
+    .main { display: flex; flex-wrap: wrap; gap: 0.6rem; } .main .doodle-btn { font-size: 1.35rem; min-height: 54px; padding-inline: 1.4rem; }
+    #play { background: #ffd43b; color: #1e1e1e; border-color: #1e1e1e; }
+    .chs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0.9rem 0 0; }
+    .chs button { font: 1.35rem/1 var(--font-body); min-width: 62px; min-height: 48px; padding: 4px 8px; background: transparent; color: var(--ink); border: 1.7px solid var(--ink); border-radius: 10px; cursor: pointer; touch-action: manipulation; }
+    .chs button.on { background: var(--ink); color: var(--bg); }
+    .set { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem 2rem; margin: 1.2rem 0 0; }
+    .set fieldset { border: 0; margin: 0; padding: 0; } .set legend { padding: 0; } .set div { display: flex; flex-wrap: wrap; gap: 8px; }
+    .cred { font-size: 1rem; color: var(--muted); margin: 2rem 0; max-width: none; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    @media (hover: none) { .doodle-btn:hover, .themetoggle:hover { color: var(--ink); border-color: var(--ink); } #play:hover { color: #1e1e1e; } .doodle-btn[aria-pressed=true]:hover { color: var(--bg); } }
+    @media (max-width: 1100px) { .kb button { font-size: 0.92rem; } .kb .b { font-size: 0.78rem; } }
+    @media (max-width: 860px) { .kb button { font-size: 0.8rem; } .kb .b { font-size: 0; } }
+    /* pe telefon: mâna dreaptă sus, stânga dedesubt, fără octava nefolosită dintre ele */
+    @media (max-width: 700px) {
+      .set { grid-template-columns: minmax(0, 1fr); }
+      .kbs { flex-direction: column-reverse; gap: 4px; } .zone { flex: none; } .zl .mid { display: none; } .zr { border: 0; } .zr h3 { padding: 0; }
+      .kb { height: 104px; } .kb button { font-size: 1rem; } .zr .kb button { font-size: 0.88rem; } .kb .b, .zr .kb .b { font-size: 0.74rem; }
+      .now { gap: 0 0.8rem; } #hands { font-size: 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="in top"><a href="../index.html">Acasă</a><a href="../teorie/index.html">Lecțiile</a><button class="themetoggle"></button></div>
+<main class="in" style="max-width:1240px;padding-bottom:0">
+  <h1>Ce apasă fiecare mână când acompaniezi</h1>
+  <p>„Hai cu trăsioara”, în Fa minor. <span class="l">Stânga cântă basul</span>, <span class="r">dreapta răspunde cu acordul</span>. Apasă Pornește și urmărește clapele.</p>
+
+  <div class="now"><div id="ch"></div><div id="hands"></div><div id="next"></div></div>
+  <div class="beat" id="beat" aria-hidden="true"><span class="a">bum</span><span class="b">ța</span><span class="a">bum</span><span class="b">ța</span></div>
+  <div class="kbs" id="kbs">
+    <div class="zone zl" style="--n:14"><h3 class="l">Stânga: sunet de bas</h3><div class="pair"><div class="kb low" data-lo="36" data-hi="47"></div><div class="kb mid" data-lo="48" data-hi="59"></div></div></div>
+    <div class="zone zr" style="--n:11"><h3 class="r">Dreapta: <span id="rs"></span></h3><div class="kb" data-lo="60" data-hi="77"></div></div>
+  </div>
+  <p class="leg"><i></i>notă din gama Fa minor. Poți apăsa și tu pe clape.</p>
+
+  <div class="main"><button class="doodle-btn" id="play">▶ Pornește</button><button class="doodle-btn" id="step">Pas cu pas ›</button></div>
+  <div class="chs" id="chs" role="group" aria-label="Ordinea acordurilor. Apasă pe un acord ca să începi de la el."></div>
+  <div class="set" id="set"></div>
+  <span class="sr" role="status" id="say"></span>
+
+  <h2>Cum fac două instrumente dintr-o singură orgă</h2>
+  <p>Orga se poate împărți în două, la o clapă aleasă de tine. Funcția se numește <b>split</b>. Clapele din stânga primesc un sunet de bas, cele din dreapta un acordeon, un pian sau altceva. Alegi sunetele înainte de piesă, apoi doar cânți. Linia punctată de pe claviatură este locul împărțirii.</p>
+  <p>Încearcă: schimbă sunetul la „Dreapta sună a”. Clapele rămân aceleași, doar instrumentul e altul. La un pian obișnuit ambele mâini sună a pian, dar mișcarea este aceeași.</p>
+
+  <h2>De unde știi ce apeși</h2>
+  <ul>
+    <li><b class="l">Stânga, primul „bum”:</b> nota care dă numele acordului. La Fam, adică Fa minor, apasă Fa.</li>
+    <li><b class="l">Stânga, al doilea „bum”:</b> a cincea notă numărată de la ea. De la Fa: Fa, Sol, La♭, Si♭, <b>Do</b>. La început poți repeta prima notă, sună bine și așa.</li>
+    <li><b class="r">Dreapta, pe „ța”:</b> notele acordului, scurt, toate deodată. Ordinea lor e aleasă ca mâna să se miște cât mai puțin.</li>
+  </ul>
+  <p>Uneori se aprinde o clapă fără punct verde: Mi în Do7, La în Fa7, Re în Si♭7. Nu sunt în gamă, sunt puse intenționat, fiindcă trag urechea spre acordul următor.</p>
+
+  <h2>Cum exersezi la pian</h2>
+  <ol>
+    <li>Alege „Trei acorduri” și „Rar”. Cântă doar stânga, odată cu pagina.</li>
+    <li>Doar dreapta, la fel.</li>
+    <li>La „Se aude” alege „Doar stânga”: pagina ține basul, iar tu pui acordurile. Apoi invers.</li>
+    <li>Ambele mâini. Când ies patru ture fără oprire, treci la refren.</li>
+  </ol>
+  <p>La un pian cu 88 de clape, stânga stă între al doilea și al treilea Do din stânga. Dreapta stă de la Do din mijloc în sus.</p>
+
+  <h2>Cât e de sigur</h2>
+  <p>Gama, viteza (cam 136 de bătăi pe minut) și acordurile sunt scoase cu programe dintr-o înregistrare și nu le-a verificat un muzician. Refrenul de aici este partea a doua, unde niciun acord nu a ieșit îndoielnic.</p>
+  <p>Mișcarea „bum-ța” este un model obișnuit de acompaniament, nu o copie a ce apasă un anumit clăpar. Un clăpar cu experiență schimbă ritmul, adaugă treceri în bas și umple pauzele.</p>
+  <p class="cred">Sunet de pian: Salamander Grand Piano, Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, scurtat. Celelalte sunete sunt generate în pagină.</p>
+</main>
+
+<script>
+{
+'use strict';
+const $ = (id) => document.getElementById(id);
+const N = ['Do', 'Re♭', 'Re', 'Mi♭', 'Mi', 'Fa', 'Sol♭', 'Sol', 'La♭', 'La', 'Si♭', 'Si'];
+const mod = (n) => n % 12, black = (m) => [1, 3, 6, 8, 10].includes(mod(m)), GAMA = [5, 7, 8, 10, 0, 1, 3];
+// nume întreg, bas (nota acordului), bas (a cincea), dreapta
+const K = {
+  'Fam': ['Fa minor', 41, 36, [65, 68, 72]], 'Si♭m': ['Si bemol minor', 46, 41, [65, 70, 73]], 'Do7': ['Do șapte', 36, 43, [64, 70, 72]],
+  'Fa7': ['Fa șapte', 41, 36, [69, 72, 75]], 'Si♭7': ['Si bemol șapte', 46, 41, [65, 68, 74]], 'Mi♭': ['Mi bemol major', 39, 46, [67, 70, 75]]
+};
+const SONG = { trei: ['Fam', 'Si♭m', 'Do7', 'Fam'], refren: ['Fa7', 'Si♭m', 'Fa7', 'Si♭m', 'Si♭7', 'Mi♭', 'Si♭m', 'Do7', 'Fam', 'Fam'] };
+const SET = {
+  song: ['Ce acompaniezi', [['trei', 'Trei acorduri'], ['refren', 'Refrenul']]],
+  bpm: ['Viteza', [[60, 'Rar'], [95, 'Mediu'], [136, 'Ca în piesă']]],
+  hear: ['Se aude', [['lr', 'Ambele mâini'], ['l', 'Doar stânga'], ['r', 'Doar dreapta']]],
+  snd: ['Dreapta sună a', [['accordion', 'Acordeon'], ['piano', 'Pian'], ['organ', 'Orgă']]]
+};
+const RS = { accordion: 'sunet de acordeon', piano: 'sunet de pian', organ: 'sunet de orgă' };
+const st = { song: 'refren', bpm: 60, hear: 'lr', snd: 'accordion' };
+
+/* ---------- claviatura ---------- */
+const keys = {};
+document.querySelectorAll('.kb').forEach((kb) => {
+  const lo = +kb.dataset.lo, hi = +kb.dataset.hi, wh = []; for (let m = lo; m <= hi; m++) if (!black(m)) wh.push(m);
+  const u = 100 / wh.length;
+  const add = (m, c, l, w) => { const b = document.createElement('button'); b.type = 'button'; b.className = c + (GAMA.includes(mod(m)) ? ' g' : ''); b.tabIndex = -1; b.dataset.m = m; b.setAttribute('aria-label', N[mod(m)]); b.style.cssText = `left:${l}%;width:${w}%`; b.append(N[mod(m)]); kb.append(b); keys[m] = b; };
+  wh.forEach((m, i) => { add(m, 'w', i * u, u); if (black(m + 1) && m < hi) add(m + 1, 'b', (i + 1) * u - u * .33, u * .66); });
+  kb.addEventListener('contextmenu', (e) => e.preventDefault());
+});
+const dark = () => Object.values(keys).forEach((b) => b.classList.remove('hl', 'hr'));
+
+/* ---------- sunet ---------- */
+let ctx, out, ready; const smp = {}, waves = {}, live = new Set();
+const FILES = { C4: 60, Ds4: 63, Fs4: 66, A4: 69, C5: 72, Ds5: 75, Fs5: 78 };
+function audio() {
+  if (!ctx) {
+    // altfel iPad-ul în modul silențios nu scoate niciun sunet
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* */ }
+    ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+    const c = ctx.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 4; c.connect(ctx.destination);
+    out = ctx.createGain(); out.gain.value = .8; out.connect(c);
+    const pw = (a) => ctx.createPeriodicWave(new Float32Array(a.length), new Float32Array(a));
+    waves.accordion = pw([0, 1, .62, .5, .34, .3, .2, .17, .12, .1, .07, .05, .04]); waves.organ = pw([0, 1, .7, .45, .4, 0, .18, 0, .22]);
+    waves.bass = pw([0, 1, .75, .45, .28, .16, .1, .06]); // armonice destule cât să se audă și în boxa unui telefon
+    const all = Promise.all(Object.keys(FILES).map((f) => fetch('../pian/sunete/' + f + '.mp3').then((r) => r.ok ? r.arrayBuffer() : Promise.reject()).then((b) => ctx.decodeAudioData(b)).then((buf) => { const a = buf.getChannelData(0); let i = 0; while (i < a.length && Math.abs(a[i]) < .004) i++; smp[FILES[f]] = { buf, at: Math.max(0, i / buf.sampleRate - .002) }; }).catch(() => { /* rămâne sunetul de orgă */ })));
+    ready = Promise.race([all, new Promise((r) => setTimeout(r, 2500))]);
+  }
+  if (ctx.state !== 'running') ctx.resume();
+}
+const hz = (m) => 440 * 2 ** ((m - 69) / 12);
+function voice(m, at, len, kind) {
+  const g = ctx.createGain(), src = []; g.connect(out); at = Math.max(at, ctx.currentTime);
+  const osc = (w, to, det = 0) => { const o = ctx.createOscillator(); o.setPeriodicWave(waves[w]); o.frequency.value = hz(m); o.detune.value = det; o.connect(to); o.start(at); src.push(o); };
+  const n = kind === 'piano' && Object.keys(smp).map(Number).sort((a, b) => Math.abs(a - m) - Math.abs(b - m))[0];
+  if (kind === 'bass') {
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(1500, at); f.frequency.exponentialRampToValueAtTime(420, at + .25); f.connect(g); osc('bass', f);
+    g.gain.setValueAtTime(.0001, at); g.gain.linearRampToValueAtTime(.5, at + .006); g.gain.exponentialRampToValueAtTime(.12, at + 1.6);
+  } else if (n) {
+    const s = ctx.createBufferSource(); s.buffer = smp[n].buf; s.playbackRate.value = 2 ** ((m - n) / 12); s.connect(g); g.gain.setValueAtTime(.6, at); s.start(at, smp[n].at); src.push(s);
+  } else {
+    const acc = kind === 'accordion', f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = acc ? 4200 : 6000; f.connect(g);
+    (acc ? [-11, 0, 11] : [0, 1.5]).forEach((d) => osc(acc ? 'accordion' : 'organ', f, d));
+    g.gain.setValueAtTime(.0001, at); g.gain.linearRampToValueAtTime(acc ? .07 : .1, at + .015);
+  }
+  const end = (t) => { g.gain.setTargetAtTime(0, t, .025); src.forEach((s) => s.stop(t + .25)); };
+  const v = { off() { live.delete(v); try { g.gain.cancelScheduledValues(ctx.currentTime); end(ctx.currentTime); } catch (e) { /* */ } } };
+  live.add(v); src[0].onended = () => live.delete(v); if (len) end(at + len);
+  return v;
+}
+
+/* ---------- acompaniamentul: fiecare acord ține 2 bătăi = bum ța bum ța ---------- */
+let pos = 0, on = false, nextT = 0, timer = 0, raf = 0, id = 0, q = [];
+const total = () => SONG[st.song].length * 4;
+const hit = (p) => { const c = SONG[st.song][p >> 2], k = K[c], b = p % 4; return { c, b, left: b % 2 === 0, notes: b === 0 ? [k[1]] : b === 2 ? [k[2]] : k[3] }; };
+function show(p, press = true) {
+  const h = hit(p), k = K[h.c], i = p >> 2, L = SONG[st.song], nx = L[(i + 1) % L.length];
+  $('ch').textContent = h.c;
+  $('hands').innerHTML = `${k[0]}<br><span class="l">Stânga: ${N[mod(k[1])]}, apoi ${N[mod(k[2])]}</span><br><span class="r">Dreapta: ${k[3].map((m) => N[mod(m)]).join(', ')}</span>`;
+  $('next').innerHTML = `urmează<b>${nx}</b>`;
+  [...$('chs').children].forEach((b, j) => { b.classList.toggle('on', j === i); if (j === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+  dark(); [...$('beat').children].forEach((s, j) => s.classList.toggle('on', press && j === h.b));
+  if (press) h.notes.forEach((m) => keys[m].classList.add(h.left ? 'hl' : 'hr'));
+  return h;
+}
+const sound = (h, at, len) => { if (st.hear.includes(h.left ? 'l' : 'r')) h.notes.forEach((m) => voice(m, at, len, h.left ? 'bass' : st.snd)); };
+function tick() {
+  while (nextT < ctx.currentTime + .15) {
+    const half = 30 / st.bpm, h = hit(pos), len = h.left ? half * .9 : Math.min(half * .55, .3);
+    sound(h, nextT, len); q.push([nextT, pos], [nextT + (h.left ? half * .92 : half * .8), -1]);
+    pos = (pos + 1) % total(); nextT += half;
+  }
+}
+function draw() {
+  const t = ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0);
+  while (q.length && q[0][0] <= t) { const [, p] = q.shift(); if (p < 0) dark(); else show(p); }
+  raf = requestAnimationFrame(draw);
+}
+function halt() {
+  id++; clearInterval(timer); cancelAnimationFrame(raf); [...live].forEach((v) => v.off());
+  if (on && q.length) { const p = q.find((e) => e[1] >= 0); if (p) pos = p[1]; } // reia de unde s-a văzut ultima dată
+  q = []; on = false; $('play').textContent = '▶ Pornește';
+}
+async function start() {
+  halt(); audio(); on = true; $('play').textContent = '■ Oprește'; const me = id;
+  await ready; if (me !== id) return;
+  pos -= pos % 4; nextT = ctx.currentTime + .12; tick(); timer = setInterval(tick, 25); draw();
+}
+$('play').addEventListener('click', () => { if (on) { halt(); show(pos, false); } else start(); });
+async function step() {
+  if (on) halt(); audio(); const p = pos, h = show(p); pos = (pos + 1) % total();
+  $('say').textContent = `${K[h.c][0]}. ${h.left ? 'Stânga' : 'Dreapta'}: ${h.notes.map((m) => N[mod(m)]).join(', ')}`;
+  [...live].forEach((v) => v.off()); const me = ++id; await ready; if (me === id) sound(h, 0, h.left ? .9 : .6);
+}
+$('step').addEventListener('click', step);
+$('chs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const go = on; halt(); pos = b.dataset.i * 4; if (go) start(); else step(); });
+
+/* ---------- alegeri ---------- */
+function song() { $('chs').innerHTML = SONG[st.song].map((c, i) => `<button type="button" data-i="${i}" aria-label="${K[c][0]}">${c}</button>`).join(''); pos = 0; show(0, false); }
+$('set').innerHTML = Object.entries(SET).map(([k, [t, o]]) => `<fieldset><legend>${t}</legend><div>${o.map(([v, l]) => `<button type="button" class="doodle-btn" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div></fieldset>`).join('');
+const paint = () => { document.querySelectorAll('[data-k]').forEach((b) => b.setAttribute('aria-pressed', String(st[b.dataset.k]) === b.dataset.v)); $('rs').textContent = RS[st.snd]; };
+$('set').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k, was = on;
+  if (k === 'song') halt(); st[k] = k === 'bpm' ? +b.dataset.v : b.dataset.v; paint();
+  if (k === 'song') { song(); if (was) start(); }
+});
+
+/* ---------- clapele se și cântă: sub linia de împărțire bas, peste ea sunetul dreptei ---------- */
+const down = new Map();
+const up = (p) => { const d = down.get(p); if (!d) return; down.delete(p); d.v.off(); keys[d.m].classList.remove('hl', 'hr'); };
+$('kbs').addEventListener('pointerdown', (e) => {
+  const b = e.target.closest('.kb button'); if (!b || e.button) return; e.preventDefault(); if (on) halt(); if (!down.size) dark();
+  audio(); const m = +b.dataset.m, l = m < 60; up(e.pointerId); down.set(e.pointerId, { m, v: voice(m, 0, 0, l ? 'bass' : st.snd) }); b.classList.add(l ? 'hl' : 'hr');
+});
+['pointerup', 'pointercancel'].forEach((t) => addEventListener(t, (e) => up(e.pointerId)));
+addEventListener('keydown', (e) => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === ' ' && !e.target.closest('button, a')) { e.preventDefault(); $('play').click(); } else if (e.key === 'ArrowRight') { e.preventDefault(); step(); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && on) { halt(); show(pos, false); } });
+
+paint(); song();
+}
+</script>
+</body>
+</html>
