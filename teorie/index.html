@@ -76,6 +76,10 @@
     .grid8 b { display: block; height: 46px; border: 1.7px solid var(--muted); border-radius: 10px; }
     .grid8 .hit b { background: var(--orange); border-color: var(--orange); }
     .grid8 .on b { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .grid8 .hit.ok b { background: var(--green); border-color: var(--green); } .grid8 .no b { background: var(--red); border-color: var(--red); }
+    .grid8 b { font: 700 1.5rem/43px system-ui, sans-serif; color: var(--bg); }
+    .tap + .msg { margin-top: 0.6rem; }
+    .tap.g { background: var(--green); border-color: var(--green); color: var(--bg); } .tap.b { background: var(--red); border-color: var(--red); color: var(--bg); } .tap.g:hover, .tap.b:hover { color: var(--bg); }
     .tap { width: 100%; min-height: 110px; font-family: var(--font-hand); font-size: 1.8rem; touch-action: none; user-select: none; -webkit-user-select: none; }
     .chart { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 0.9rem; max-width: 760px; }
     .chart div { border: 1.8px solid var(--muted); border-radius: 10px; padding: 0.25rem 0.6rem; font-family: var(--font-hand); font-size: 1.6rem; min-height: 54px; display: flex; justify-content: space-between; align-items: center; }
@@ -221,7 +225,7 @@ function drum(k, t, vel) {
 }
 const hush = () => [...live].forEach((v) => v.end());
 // momentul în care se aude efectiv sunetul care tocmai pleacă
-const heard = () => ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0);
+const heard = () => ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0) - (S.lag || 0) / 1000; // S.lag: întârzierea măsurată la exercițiul de ritm
 
 /* ---------- claviatura ---------- */
 const kb = $('kb'); let keys = {}, rng = null; const down = new Map();
@@ -558,25 +562,61 @@ function quiz(box, ex, done, next, lesson, again) {
 
 /* ---------- ritm ---------- */
 function rhythm(box, ex, done, next, lesson, again) {
-  const later = timers(), n = ex.rhythm.length, need = n - 1; let r = 0, res = [], raf = 0, run = null; cleanup.push(() => { cancelAnimationFrame(raf); run = null; });
-  box.innerHTML = `<div class="score" aria-hidden="true"></div><p>Auzi patru bătăi de numărat, apoi bați modelul de două ori.</p><div class="grid8"></div><button class="doodle-btn go" id="rgo" style="margin-bottom:.7rem">Pornește</button><button class="doodle-btn tap" id="tap">Bate aici</button><p class="msg" aria-live="polite">Merge și pe orice clapă. Căștile Bluetooth întârzie sunetul: folosește difuzorul sau căști cu fir.</p>`;
-  const [sc, , grid, goB, tap, msg] = box.children;
-  const draw = () => { sc.innerHTML = ex.rhythm.map((_, j) => `<i class="${j < res.length ? (res[j] ? 'g' : 'b') : ''}">${j < res.length ? (res[j] ? '✓' : '✕') : ''}</i>`).join(''); grid.innerHTML = ['1', 'și', '2', 'și', '3', 'și', '4', 'și'].map((t, j) => `<div class="${ex.rhythm[r].includes(j / 2) ? 'hit' : ''}"><b></b>${t}</div>`).join(''); };
-  const hit = () => { if (run) run.hits.push(heard()); };
-  tap.addEventListener('pointerdown', (e) => { e.preventDefault(); hit(); voice(72, 0, .15, .7); }); tap.addEventListener('click', (e) => { if (e.detail === 0) hit(); }); onPress = hit;
-  goB.onclick = () => {
-    const c = audio(), b = 60 / ex.bpm, t0 = c.currentTime + .25, pat = ex.rhythm[r], s = t0 + 4 * b; goB.disabled = true; msg.className = 'msg'; msg.textContent = 'Numără: 1, 2, 3, 4…';
-    for (let i = 0; i < 12; i++) { if (i < 4 || !ex.drums) drum('c', t0 + i * b, i % 4 ? .18 : .35); else if (i % 2 === 0) { drum('k', t0 + i * b, .8); voice(i % 4 ? 40 : 45, t0 + i * b, b * .8, .8, 'piano'); } }
-    const me = run = { hits: [] }; const cells = [...grid.children];
-    const tick = () => { if (run !== me) return; const q = (heard() - s) / b; cells.forEach((x, j) => x.classList.toggle('on', q >= 0 && q < 8 && Math.floor((q % 4) * 2) === j)); if (q < 8.4) { raf = requestAnimationFrame(tick); return; }
-      run = null; goB.disabled = false; const want = [0, 4].flatMap((o) => pat.map((p) => s + (o + p) * b)), left = me.hits.filter((h) => h > s - .3), dev = []; let ok = 0;
-      want.forEach((t) => { let bi = -1; left.forEach((h, j) => { if (bi < 0 || Math.abs(h - t) < Math.abs(left[bi] - t)) bi = j; }); if (bi >= 0 && Math.abs(left[bi] - t) < .14) { ok++; dev.push(left[bi] - t); left.splice(bi, 1); } });
-      const pass = ok >= want.length - 1 && left.length <= 1, avg = dev.length ? Math.round(dev.reduce((a, x) => a + x, 0) / dev.length * 1000) : 0;
-      msg.className = 'msg ' + (pass ? 'g' : 'b'); msg.textContent = `${ok} din ${want.length} la timp${left.length ? `, ${left.length} în plus` : ''}. ${!dev.length ? 'Nu am prins nicio bătaie la timp.' : Math.abs(avg) < 25 ? 'Ești fix pe puls.' : `În medie ești cu ${Math.abs(avg)} ms ${avg > 0 ? 'în urmă' : 'înainte'}.`}`;
-      res.push(pass); r++; if (r >= n) { sc.innerHTML = ''; const k = res.filter(Boolean).length; done(k >= need); later(() => { onPress = null; results(box, k, n, need, again, next, lesson); }, 2600); goB.disabled = true; } else { draw(); goB.textContent = 'Modelul următor'; }
+  const later = timers(), n = ex.rhythm.length, need = n - 1, OK = .16; let r = 0, res = [], raf = 0, run = null, tries = 0, over = false, padT = 0; cleanup.push(() => { cancelAnimationFrame(raf); run = null; });
+  box.innerHTML = `<div class="score" aria-hidden="true"></div><p>Întâi numeri patru bătăi, apoi bați pe pătratele portocalii, de două ori la rând.</p><div class="grid8"></div><div class="bar"><button class="doodle-btn go" id="rgo">Pornește</button><button class="doodle-btn" id="rls">Ascultă modelul</button></div><button class="doodle-btn tap" id="tap">Bate aici</button><p class="msg" aria-live="polite">Poți bate și cu Space sau pe orice clapă.</p>`;
+  const [sc, , grid, bar, tap, msg] = box.children, goB = bar.children[0], ls = bar.children[1];
+  const say = (t, c = '') => { msg.className = 'msg ' + c; msg.textContent = t; };
+  const pad = (t, c = '', ms = 0) => { clearTimeout(padT); tap.textContent = t; tap.className = 'doodle-btn tap ' + c; if (ms) padT = later(() => pad('Bate aici'), ms); };
+  const score = () => { sc.innerHTML = ex.rhythm.map((_, j) => `<i class="${j < res.length ? (res[j] ? 'g' : 'b') : ''}">${j < res.length ? (res[j] ? '✓' : '✕') : ''}</i>`).join(''); };
+  const draw = () => { score(); grid.innerHTML = ['1', 'și', '2', 'și', '3', 'și', '4', 'și'].map((t, j) => `<div class="${ex.rhythm[r].includes(j / 2) ? 'hit' : ''}"><b></b>${t}</div>`).join(''); };
+  const cell = (at, good) => { const x = grid.children[Math.round(mod(at, 4) * 2) % 8]; x.classList.add(good ? 'ok' : 'no'); x.firstChild.textContent = good ? '✓' : '✕'; };
+  const wipe = () => [...grid.children].forEach((x) => { x.classList.remove('ok', 'no', 'on'); x.firstChild.textContent = ''; });
+  // fiecare bătaie e judecată pe loc
+  const hit = () => {
+    if (over) return; if (!run) { pad('Apasă întâi „Pornește”', '', 1200); return; }
+    if (run.demo) return;
+    const t = heard(), q = (t - run.s) / run.b;
+    if (q < -.4) { pad('Încă numărăm. Așteaptă.', '', 0); run.early++; return; }
+    let w = null; run.want.forEach((x) => { if (!x.st && (!w || Math.abs(t - x.t) < Math.abs(t - w.t))) w = x; });
+    const d = w ? t - w.t : 9; if (Math.abs(d) < .35 * run.b) run.dev.push(d);
+    if (w && Math.abs(d) <= OK) { w.st = 'ok'; cell(w.at, true); pad('✓ Bine', 'g', 350); }
+    else if (w && Math.abs(d) < .45 * run.b) { w.st = d < 0 ? 'early' : 'late'; cell(w.at, false); pad(d < 0 ? '✕ Prea devreme' : '✕ Prea târziu', 'b', 450); }
+    else { run.extra++; pad('✕ Aici e pauză', 'b', 450); }
+  };
+  tap.addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); audio(); voice(72, 0, .15, .7); hit(); }); onPress = hit;
+  // Space și Enter bat din momentul apăsării, oriunde ar fi focusul
+  const key = (e) => { if ((e.code !== 'Space' && e.code !== 'Enter') || (!run && e.target !== tap)) return; e.preventDefault(); if (e.repeat) return; audio(); voice(72, 0, .15, .7); hit(); }; const up = (e) => { if ((e.code === 'Space' || e.code === 'Enter') && (run || e.target === tap)) e.preventDefault(); };
+  addEventListener('keydown', key, true); addEventListener('keyup', up, true); cleanup.push(() => { removeEventListener('keydown', key, true); removeEventListener('keyup', up, true); });
+  const go1 = (demo) => {
+    if (run || over) return; const c = audio(), b = 60 / ex.bpm, t0 = c.currentTime + .25, pat = ex.rhythm[r], s = t0 + 4 * b, bars = demo ? 1 : 2; wipe(); say(demo ? 'Ascultă și urmărește pătratele.' : ''); bar.style.visibility = 'hidden'; tap.focus({ preventScroll: true });
+    for (let i = 0; i < 4 + bars * 4; i++) { if (i < 4 || !ex.drums) drum('c', t0 + i * b, i % 4 ? .18 : .35); else if (i % 2 === 0) { drum('k', t0 + i * b, .8); voice(i % 4 ? 40 : 45, t0 + i * b, b * .8, .8, 'piano'); } }
+    if (demo) pat.forEach((p) => voice(72, s + p * b, .15, .9));
+    const me = run = { s, b, demo, extra: 0, early: 0, dev: [], want: demo ? [] : [0, 4].flatMap((o) => pat.map((p) => ({ at: o + p, t: s + (o + p) * b }))) }; let was = 0, num = 0;
+    const tick = () => {
+      if (run !== me) return; const now = heard(), q = (now - s) / b, k = Math.floor(q) + 5;
+      if (q < 0 && k > 0 && k !== num) { num = k; pad(String(k)); } if (q >= 0 && num < 9) { num = 9; if (!me.want.some((x) => x.st)) pad(demo ? 'Ascultă' : 'Bate!'); }
+      if (q >= 3.75 && !was && !demo) { was = 1; later(() => { if (run === me) { [...grid.children].forEach((x, j) => { if (!me.want.some((y) => y.at === 4 + j / 2 && y.st)) { x.classList.remove('ok', 'no'); x.firstChild.textContent = ''; } }); } }, 0); }
+      me.want.forEach((x) => { if (!x.st && now - x.t > .45 * b) { x.st = 'miss'; if (x.at < 4 && q >= 3.75) return; cell(x.at, false); } });
+      [...grid.children].forEach((x, j) => x.classList.toggle('on', q >= 0 && q < bars * 4 && Math.floor((q % 4) * 2) === j));
+      if (q < bars * 4 + .5) { raf = requestAnimationFrame(tick); return; }
+      run = null; bar.style.visibility = ''; pad('Bate aici'); if (demo) { say('Acum tu: apasă „Pornește”.'); return; } verdict(me);
     }; raf = requestAnimationFrame(tick);
   };
-  draw();
+  const verdict = (me) => {
+    const N = me.want.length, cnt = (st) => me.want.filter((x) => x.st === st).length, got = N - cnt('miss'); let ok = cnt('ok'), fix = '';
+    // aceeași abatere la aproape toate bătăile vine din aparat, nu din mână: o măsor și o scad
+    const v = me.dev.slice().sort((a, b) => a - b), mid = v.length ? v[v.length >> 1] : 0;
+    if (v.length >= N * .7 && Math.abs(mid) > .06 && v.filter((x) => Math.abs(x - mid) < .06).length >= v.length * .8) { const lag = Math.max(-100, Math.min(350, (S.lag || 0) + mid * 1000)); if (Math.abs(lag - (S.lag || 0)) > 40) { S.lag = Math.round(lag); save(); ok = Math.max(ok, v.filter((x) => Math.abs(x - mid) <= OK).length); fix = ` Toate erau cu ${Math.round(Math.abs(mid) * 1000)} ms ${mid > 0 ? 'în urmă' : 'înainte'}, la fel de mult, deci pare întârzierea sunetului. Am corectat-o.`; } }
+    const pass = ok >= N - Math.ceil(N * .15) && me.extra <= 1, bad = [[cnt('early'), 'prea devreme'], [cnt('late'), 'prea târziu'], [cnt('miss'), 'fără bătaie'], [me.extra, 'pe pauză']].filter((x) => x[0]).map((x) => x.join(' ')).join(', ');
+    tries++; const last = !pass && tries >= 3;
+    let tip = ''; if (!pass) tip = !got ? (me.early ? ' Ai bătut în timpul numărătorii. Așteaptă până scrie „Bate!”.' : ' Nu am primit nicio bătaie după numărătoare. Bate când scrie „Bate!”, pe pătratele portocalii.') : cnt('early') > cnt('late') ? ' Te grăbești: așteaptă să auzi bătaia și lovește odată cu ea.' : cnt('late') > cnt('early') ? ' Rămâi în urmă: numără cu voce tare și lovește pe număr, nu după el.' : me.extra > 1 ? ' Pe pătratele goale nu bați.' : ' Ascultă modelul, apoi mai încearcă.';
+    say(`${pass ? 'Trecut! ' : ''}${ok} din ${N} la timp${bad && !fix ? `: ${bad}` : ''}.${fix}${tip}`, pass ? 'g' : 'b');
+    if (!pass && !last) { goB.textContent = 'Mai încearcă'; return; }
+    res.push(pass); tries = 0; score(); r++;
+    if (r < n) { const now = () => { draw(); goB.textContent = 'Pornește'; goB.onclick = () => go1(); ls.hidden = false; pad('Bate aici'); say('Model nou. Ascultă-l întâi, dacă vrei.'); }; goB.textContent = 'Modelul următor'; ls.hidden = true; goB.onclick = now; }
+    else { over = true; bar.style.visibility = 'hidden'; const k = res.filter(Boolean).length; done(k >= need); later(() => { onPress = null; results(box, k, n, need, again, next, lesson); }, 2600); }
+  };
+  goB.onclick = () => go1(); ls.onclick = () => go1(true); draw();
 }
 
 /* ---------- trupa ---------- */
@@ -595,19 +635,27 @@ function band(box, lesson) {
   const idle = () => { cells(0); show(0); };
   function stop() { clearInterval(id); cancelAnimationFrame(raf); if (run) { run = null; hush(); f('bg').textContent = 'Pornește trupa'; } }
   function start() {
-    if (demoStop) demoStop(); const c = audio(), b = 60 / +f('bp').value, t0 = c.currentTime + .3, s = t0 + 4 * b, cs = list(), me = run = { hits: [], res: [] }; let nb = 0; shown = -2; f('bg').textContent = 'Oprește'; f('bm').className = 'msg'; f('bm').textContent = 'Numără: 1, 2, 3, 4…';
+    if (demoStop) demoStop(); const c = audio(), b = 60 / +f('bp').value, t0 = c.currentTime + .3, s = t0 + 4 * b, cs = list(), me = run = { hits: [], res: [], live: [], s, b, cs }; let nb = 0; shown = -2; f('bg').textContent = 'Oprește'; f('bm').className = 'msg'; f('bm').textContent = 'Numără: 1, 2, 3, 4…';
     const sched = () => { while (nb < 4 + N * 4 && t0 + nb * b < c.currentTime + .25) { const t = t0 + nb * b, k = nb - 4, q = mod(k, 4); if (k < 0) drum('c', t, nb ? .2 : .35); else { const ch = cs[Math.floor(k / 4) % 4], root = 36 + mod(ch.r - 4) + 4; drum('h', t, .16); drum('h', t + b / 2, .1); if (q % 2 === 0) { drum('k', t, .8); voice(q ? root - 5 : root, t, b * .85, .8, 'piano'); } else drum('s', t, .35); } nb++; } };
     sched(); id = setInterval(sched, 60);
     const judge = (i) => { const w = cs[i % 4].set, a = s + i * 4 * b, h = me.hits.filter((x) => x.t > a - .6 * b && x.t < a + 1.5 * b).map((x) => mod(x.m)); return w.every((p) => h.includes(p)) && h.every((p) => w.includes(p)) ? 1 : 0; };
+    me.judge = judge; const mix = () => Array.from({ length: N }, (_, i) => me.res[i] ?? me.live[i]); me.paint = () => cells(Math.max(0, Math.floor((heard() - s) / (4 * b))), mix());
+    const why = (i) => { const w = cs[i % 4], a = s + i * 4 * b, h = me.hits.filter((x) => x.t > a - .6 * b && x.t < a + 1.5 * b).map((x) => mod(x.m)), bad = h.find((p) => !w.set.includes(p)), lip = w.set.filter((p) => !h.includes(p)); return !h.length ? `${w.sym}: nu ai apăsat la timp.` : bad !== undefined ? `${w.sym}: ${both(bad)} nu e în acord.` : `${w.sym}: a lipsit ${lip.map(nm).join(' și ')}.`; };
     const tick = () => {
       if (run !== me) return; const bar = Math.floor((heard() - s) / (4 * b)), q = (heard() - s) / b;
-      while (me.res.length < N && q > me.res.length * 4 + 1.6) { me.res.push(judge(me.res.length)); cells(Math.max(0, bar), me.res); }
-      if (Math.max(0, bar) !== shown && bar < N) { shown = Math.max(0, bar); cells(shown, me.res); show(shown); if (bar >= 0) f('bm').textContent = ''; }
+      while (me.res.length < N && q > me.res.length * 4 + 1.6) { const i = me.res.length, v = judge(i); me.res.push(v); cells(Math.max(0, bar), mix()); if (!v) { f('bm').className = 'msg b'; f('bm').textContent = why(i); } }
+      if (Math.max(0, bar) !== shown && bar < N) { shown = Math.max(0, bar); cells(shown, mix()); show(shown); if (bar === 0 && f('bm').className === 'msg') f('bm').textContent = ''; }
       if (bar >= N) { stop(); const ok = me.res.filter(Boolean).length, slow = +f('bp').value; cells(N - 1, me.res); clearMarks(); const pass = ok >= 12; f('bm').className = 'msg ' + (pass ? 'g' : 'b'); f('bm').textContent = `${ok} din ${N} măsuri la timp. ` + (pass ? (f('sh').getAttribute('aria-pressed') === 'true' ? 'Acum ascunde clapele și mai cântă o dată.' : 'Urcă viteza cu 5 sau schimbă tonalitatea.') : slow > 50 ? 'Coboară viteza și mai încearcă.' : 'Repetă întâi lecția „Legarea acordurilor”.'); if (pass) finish(lesson === null ? 11 : lesson); if (pass && S.done[11] && !wrap.querySelector('#rd')) { const d = el('<button class="doodle-btn" id="rd">Pasul următor</button>'); d.onclick = () => go('now'); f('bg').after(d); } return; }
       raf = requestAnimationFrame(tick);
     }; tick();
   }
-  onPress = (m) => { if (run) run.hits.push({ m, t: heard() }); };
+  onPress = (m) => {
+    if (!run) return; const t = heard(), q = (t - run.s) / run.b, i = Math.floor((q + .6) / 4), p = q - i * 4, say = (x, c) => { f('bm').className = 'msg ' + c; f('bm').textContent = x; }; run.hits.push({ m, t });
+    if (q < -.6) { say('Încă numărăm. Primul acord vine după 4.', ''); return; } if (i >= N) return; const c = run.cs[i % 4];
+    if (!c.set.includes(mod(m))) { flash(m, 'bad'); say(`${both(m)} nu e în ${c.sym}.`, 'b'); return; }
+    if (p >= 1.5) { say(`Prea târziu pentru ${c.sym}. Pregătește ${run.cs[(i + 1) % 4].sym}.`, 'b'); return; }
+    flash(m, 'good'); if (run.res[i] === undefined && run.judge(i)) { run.live[i] = 1; run.paint(); say(`✓ ${c.sym}, la timp.`, 'g'); }
+  };
   f('bg').onclick = () => { if (run) { stop(); idle(); } else start(); }; f('bp').oninput = () => { f('bpo').textContent = f('bp').value; if (run) { stop(); idle(); } };
   f('pr').onchange = () => { stop(); homes(); idle(); }; f('ho').onchange = () => { stop(); idle(); }; f('sh').onclick = () => { f('sh').setAttribute('aria-pressed', f('sh').getAttribute('aria-pressed') !== 'true'); show(run ? Math.max(0, shown) : 0); };
   homes(); idle();
