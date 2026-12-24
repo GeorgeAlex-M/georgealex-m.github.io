@@ -30,6 +30,7 @@
     .bar .lbl { color: var(--muted); }
     .bar .gap { flex: 0 0 0.8rem; }
     .doodle-btn { min-height: 40px; touch-action: manipulation; }
+    a.doodle-btn { display: inline-flex; align-items: center; text-decoration: none; }
     .stage { min-height: 130px; display: flex; flex-direction: column; justify-content: center; }
     .stage svg { display: block; width: 100%; height: auto; }
     .big { font-family: var(--font-hand); font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.2; min-height: 1.2em; }
@@ -108,6 +109,7 @@
     <button class="doodle-btn" id="band" aria-pressed="true">Cu acompaniament</button>
     <button class="doodle-btn" id="showkey" aria-pressed="false">Arată clapa următoare</button>
     <span class="rng"><label for="bpm" class="lbl">Viteză</label><input type="range" id="bpm" min="40" max="150" step="5" value="80"><output id="bpm-out" for="bpm"></output></span>
+    <a class="doodle-btn" id="pdf" download hidden>Partitura PDF, două mâini</a>
   </div>
 
   <div class="bar">
@@ -412,7 +414,7 @@ const TUNES = [
   { id: 'jingle', n: 'Jingle Bells', by: 'refrenul, James Pierpont', bpm: 110, bars: T('E4 E4 E4:2|E4 E4 E4:2|E4 G4 C4:1.5 D4:.5|E4:4|F4 F4 F4:1.5 F4:.5|F4 E4 E4 E4:.5 E4:.5|E4 D4 D4 E4|D4:2 G4:2|E4 E4 E4:2|E4 E4 E4:2|E4 G4 C4:1.5 D4:.5|E4:4|F4 F4 F4:1.5 F4:.5|F4 E4 E4 E4:.5 E4:.5|G4 G4 F4 D4|C4:4'),
     ch: ['C', 'C', 'C', 'C', 'F', 'C', 'D', 'G', 'C', 'C', 'C', 'C', 'F', 'C', 'G', 'C'] },
   // transcris după înregistrare (2:16:30 – 2:16:56, plus încheierea frazei). Pe portativ e cu o octavă mai jos (cheia sol cu 8); pe clape și în difuzor e la înălțimea reală
-  { id: 'acordeon', n: 'Acordeon în stil francez', by: 'transcris după înregistrare', bpm: 145, key: 1, snd: 'accordion', oct: 1,
+  { id: 'acordeon', n: 'Acordeon în stil francez', by: 'transcris după înregistrare', bpm: 145, key: 1, snd: 'accordion', oct: 1, pdf: 'acordeon-in-stil-francez.pdf',
     tip: 'Fa se cântă mereu pe clapa neagră. 8 de la cheie: sună cu o octavă mai sus decât e scris. Începe pe la 70, 145 e viteza reală.',
     bars: T('r:.5 G3:.5 E3:.5 F#3:.5 G3:.5 B3:.5 E4:.5 F#4:.5|A4:1.5 G4:1.5 A4|B4:4|A4:3 ~A4:.5 F#4:.5|G4:2 F#5:2|E5:2 D5 C5|B4:3 ~B4:.25 A4:.25 G4:.25 F#4:.25|G4:.125 A4:.125 B4:.25 C5:.5 B4:t A4:tt ~A4:2|~A4 B4:.5 B4:.5 B4:.5 C5:.25 B4:.25 C5:.25 B4:.5 C5:.25|B4:.5 A4:.5 A4:.25 G4:.75 ~G4:.5 A4:.5 F#4:t E4:t D4:t|~D4:3 ~D4:.5 C4:.25 B3:.25|A3:2 C4:.75 B3:.25 ~B3:.25 A3:.25 G3:.5|~G3:.5 r:.5 E3:tt F#3:t G3:t B3:t E4:t F#4:t G4:t A4:t|B4:.75 A4:.25 ~A4:.5 G4:.5 F#4:.5 E4:.5 ~E4:.5 D4:.5|~D4 B4:t C5:t B4:t B4:t A4:tt G4:t F#4:t G4:t|A4:t F#4:t D4:t B3:t D4:t F#4:t D4:tt B3:t A3:t G3:t F#3:t|E3:4'),
     ch: ['Em', 'C', 'Bm G', 'D', 'Em', 'Am D', 'D G', 'D', 'Em G', 'C', 'Bm Am G', 'D Bm', 'Em G', 'C', 'G Bm A', 'D', 'Em'], chAt: [0, 1.5, 3],
@@ -647,6 +649,7 @@ async function listen() {
 const startMsg = () => (tune.tip && !pos ? tune.tip : 'Cântă nota colorată. Pagina așteaptă după tine, nu verifică ritmul.');
 function openTune(t) {
   stopListen(); tune = t; setShift(t.oct || 0); pos = 0; wrong = 0; clean = 0; $('bpm').value = t.bpm; bpmOut(); if (t.snd) setSound(t.snd);
+  $('pdf').hidden = !t.pdf; if (t.pdf) $('pdf').href = t.pdf;
   mark('#opts-tune button', (b) => b.dataset.tune === t.id); drawTune(); msg(startMsg()); showNext();
 }
 
