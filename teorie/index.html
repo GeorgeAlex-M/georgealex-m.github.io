@@ -10,7 +10,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Teorie muzicală</title>
-  <meta name="claude:search" content="Curs de teorie muzicală pentru începători, în română. Douăsprezece lecții cu exerciții pe o claviatură de ecran, note scrise cu creionul pe portativ, ritm, acorduri după ureche și acompaniament cu o trupă virtuală. Aspect de caiet desenat de mână.">
+  <meta name="claude:search" content="Curs de teorie muzicală pentru începători, în română. Un drum ilustrat pe care fiecare lecție trecută o deschide pe următoarea. Douăsprezece lecții cu exerciții pe o claviatură de ecran, note scrise cu creionul pe portativ, ritm, acorduri după ureche și acompaniament cu o trupă virtuală. Aspect de caiet desenat de mână.">
   <meta name="description" content="Lecții de teorie muzicală de la zero, cu exerciții pe clape, scris note cu Apple Pencil și acompaniat cu trupa.">
   <meta name="author" content="George">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -123,6 +123,18 @@
       .kb { height: 150px; } .kb button, #strip { font-size: 0.95rem; }
       .chart div { font-size: 1.25rem; padding: 0.2rem 0.4rem; } .chart small { font-size: 0.8rem; }
     }
+    nav .shut { color: var(--muted); }
+    .way { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.6rem; max-width: 1240px; align-items: start; }
+    .way .ex { position: sticky; top: 0; } .way h2 { font-size: 1.8rem; }
+    .road { display: block; width: 100%; height: auto; border: 2px solid var(--ink); border-radius: 18px; -webkit-user-select: none; user-select: none; }
+    .road text { font-family: var(--font-body); fill: #1e1e1e; } .node { cursor: pointer; touch-action: manipulation; } .node:focus { outline: none; } .node:focus-visible .plate { stroke: #0b7285; stroke-width: 9; }
+    .node:active .plate { fill: #ffe58a; }
+    .cnt { color: var(--muted); margin: 0 0 0.4rem; } .tipp { margin: 0.9rem 0 0; color: var(--muted); }
+    .pb { height: 14px; border: 1.7px solid var(--ink); border-radius: 8px; overflow: hidden; margin: 0 0 0.9rem; } .pb i { display: block; height: 100%; background: var(--green); }
+    .gate { border-top: 1.6px dashed var(--muted); padding-top: 0.6rem; margin-bottom: 0.6rem; } .gate label { display: flex; gap: 0.6rem; align-items: center; min-height: 44px; } .gate input { flex: none; width: 26px; height: 26px; accent-color: var(--cyan); }
+    @keyframes pulse { 50% { opacity: 0.25; } } .pulse { animation: pulse 1.8s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
+    @media (max-width: 820px) { .way { grid-template-columns: minmax(0, 1fr); } .way .ex { position: static; order: -1; } }
   </style>
 </head>
 <body>
@@ -156,7 +168,7 @@ const el = (html) => { const t = document.createElement('template'); t.innerHTML
 
 /* ---------- ce ține minte ---------- */
 const KEY = 'teorie-muzicala-1';
-const S = Object.assign({ cur: 0, done: {}, snd: 'piano', names: true, pages: [[], [], [], []] }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
+const S = Object.assign({ cur: 0, done: {}, open: {}, gate: {}, ex: {}, fail: {}, snd: 'piano', names: true, pages: [[], [], [], []] }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { return false; } };
 
 /* ---------- sunet ---------- */
@@ -352,23 +364,110 @@ const L = [
     org: 'Pornește trupa pe tabletă și cântă acordurile la pian: întâi în Am, apoi în Dm, apoi în Em. Scorul numără doar clapele de pe ecran, deci aici ascultă-te singur.' }
 ];
 
+/* ---------- drumul: opriri și lecții, de jos în sus ---------- */
+const STOPS = [
+  { n: 'Acasă', when: 'prima săptămână', y: 'Fără obicei nu există plan. La început contează să te așezi zilnic, nu cât de bine cânți.', a: 'Îți trebuie un pian sau o orgă, tableta pe suportul de partituri și un metronom. Un pian acustic trebuie să fie acordat.', b: 'Alegi 5 piese pe care chiar vrei să le cânți. Le asculți zilnic și bați din picior pe timpul 1.', g: 'Ai cântat șapte zile la rând, măcar 15 minute.' },
+  { n: 'Mâna și pulsul', when: 'lunile 1 și 2', les: 'Lecțiile 1–4', y: 'În trupă se vorbește în nume de note și se intră pe timpul 1. Cu tonul și semitonul muți mai târziu o piesă sau construiești un acord.', b: 'Cinci degete pe cinci clape, fiecare mână separat, apoi împreună. Totul cu metronom, rar.', g: 'O melodie simplă cu dreapta, la 70 de bătăi pe minut, de la cap la coadă, fără oprire.' },
+  { n: 'Prima piesă întreagă', when: 'lunile 3–6', les: 'Lecțiile 5–10', y: 'Vocea are nevoie de ceva dedesubt. Cu câteva acorduri ținute în ritm însoțești deja un cântăreț.', b: 'Stânga ține acordurile, dreapta melodia. Piese lente, cu 3 sau 4 acorduri. Cauți un prieten cu care să cânți o dată pe lună.', g: '3 piese întregi cu tobe, iar când greșești nu te oprești.' },
+  { n: 'Culoarea orientală', when: 'lunile 7–12', les: 'Lecțiile 11 și 12', y: 'Aici începi să semeni cu muzica de petrecere. O singură clapă greșită, la un semiton distanță, șterge culoarea hijazului.', b: 'Copiezi câte o frază de 4 măsuri dintr-un solo de clape sau acordeon: rar, apoi la viteza ei. Exersezi contratimpul.', g: '10 piese și un solo scurt în hijaz, copiat după înregistrare.' },
+  { n: 'Urechea', when: 'anul 2', y: 'La o cântare nu primești foi. Cine prinde piesa din mers și o mută după voce e util imediat.', a: 'Recunoști mersul acordurilor fără să vezi nimic. Asculți întâi basul: el îți spune acordul.', b: 'O piesă nouă pe săptămână, doar după ureche. Fiecare piesă învățată o cânți și în alte două tonuri.', g: 'Prinzi acordurile unei piese necunoscute din trei ascultări și o muți cu un ton mai jos.' },
+  { n: 'Prima trupă', when: 'anul 3', y: 'Acasă, muzica te așteaptă. Cu oameni, merge fără tine. Asta nu se poate învăța singur.', a: 'Când taci, când răspunzi vocii, cine ține basul. De aici ai nevoie de o orgă cu ritmuri, nu doar de pian.', b: 'Repetiții regulate cu tobe și voce. Toți încep la fel, termină la fel și ascultă.', g: 'O oră de program cu oameni, în jur de 20 de piese legate, fără oprire între ele.' },
+  { n: 'Petreceri mici', when: 'anii 4 și 5', y: 'Locurile în trupe se dau mult pe recomandare. Te recomandă cine te-a văzut ducând o seară până la capăt.', a: 'Ordinea pieselor, dedicații, schimbări de ton pe loc.', b: 'Botezuri, zile de naștere, localuri mici. Înlocuiești clăpari care lipsesc.', g: '80–100 de piese și o seară de 4 ore după care ești chemat din nou.' },
+  { n: 'Scena mare', when: 'anii 6–8 sau mai mult', y: 'La nivelul acesta toți cântă curat. Diferența o face cât de repede înveți un program și cât de sigur ești când se schimbă ceva.', a: 'Solo improvizat, viteză curată, sunete făcute de tine, citit note pentru programe cu orchestră.', b: 'Cânți lângă oameni mai buni decât tine. Înveți un program nou în câteva zile și îl cânți fără foi.', g: 'Intri fără repetiție într-o trupă profesionistă și lumea nu observă că ești înlocuitor.' }
+];
+const WHY = ['Când cineva strigă „dă-mi un La”, mâna ta ajunge acolo fără să cauți.', 'Ritmul ține trupa împreună. E primul lucru după care ești judecat.', 'Poți lua o melodie de pe foaie fără să ți-o arate cineva.', 'Cu pașii aceștia muți o piesă și construiești orice acord.', 'Știi dinainte ce clape se potrivesc într-o piesă și pe care le ocolești.', 'Foarte multe piese de petrecere sunt în minor.', 'Cu trei note ținute în ritm acompaniezi deja o voce.', 'E primul pas ca să prinzi o piesă fără foaie.', 'Schimbi acordul la timp fără să te uiți la mână.', 'Așa sună „bas, acord”, motorul unei piese de dans.', 'Aici apare sunetul oriental din solouri.', 'Pui totul cap la cap, cu tobe și bas, în tonul cerut de voce.'];
+const isOpen = (i) => i === 0 || !!S.done[i] || !!S.done[i - 1] || !!S.open[i];
+const stopOpen = (k) => k < 2 || (k === 2 ? isOpen(4) : k === 3 ? isOpen(10) : k === 4 ? !!(S.done[11] && S.gate[3]) : !!S.gate[k - 1]);
+const nextLesson = () => { const i = L.findIndex((_, j) => isOpen(j) && !S.done[j]); return i < 0 ? null : i; };
+// rândurile drumului: s = oprire, l = lecție
+const ROWS = [['s', 0, 3330], ['s', 1, 3140], ['l', 0, 2970], ['l', 1, 2840], ['l', 2, 2710], ['l', 3, 2580], ['s', 2, 2410], ['l', 4, 2240], ['l', 5, 2110], ['l', 6, 1980], ['l', 7, 1850], ['l', 8, 1720], ['l', 9, 1590], ['s', 3, 1420], ['l', 10, 1240], ['l', 11, 1110], ['s', 4, 940], ['s', 5, 745], ['s', 6, 550], ['s', 7, 330]]
+  .map(([k, i, y], j) => ({ k, i, y, r: j % 2 === 1, x: k === 'l' ? (j % 2 ? 650 : 110) : i === 7 ? 380 : j % 2 ? 510 : 250 }));
+function roadSvg() {
+  const I = 'stroke="#1e1e1e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"', T = I.replace('"4"', '"3"');
+  const kbd = (x, y, n, w, h, dn = []) => Array.from({ length: n }, (_, i) => `<rect x="${x + i * w}" y="${y}" width="${w}" height="${h}" rx="3" fill="${dn.includes(i) ? '#ff8a5c' : '#fffefb'}" ${T}/>`).join('') + Array.from({ length: n - 1 }, (_, i) => [2, 6].includes(i % 7) ? '' : `<rect x="${x + (i + 1) * w - w * .3}" y="${y}" width="${w * .6}" height="${h * .58}" fill="#1e1e1e"/>`).join('');
+  const man=(x,y,c,arm)=>`<g transform="translate(${x} ${y})"><path d="M-9 0L-12 46M9 0L12 46" stroke="#1e1e1e" stroke-width="9" stroke-linecap="round"/><path d="M-19 6Q-22 -50 0 -52Q22 -50 19 6Z" fill="${c}" ${T}/><path d="M4 -51Q22 -48 19 6H6Z" fill="#1e1e1e" opacity=".16"/><path d="${arm}" fill="none" stroke="#1e1e1e" stroke-width="13" stroke-linecap="round"/><path d="${arm}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/><circle cy="-70" r="16" fill="#e8b88f" ${T}/><path d="M-16 -72Q-16 -90 0 -89Q18 -90 16 -70Q6 -82 -16 -72Z" fill="#2a1c18"/></g>`;
+  const ART = [
+`<g transform="translate(30 0)"><path d="M10 68L95 5L180 68V165H10Z" fill="#ffd9a8" ${I}/><path d="M120 40L180 68V165H120Z" fill="#c97b4a" opacity=".28"/><path d="M-4 74L95 -2L194 74" fill="none" stroke="#b5432f" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><rect x="36" y="72" width="118" height="62" rx="5" fill="#fff3b8" ${T}/><path d="M60 134V112M130 134V112" ${T}/>${kbd(48,98,12,8,18)}</g>`,
+`<g transform="translate(580 0)"><path d="M42 0H86L118 140H10Z" fill="#d98a4e" ${I}/><path d="M72 0H86L118 140H84Z" fill="#7a3d18" opacity=".35"/><path d="M50 18H78L92 98H36Z" fill="#fff3d6" ${T}/><path d="M64 98L98 -14" stroke="#1e1e1e" stroke-width="5" stroke-linecap="round"/><circle cx="86" cy="26" r="10" fill="#e03131" ${T}/><path d="M54 40h10M52 56h12M50 72h14" ${T}/><path d="M4 140H124V154H4Z" fill="#a85f2c" ${I}/></g>`,
+`<g transform="translate(22 0)"><path d="M0 34H190V136H0Z" fill="#3b4a6b" ${I}/><path d="M0 34L14 14H204L190 34Z" fill="#5a6d97" ${I}/><path d="M190 34L204 14V116L190 136Z" fill="#26324d" ${I}/>${kbd(12,62,7,24,64,[0,2,4])}<circle cx="24" cy="48" r="5" fill="#ffd43b"/><circle cx="42" cy="48" r="5" fill="#69db7c"/><rect x="70" y="41" width="56" height="14" rx="3" fill="#9fdbe6"/></g>`,
+`<g transform="translate(564 0)"><path d="M46 14L66 4L86 14L106 4L122 14V136L106 146L86 136L66 146L46 136Z" fill="#f3dfb8" ${I}/><path d="M66 6V144M86 14V136M106 6V144" ${T}/><path d="M0 8H46V142H0Z" fill="#c92a2a" ${I}/><path d="M28 8H46V142H28Z" fill="#7d1414" opacity=".5"/>${[0,1,2,3,4,5].map(i=>`<rect x="4" y="${20+i*19}" width="22" height="17" fill="#fffefb" ${T}/>`).join('')}<path d="M122 14H162V136H122Z" fill="#c92a2a" ${I}/>${[0,1,2,3,4].map(i=>`<circle cx="136" cy="${32+i*21}" r="4.500" fill="#fff"/><circle cx="150" cy="${32+i*21}" r="4.500" fill="#fff"/>`).join('')}</g>`,
+`<g transform="translate(30 0)"><path d="M26 96C16 -26 164 -26 154 96" fill="none" stroke="#1e1e1e" stroke-width="22" stroke-linecap="round"/><path d="M26 96C16 -26 164 -26 154 96" fill="none" stroke="#12a5bd" stroke-width="13" stroke-linecap="round"/><rect x="6" y="74" width="42" height="74" rx="18" fill="#0b7285" ${I}/><rect x="132" y="74" width="42" height="74" rx="18" fill="#0b7285" ${I}/><path d="M36 80Q48 110 36 142" fill="none" stroke="#5fd9ee" stroke-width="5"/><path d="M76 116V72L106 64V108" fill="none" ${I}/><ellipse cx="67" cy="117" rx="11" ry="8" fill="#1e1e1e"/><ellipse cx="97" cy="109" rx="11" ry="8" fill="#1e1e1e"/></g>`,
+`<g transform="translate(560 0)"><path d="M22 40V150M166 34V150" ${I}/><ellipse cx="22" cy="40" rx="32" ry="8" fill="#ffd43b" ${T}/><ellipse cx="160" cy="32" rx="34" ry="8" fill="#ffd43b" ${T}/><path d="M42 54H84V88H42ZM98 54H140V88H98Z" fill="#e8590c" ${I}/><ellipse cx="63" cy="54" rx="21" ry="8" fill="#fff" ${T}/><ellipse cx="119" cy="54" rx="21" ry="8" fill="#fff" ${T}/><circle cx="92" cy="116" r="42" fill="#e8590c" ${I}/><circle cx="92" cy="116" r="31" fill="#fff" ${T}/><path d="M112 92A31 31 0 0 1 98 146Q116 122 112 92Z" fill="#1e1e1e" opacity=".15"/></g>`,
+`<g transform="translate(24 0)"><path d="M12 76H188V160H12Z" fill="#fff1d6" ${I}/><path d="M130 76H188V160H130Z" fill="#7a4a8c" opacity=".3"/><path d="M0 78L100 4L200 78Q186 94 172 78Q158 94 144 78Q130 94 115 78Q100 94 86 78Q72 94 57 78Q43 94 29 78Q14 94 0 78Z" fill="#f06595" ${I}/><path d="M100 4L57 78Q72 94 86 78ZM100 4L115 78Q130 94 144 78Z" fill="#fff"/><path d="M78 160V112Q100 92 122 112V160Z" fill="#ffd43b" ${I}/><circle cx="88" cy="136" r="7" fill="#1e1e1e"/><path d="M80 160Q88 138 96 160ZM102 160Q112 134 120 160Z" fill="#1e1e1e"/><circle cx="111" cy="134" r="7" fill="#1e1e1e"/></g>`,
+];
+  const DY = [-100, -110, -78, -80, -80, -100, -120], H = 3440, now = nextLesson(), at = now === null ? ROWS.findIndex((r) => r.k === 's' && r.i > 3 && !S.gate[r.i]) : ROWS.findIndex((r) => r.k === 'l' && r.i === now);
+  const seg = (a, b) => { const m = (a.y + b.y) / 2; return `M${a.x} ${a.y}C${a.x} ${m} ${b.x} ${m} ${b.x} ${b.y}`; };
+  const all = `M380 ${H + 20}C380 3390 250 3400 250 3330` + ROWS.slice(1).map((b, j) => seg(ROWS[j], b).replace(/^M[^C]+/, '')).join('');
+  const gone = ROWS.slice(1, at < 0 ? ROWS.length : at + 1).map((b, j) => seg(ROWS[j], b)).join('');
+  const lock = (x, y) => `<g transform="translate(${x} ${y})"><path d="M-9 -2V-9A9 9 0 0 1 9 -9V-2" fill="none" stroke="#3d3a45" stroke-width="5"/><rect x="-14" y="-3" width="28" height="21" rx="4" fill="#3d3a45"/></g>`;
+  const node = (r) => {
+    const les = r.k === 'l', open = les ? isOpen(r.i) : stopOpen(r.i), done = les ? !!S.done[r.i] : !!S.gate[r.i], cur = les && r.i === now, name = les ? L[r.i].t : STOPS[r.i].n, top = !les && r.i === 7;
+    const sub = les ? (done ? 'terminată' : cur ? 'începe aici' : open ? 'deschisă' : 'încuiată') : STOPS[r.i].when, w = Math.max(name.length * 15.5, sub.length * 12.5) + 40, cx = top ? 240 : r.x, y = top ? 386 : r.y, px = top ? 196 : r.r ? cx - 48 - w : cx + 48, R = les ? 38 : 28;
+    const fill = done ? '#2f8a3e' : !open ? '#cfcad6' : cur ? '#ffd43b' : les ? '#fff1a8' : '#ffd43b';
+    return `<g class="node" role="button" tabindex="0" data-k="${r.k}" data-i="${r.i}" aria-label="${les ? 'Lecția ' + (r.i + 1) : 'Oprirea'}: ${name}, ${les ? sub : (open ? (done ? 'prag trecut' : 'deschisă') : 'încuiată')}">`
+      + `<rect class="plate" x="${px}" y="${y - 38}" width="${top ? 404 : w}" height="76" rx="12" fill="${open ? '#fffefb' : '#e4e0ea'}" ${I}/><text x="${top ? 282 : px + 18}" y="${y - 5}" font-size="31">${name}</text><text x="${top ? 282 : px + 18}" y="${y + 25}" font-size="25" style="fill:${open ? '#0b5a6a' : '#4a4654'}">${sub}</text>`
+      + (cur ? `<circle class="pulse" cx="${cx}" cy="${y}" r="50" fill="none" stroke="#fff" stroke-width="7"/>` : '') + `<circle cx="${cx}" cy="${y}" r="${R}" fill="${fill}" ${I}/>`
+      + (done ? `<path d="M${cx - 13} ${y + 1}l9 10l17 -21" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>` : !open ? lock(cx, y - 3) : les ? `<text x="${cx}" y="${y + 12}" font-size="36" text-anchor="middle">${r.i + 1}</text>` : `<path d="M${cx - 7} ${y + 15}V${y - 15}L${cx + 13} ${y - 7}L${cx - 7} ${y + 1}" fill="#e03131" stroke="#1e1e1e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`) + '</g>';
+  };
+  const hills = [[520, '#6a4a94'], [800, '#8a5296'], [1100, '#a85a93'], [1400, '#c56c8c'], [1720, '#dd7f86'], [2050, '#e8957a'], [2380, '#eda76f'], [2700, '#dbb768'], [2980, '#c3c566'], [3230, '#8fb552']];
+  const stars = [[40, 60], [110, 120], [700, 70], [640, 40], [60, 300], [715, 250], [200, 40], [560, 60], [30, 190], [725, 390], [330, 30], [690, 480]];
+  return `<svg class="road" viewBox="0 0 760 ${H}" role="group" aria-label="Drum desenat, de jos în sus: de acasă până pe scenă"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1842"/><stop offset=".16" stop-color="#4b3a86"/></linearGradient><linearGradient id="ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a6" stop-opacity=".75"/><stop offset="1" stop-color="#fff3a6" stop-opacity="0"/></linearGradient></defs>
+    <rect width="760" height="${H}" fill="url(#sky)"/>${stars.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${2 + i % 3}" fill="#fff8d6"/>`).join('')}${hills.map(([y, c], i) => `<path d="${i % 2 ? `M0 ${y + 60}Q200 ${y - 60} 420 ${y + 10}T760 ${y - 50}` : `M0 ${y}Q160 ${y - 100} 340 ${y - 40}T760 ${y - 20}`}V${H}H0Z" fill="${c}"/>`).join('')}
+    <path d="${all}" fill="none" stroke="#1e1e1e" stroke-width="50" stroke-linecap="round"/><path d="${all}" fill="none" stroke="#fff1cf" stroke-width="42" stroke-linecap="round"/><path d="${gone}" fill="none" stroke="#ffd43b" stroke-width="42" stroke-linecap="round"/><path d="${all}" fill="none" stroke="#a8803a" stroke-width="4" stroke-dasharray="16 20"/>
+    <g><path d="M110 330L130 92H630L650 330Z" fill="#33205c" ${I}/><path d="M120 92H640V66H120Z" fill="#8d8aa8" ${I}/><path d="M120 92L146 66L172 92L198 66L224 92L250 66L276 92L302 66L328 92L354 66L380 92L406 66L432 92L458 66L484 92L510 66L536 92L562 66L588 92L614 66L640 92" fill="none" ${T}/>
+<path d="M190 92L120 326H290ZM380 92L300 326H460ZM570 92L470 326H640Z" fill="url(#ray)"/>${[190,380,570].map(x=>`<path d="M${x-17} 88H${x+17}L${x+11} 114H${x-11}Z" fill="#ffd43b" ${T}/>`).join('')}
+<g transform="translate(478 172) scale(.75)"><path d="M-8 26V130M148 26V130" ${I}/><ellipse cx="-8" cy="26" rx="28" ry="7" fill="#ffd43b" ${T}/><ellipse cx="148" cy="26" rx="28" ry="7" fill="#ffd43b" ${T}/></g>${man(530,222,'#1098ad','M-14 -36L-34 -12M14 -36L36 -14')}<circle cx="530" cy="262" r="33" fill="#e8590c" ${I}/><circle cx="530" cy="262" r="23" fill="#fff" ${T}/>
+${man(380,250,'#f8f9fa','M-14 -38Q-34 -50 -8 -58M14 -38L36 -14')}<path d="M-9 0L-3 -12" transform="translate(376 194)" stroke="#1e1e1e" stroke-width="7" stroke-linecap="round"/>
+${man(228,250,'#e03131','M-14 -36L-30 -6M14 -36L32 -6')}<path d="M182 296L270 248M270 296L182 248" ${I}/><rect x="168" y="236" width="118" height="16" rx="3" fill="#26324d" ${I}/>${kbd(174,234,13,8.200,9)}
+<path d="M78 300H682L716 350H44Z" fill="#a8693a" ${I}/><path d="M44 350H716V400H44Z" fill="#6b3d1e" ${I}/></g>
+<g>${[40,100,160,640,695,735].map((x,i)=>`<path d="M${x-24} 462Q${x-22} 432 ${x} 431Q${x+22} 432 ${x+24} 462Z" fill="#17122e"/><circle cx="${x}" cy="420" r="13" fill="#17122e"/>${i%2?`<path d="M${x+16} 442L${x+28} 408" stroke="#17122e" stroke-width="8" stroke-linecap="round"/>`:''}`).join('')}</g>
+    ${ART.map((a, i) => `<g transform="translate(0 ${STOP_Y[i] + DY[i]})">${a}</g>`).join('')}${ROWS.map(node).join('')}</svg>`;
+}
+const STOP_Y = ROWS.filter((r) => r.k === 's').map((r) => r.y);
+function road(M, sel) {
+  const n = Object.keys(S.done).filter((i) => S.done[i]).length, now = nextLesson(), box = el('<div class="way"><div class="mapw"></div><aside class="ex" id="info" aria-live="polite"></aside></div>'), info = box.lastChild; M.append(box);
+  const btn = (t, f, c = '') => { const b = el(`<button class="doodle-btn ${c}">${t}</button>`); b.onclick = f; return b; };
+  const goBtn = (i) => btn(S.done[i] ? 'Repetă lecția' : 'Începe lecția ' + (i + 1), () => go(i), 'go');
+  const draw = () => { box.firstChild.innerHTML = roadSvg(); };
+  const home = () => {
+    info.innerHTML = `<p class="cnt">${n} din 12 lecții terminate</p><div class="pb"><i style="width:${n / 12 * 100}%"></i></div>`;
+    if (now === null) { info.append(el('<h2>Ai terminat lecțiile</h2>'), el('<p>De aici drumul se face la instrument și cu oameni. Apasă pe steaguri, vezi pragul fiecăruia și bifează-l când îl treci.</p>')); return; }
+    info.append(el(`<h2>${n ? 'Urmează' : 'Începi cu'} lecția ${now + 1}: ${L[now].t}</h2>`), el(`<p>${WHY[now]}</p>`), goBtn(now), el(`<p class="tipp">Apasă pe o lecție deschisă ca să intri direct în ea. Când treci exercițiul, se deschide următoarea. Steagurile îți spun ce exersezi la instrument.</p>`));
+  };
+  const locked = (i) => { info.innerHTML = `<h2>Lecția ${i + 1}: ${L[i].t}</h2><p>${WHY[i]}</p><p><b>E încuiată.</b> Se deschide când treci exercițiul lecției ${i}, „${L[i - 1].t}”.</p>`; const b = el('<div class="bar"></div>'); if (now !== null) b.append(goBtn(now)); b.append(btn('Înapoi', home)); info.append(b, el('<p class="tipp">Știi deja lecțiile dinainte? Sari peste text și fă direct exercițiul din dreapta fiecăreia.</p>')); };
+  const stop = (k) => {
+    const s = STOPS[k], open = stopOpen(k), why = k === 2 ? 'Se deschide după lecția 4.' : k === 3 ? 'Se deschide după lecția 10.' : k === 4 ? 'Se deschide după lecția 12 și pragul de la „Culoarea orientală”.' : `Se deschide când bifezi pragul de la „${STOPS[k - 1].n}”.`;
+    info.innerHTML = `<h2>${s.n}</h2><p class="cnt">${s.when}, estimare la 45 de minute pe zi${s.les ? `. ${s.les}` : ''}</p><p><b>La ce te ajută.</b> ${s.y}</p>${s.a ? `<p><b>${k ? 'Ce înveți' : 'Ce pregătești'}.</b> ${s.a}</p>` : ''}<p><b>Ce faci.</b> ${s.b}</p><div class="gate"><p><b>Pragul.</b> ${s.g}</p>${open ? `<label><input type="checkbox" id="gate" ${S.gate[k] ? 'checked' : ''}> L-am trecut de trei ori, în zile diferite</label>` : `<p>${why}</p>`}</div>`;
+    const c = info.querySelector('#gate'); if (c) c.onchange = () => { if (c.checked) S.gate[k] = 1; else delete S.gate[k]; save(); draw(); };
+    info.append(btn('Înapoi la ce urmează', home));
+  };
+  const act = (e) => { const g = e.target.closest('.node'); if (!g) return; const i = +g.dataset.i; if (g.dataset.k === 'l') { if (isOpen(i)) return go(i); locked(i); } else stop(i); if (matchMedia('(max-width: 820px)').matches) info.scrollIntoView({ block: 'start' }); };
+  box.firstChild.addEventListener('click', act); box.firstChild.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(e); } });
+  draw(); if (sel !== undefined) locked(sel); else home();
+  // oprește harta la locul unde ai ajuns
+  const t = box.querySelector(now === null ? '[data-k=s][data-i="4"]' : `[data-k=l][data-i="${sel ?? now}"]`); if (t && !matchMedia('(max-width: 820px)').matches) { M.style.scrollBehavior = 'auto'; M.scrollTop += t.getBoundingClientRect().top - M.getBoundingClientRect().top - M.clientHeight * .55; }
+}
+
 /* ---------- navigare ---------- */
 let cleanup = [], view = null;
+const LOCK = '<svg viewBox="0 0 20 22" width="15" height="17"><path d="M5 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="2" y="10" width="16" height="11" rx="2.5" fill="currentColor"/></svg>';
 function stopAll() { cleanup.forEach((f) => f()); cleanup = []; hush(); onPress = null; clearMarks(); $('dock').classList.toggle('noname', !S.names); }
 function nav() {
   const had = $('nav').contains(document.activeElement);
-  const item = (v, t, tick, done) => `<button data-v="${v}" class="${done ? 'done' : ''}" aria-current="${view === v}"><span class="tick" aria-hidden="true">${tick}</span>${t}</button>`;
-  $('nav').innerHTML = [['mix', 'Recapitulare', '↻'], ['band', 'Cântă cu trupa', '♫'], ['book', 'Caiet de note', '✎']].map((x) => item(...x)).join('') + '<hr>'
-    + L.map((l, i) => item(i, l.t, S.done[i] ? '✓' : i + 1, S.done[i])).join('') + '<p class="cred">Sunet de pian: Salamander Grand Piano, Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, scurtat.</p><button id="more" tabindex="-1" aria-hidden="true">↓ Mai multe lecții</button>'; more();
+  const item = (v, t, tick, done, shut) => `<button data-v="${v}" class="${done ? 'done' : shut ? 'shut' : ''}" ${done || shut ? `aria-label="${t}, ${done ? 'terminată' : 'încuiată'}"` : ''} aria-current="${view === v}"><span class="tick" aria-hidden="true">${tick}</span>${t}</button>`;
+  $('nav').innerHTML = [['road', 'Drumul meu', '⚑'], ['mix', 'Recapitulare', '↻'], ['band', 'Cântă cu trupa', '♫'], ['book', 'Caiet de note', '✎']].map((x) => item(...x)).join('') + '<hr>'
+    + L.map((l, i) => item(i, l.t, S.done[i] ? '✓' : isOpen(i) ? i + 1 : LOCK, S.done[i], !isOpen(i))).join('') + '<p class="cred">Sunet de pian: Salamander Grand Piano, Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, scurtat.</p><button id="more" tabindex="-1" aria-hidden="true">↓ Mai multe lecții</button>'; more();
   if (had) $('nav').querySelector('[aria-current=true]')?.focus({ preventScroll: true });
 }
 function more() { const n = $('nav'), b = $('more'); if (b) b.style.visibility = n.scrollHeight - n.clientHeight - n.scrollTop > 60 ? '' : 'hidden'; }
 $('nav').addEventListener('scroll', more); new ResizeObserver(() => more()).observe($('nav'));
 $('nav').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.id === 'more') { $('nav').scrollTop += $('nav').clientHeight * .7; return; } if (b) go(/^\d+$/.test(b.dataset.v) ? +b.dataset.v : b.dataset.v); });
-function go(v) {
+function go(v, sel) {
+  if (typeof v === 'number' && !isOpen(v)) return go('road', v);
   stopAll(); setRange(null); view = v; if (typeof v === 'number') { S.cur = v; save(); }
   nav(); const cur = $('nav').querySelector('[aria-current=true]'); if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  $('dock').hidden = v === 'book'; const M = $('main'); M.textContent = ''; M.scrollTop = 0;
+  $('dock').hidden = v === 'book' || v === 'road'; const M = $('main'); M.textContent = ''; M.scrollTop = 0;
+  if (v === 'road') return road(M, sel);
   if (v === 'book') return book(M);
   if (v === 'band') { M.append(el('<h2>Cântă cu trupa</h2>'), el('<p>Trupa ține tobele și basul, tu pui acordul la începutul fiecărei măsuri.</p>')); return band(M, null); }
   if (v === 'mix') return mix(M);
@@ -377,7 +476,7 @@ function go(v) {
   a.append(el(`<p class="orga"><b>La pian:</b> ${l.org}</p>`)); cols.append(a, b); M.append(cols);
   if (l.band) band(b, v); else exercise(b, l.ex, v);
 }
-const finish = (i) => { if (i !== null && !S.done[i]) { S.done[i] = 1; save(); nav(); } };
+const finish = (i) => { if (i !== null && isOpen(i) && !S.done[i]) { S.done[i] = 1; save(); nav(); } };
 const timers = () => { const t = new Set(); cleanup.push(() => t.forEach(clearTimeout)); return (f, ms) => { const id = setTimeout(() => { t.delete(id); f(); }, ms); t.add(id); return id; }; };
 let demoStop = null;
 function demo(d) {
@@ -388,19 +487,23 @@ function demo(d) {
 
 /* ---------- motorul de exerciții ---------- */
 function exercise(box, list, lesson) {
-  const S0 = list.map(() => false); let k = 0, off = [];
-  const start = (i) => { const had = box.contains(document.activeElement); off.forEach((f) => f()); hush(); onPress = null; clearMarks(); k = i; box.innerHTML = list.length > 1 ? `<div class="bar">${list.map((e, j) => `<button class="doodle-btn" data-e="${j}" aria-pressed="${j === i}">${e.n}</button>`).join('')}</div>` : `<h3>${list[0].n}</h3>`;
+  const S0 = lesson !== null && S.ex[lesson] || list.map(() => 0); let k = 0, off = [];
+  const start = (i) => { const had = box.contains(document.activeElement); off.forEach((f) => f()); hush(); onPress = null; clearMarks(); k = i; box.innerHTML = list.length > 1 ? `<div class="bar">${list.map((e, j) => `<button class="doodle-btn" data-e="${j}" aria-pressed="${j === i}">${S0[j] ? '✓ ' : ''}${e.n}</button>`).join('')}</div>` : `<h3>${list[0].n}</h3>`;
     box.querySelectorAll('[data-e]').forEach((b) => { b.onclick = () => start(+b.dataset.e); });
     const keep = cleanup; cleanup = []; const inner = el('<div></div>'); box.append(inner); const next = list.length > i + 1 ? () => start(i + 1) : null;
-    (list[i].rhythm ? rhythm : quiz)(inner, list[i], (pass) => { if (pass) { S0[i] = true; if (S0.every(Boolean) || (lesson !== null && list.length === 3 && S0[0] && S0[1])) finish(lesson); } }, next, lesson, () => start(i));
+    (list[i].rhythm ? rhythm : quiz)(inner, list[i], (pass) => { if (lesson !== null && !pass) { S.fail[lesson] = (S.fail[lesson] || 0) + 1; save(); } if (pass) { S0[i] = 1; if (lesson !== null) { S.ex[lesson] = S0; save(); } if (S0.every(Boolean) || (lesson !== null && list.length === 3 && S0[0] && S0[1])) finish(lesson); } }, next, lesson, () => start(i));
     off = cleanup; cleanup = keep; if (had) { const f = box.querySelector(`[data-e="${i}"]`) || box.querySelector('#rgo, .ask'); if (f) { if (f.matches('.ask')) f.tabIndex = -1; f.focus({ preventScroll: true }); } } }; cleanup.push(() => off.forEach((f) => f())); start(0);
 }
 function results(box, ok, n, need, again, next, lesson) {
   const pass = ok >= need;
-  box.innerHTML = `<p class="ask">${ok} din ${n}</p><p>${pass ? 'E destul ca să mergi mai departe. Revino mâine la el: ce ții minte după o noapte contează mai mult decât scorul de azi.' : `Îți trebuie ${need} din ${n} din prima. Mai fă o tură, rar.`}</p><div class="bar"></div>`;
+  box.innerHTML = `<p class="ask">${ok} din ${n}</p><p>${pass ? (lesson !== null && S.done[lesson] && lesson < L.length - 1 ? `Lecția ${lesson + 1} e gata și s-a deschis lecția ${lesson + 2}, „${L[lesson + 1].t}”. ` : '') + 'Revino mâine la el: ce ții minte după o noapte contează mai mult decât scorul de azi.' : `Îți trebuie ${need} din ${n} din prima. Mai fă o tură, rar.`}</p><div class="bar"></div>`;
   const bar = box.lastChild, add = (t, f, c = '') => { const b = el(`<button class="doodle-btn ${c}">${t}</button>`); b.onclick = f; bar.append(b); };
-  if (pass && next) add('Exercițiul următor', next, 'go'); else if (pass && lesson !== null && lesson < L.length - 1) add('Lecția următoare', () => go(lesson + 1), 'go');
+  const ready = lesson !== null && S.done[lesson], more = lesson !== null && lesson < L.length - 1;
+  if (pass && next && !ready) add('Exercițiul următor', next, 'go'); else if (pass && ready && more) add('Lecția următoare', () => go(lesson + 1), 'go');
   add('Încă o tură', again, pass ? '' : 'go');
+  if (pass && next && ready) add('Exercițiul următor', next);
+  if (ready) add('Vezi drumul', () => go('road'));
+  if (!pass && more && !isOpen(lesson + 1) && S.fail[lesson] >= 3) { box.append(el('<p>Te-ai blocat aici de câteva ori. Poți deschide lecția următoare și să revii; aceasta rămâne neterminată pe drum.</p>')); add('Deschide lecția următoare', () => { S.open[lesson + 1] = 1; save(); go(lesson + 1); }); }
 }
 function quiz(box, ex, done, next, lesson, again) {
   const n = ex.total || 10, need = ex.pass || 8, make = ex.make ? ex.q() : ex.q, later = timers(); let i = 0, res = [], q, miss, got, lock, last;
@@ -498,7 +601,7 @@ function band(box, lesson) {
       if (run !== me) return; const bar = Math.floor((heard() - s) / (4 * b)), q = (heard() - s) / b;
       while (me.res.length < N && q > me.res.length * 4 + 1.6) { me.res.push(judge(me.res.length)); cells(Math.max(0, bar), me.res); }
       if (Math.max(0, bar) !== shown && bar < N) { shown = Math.max(0, bar); cells(shown, me.res); show(shown); if (bar >= 0) f('bm').textContent = ''; }
-      if (bar >= N) { stop(); const ok = me.res.filter(Boolean).length, slow = +f('bp').value; cells(N - 1, me.res); clearMarks(); const pass = ok >= 12; f('bm').className = 'msg ' + (pass ? 'g' : 'b'); f('bm').textContent = `${ok} din ${N} măsuri la timp. ` + (pass ? (f('sh').getAttribute('aria-pressed') === 'true' ? 'Acum ascunde clapele și mai cântă o dată.' : 'Urcă viteza cu 5 sau schimbă tonalitatea.') : slow > 50 ? 'Coboară viteza și mai încearcă.' : 'Repetă întâi lecția „Legarea acordurilor”.'); if (pass) finish(lesson === null ? 11 : lesson); return; }
+      if (bar >= N) { stop(); const ok = me.res.filter(Boolean).length, slow = +f('bp').value; cells(N - 1, me.res); clearMarks(); const pass = ok >= 12; f('bm').className = 'msg ' + (pass ? 'g' : 'b'); f('bm').textContent = `${ok} din ${N} măsuri la timp. ` + (pass ? (f('sh').getAttribute('aria-pressed') === 'true' ? 'Acum ascunde clapele și mai cântă o dată.' : 'Urcă viteza cu 5 sau schimbă tonalitatea.') : slow > 50 ? 'Coboară viteza și mai încearcă.' : 'Repetă întâi lecția „Legarea acordurilor”.'); if (pass) finish(lesson === null ? 11 : lesson); if (pass && S.done[11] && !wrap.querySelector('#rd')) { const d = el('<button class="doodle-btn" id="rd">Vezi drumul</button>'); d.onclick = () => go('road'); f('bg').after(d); } return; }
       raf = requestAnimationFrame(tick);
     }; tick();
   }
@@ -540,7 +643,7 @@ const easy = () => { document.documentElement.classList.toggle('easy', !!S.easy)
 $('easy').onclick = () => { S.easy = !S.easy; easy(); save(); }; easy();
 $('names').onclick = () => { S.names = !S.names; tog('names', S.names, 'Numele clapelor'); $('dock').classList.toggle('noname', !S.names); save(); }; tog('names', S.names, 'Numele clapelor');
 document.addEventListener('visibilitychange', () => { if (document.hidden) { [...down.keys()].forEach(release); hush(); } });
-buildKeys(); go(Math.min(S.cur, L.length - 1));
+buildKeys(); go('road');
 }
 </script>
 </body>
