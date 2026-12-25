@@ -101,8 +101,11 @@
     #now { display: none; } body.big:not(.nokeys) #now { display: grid; grid-template-columns: minmax(7.6rem, max-content) minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: 0 1.2rem; padding: 2px 6px 3px; height: 3rem; white-space: nowrap; overflow: hidden; font-size: 1.1rem; line-height: 1.45rem; } #cn { font-weight: 400; font-size: 1.9rem; line-height: 1.25; grid-row: 1 / 3; } #now span { overflow: hidden; text-overflow: ellipsis; height: 1.45rem; } #cx { color: var(--muted); grid-column: 2; } #nl { color: var(--lt); } #nr { color: var(--rt); grid-column: 3; }
     #fall { display: none; height: clamp(84px, 14vh, 140px); border-inline: 1.6px solid var(--grid); } body.fall.falls #fall, body.fall.big:not(.nokeys) #fall { display: block; }
     #tip { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 10; background: var(--ink); color: var(--bg); border-radius: 14px; padding: .6rem 1rem; font-size: 1.2rem; line-height: 1.35; width: max-content; max-width: min(620px, calc(100vw - 24px)); }
-    #mix { display: none; flex-wrap: wrap; align-items: center; gap: .3rem 1.4rem; margin: .5rem 0 0; } body.hasv #mix { display: flex; } #mix label { display: flex; align-items: center; gap: .5rem; min-height: 44px; } #mix input[type=range] { width: 130px; min-height: 40px; accent-color: #e67700; } #mix output { min-width: 3.2em; font-variant-numeric: tabular-nums; } body:not(.hasv) #vvw, body:not(.hasv) #wvw, body.big #wvw { display: none !important; }
-    body.big #mix { display: none; } body.big.mixon #mix { display: flex; flex-direction: column; align-items: stretch; position: fixed; z-index: 8; right: 10px; top: calc(104px + env(safe-area-inset-top)); margin: 0; padding: .4rem .9rem; background: var(--bg); border: 2px solid var(--ink); border-radius: 16px; } body.big #mix label { justify-content: space-between; } body.big #mix input[type=range] { width: 190px; }
+    #mix { display: none; flex-wrap: wrap; align-items: center; gap: .3rem 1.2rem; margin: .5rem 0 0; } body.hasv #mix { display: flex; } body.big #wvw { display: none; }
+    .ch, .fx { display: flex; align-items: center; gap: .5rem; } .ch .btn, .fx .btn { font-size: 1.05rem; min-height: 40px; padding: .2rem .7rem; } .ch .btn[aria-pressed=false], .fx .btn[aria-pressed=false] { opacity: .55; text-decoration: line-through; } .ch input, .fx input { width: 120px; min-height: 40px; accent-color: #e67700; touch-action: none; } .ch output, .fx output { min-width: 3em; font-variant-numeric: tabular-nums; } .ch.no { display: none; }
+    body.big #mix { display: none; } body.big.mixon #mix { display: grid; gap: .25rem; position: fixed; z-index: 8; right: 10px; top: calc(104px + env(safe-area-inset-top)); margin: 0; padding: .5rem .7rem; background: var(--bg); border: 2px solid var(--ink); border-radius: 16px; } body.big .ch .btn, body.big .fx .btn { width: 9.4em; } body.big .ch input, body.big .fx input { width: 200px; } .fx { margin: 0; } body.big .fx.two .btn { flex: 1; width: auto; } body:not(.hasv) .fx .leg { display: none; }
+    #mix { display: flex; } 
+    #score .sel path, #score .sel rect, #score text.sel { fill: #7048e8 !important; stroke: #7048e8 !important; } :root[data-theme=dark] #score .sel path, :root[data-theme=dark] #score text.sel { fill: #b197fc !important; stroke: #b197fc !important; } #paper { cursor: pointer; }
     body.big #all, body.big #acc { display: none; } #src, #nx { flex: none; } #sing .btn[aria-pressed=false] { opacity: .6; text-decoration: line-through; }
     #over { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 9; background: var(--bg); border: 2px solid var(--ink); border-radius: 16px; padding: .8rem 1.1rem; font-size: 1.5rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem .8rem; width: max-content; max-width: calc(100vw - 24px); }
     @media (min-width: 1000px) { #over { left: auto; right: 10px; bottom: auto; top: calc(50px + env(safe-area-inset-top)); transform: none; padding: .35rem .7rem; font-size: 1.35rem; } }
@@ -148,7 +151,7 @@
     <div id="sing" hidden><h2>Acompaniezi vocea</h2>
       <p>Vocea cântă, partitura merge odată cu ea și întoarce singură pagina. Înainte de intrare numără o măsură.</p>
       <div class="row" id="pl" role="group" aria-label="Piesele din rând"></div>
-      <div class="row" style="margin-top:.7rem"><button class="btn go" id="plgo">Pornește-le una după alta</button><select id="plv" class="btn" aria-label="Ce se aude"><option value="voce">Doar vocea</option><option value="vp">Vocea și pianul din pagină</option><option value="ghid">Vocea și orchestra încet</option></select></div>
+      <div class="row" style="margin-top:.7rem"><button class="btn go" id="plgo">Pornește-le una după alta</button><select id="plv" class="btn" aria-label="Ce se aude"><option value="voce">Doar vocea</option><option value="vp">Vocea și pianul din pagină</option><option value="ghid">Vocea și orchestra</option><option value="instr">Doar orchestra</option><option value="tot">Toate</option></select></div>
     </div>
     <div id="solo" hidden><h2>Încă fără partitură</h2><p>Doar vocea, ca să cânți după ureche.</p><ul id="sl"></ul><audio id="sa" controls hidden></audio></div>
     <div id="mine" hidden><h2>Piesele mele</h2><ul id="lib"></ul></div>
@@ -177,7 +180,7 @@
       <button class="btn mic only" type="button" aria-pressed="false">Microfon</button>
       <button class="btn only" id="mb" aria-pressed="false" aria-controls="mix">Volum</button>
     </div>
-    <div class="row" id="player"><button class="btn go" id="pp">Pornește</button><input type="range" id="seek" min="0" max="100" step="0.1" value="0" aria-label="Locul în piesă"><span id="clock"></span><button class="btn" id="nx" hidden>Următoarea</button><select id="src" class="btn" aria-label="Ce se aude" hidden><option value="pian">Pianul</option><option value="voce">Vocea</option><option value="vp">Vocea + pianul</option><option value="ghid">Vocea + orchestra</option></select><select id="sp" class="btn" aria-label="Viteza"><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="75">75%</option><option value="100">100%</option></select></div>
+    <div class="row" id="player"><button class="btn go" id="pp">Pornește</button><input type="range" id="seek" min="0" max="100" step="0.1" value="0" aria-label="Locul în piesă"><span id="clock"></span><button class="btn" id="nx" hidden>Următoarea</button><select id="src" class="btn" aria-label="Ce se aude" hidden><option value="pian">Pianul</option><option value="voce">Vocea</option><option value="vp">Vocea + pianul</option><option value="ghid">Vocea + orchestra</option><option value="instr">Doar orchestra</option><option value="tot">Toate</option><option value="mix" hidden>Mixul meu</option></select><select id="sp" class="btn" aria-label="Viteza"><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="75">75%</option><option value="100">100%</option></select></div>
     </div>
     <div id="paper"><div id="score"></div><svg id="ink" aria-hidden="true"></svg></div>
     <div id="over" role="status" hidden></div><div id="tip" role="status" hidden></div>
@@ -195,8 +198,13 @@
     </div>
 
     <div id="mix"><label class="chk" id="wvw"><input type="checkbox" id="o-wv"> Cu vocea</label>
-      <label id="vvw" for="vv">Vocea <input type="range" id="vv" min="0" max="150" step="5"><output id="vv-o"></output></label>
-      <label for="pv">Pianul din pagină <input type="range" id="pv" min="0" max="150" step="5"><output id="pv-o"></output></label></div>
+      <div class="ch" data-ch="v"><button type="button" class="btn">Vocea</button><input type="range" min="0" max="150" step="5" aria-label="Volumul vocii"><output></output></div>
+      <div class="ch" data-ch="o"><button type="button" class="btn">Orchestra</button><input type="range" min="0" max="150" step="5" aria-label="Volumul orchestrei"><output></output></div>
+      <div class="ch" data-ch="r"><button type="button" class="btn">Pianul din piesă</button><input type="range" min="0" max="150" step="5" aria-label="Volumul pianului din înregistrare"><output></output></div>
+      <div class="ch" data-ch="p"><button type="button" class="btn">Pianul meu</button><input type="range" min="0" max="150" step="5" aria-label="Volumul pianului din aplicație"><output></output></div>
+      <div class="fx two"><button type="button" class="btn" data-hd="l">Mâna stângă</button><button type="button" class="btn" data-hd="r">Mâna dreaptă</button></div>
+      <div class="fx"><button type="button" class="btn" id="eo">Ecou</button><input type="range" id="ev" min="0" max="100" step="5" aria-label="Cât ecou"><output id="ev-o"></output></div>
+      <div class="fx"><button type="button" class="btn" id="pdl">Pedală</button><span class="leg">ține notele legate, ca piciorul pe pedală</span></div></div>
     <div id="rest">
     <h2>Harta piesei</h2>
     <p class="leg"><span style="--c:var(--rt)">dreapta</span><span style="--c:var(--lt)">stânga</span><span style="--c:var(--ok)">amândouă</span>Bara plină înseamnă tempoul din partitură.</p>
@@ -234,7 +242,8 @@
         <li>Pune pagina pe ecranul principal (Partajează, apoi „Adaugă la ecranul principal”) <b>înainte</b> să încarci piesele. Aplicația de acolo are memoria ei, separată de Safari.</li>
         <li>Creionul scrie direct pe partitură: degetația, un cerc la locul greu. Notițele rămân lângă nota lor, oricât ai mări.</li>
         <li>„Ascultă toată piesa” arată jos clapele: portocaliu stânga, albastru dreapta. Clapa plină se apasă acum, cea marcată doar jos urmează în același acord. Pune viteza la 50% dacă vrei să cânți odată cu ea.</li>
-        <li>În „Partitura mare”, sus alegi ce se aude: doar vocea, vocea cu pianul din pagină care o acompaniază, sau vocea cu orchestra încet. Din „Volum” potrivești cât de tare e fiecare.</li>
+        <li>În „Partitura mare”, sus alegi ce se aude: doar vocea, vocea cu pianul din pagină care o acompaniază, sau vocea cu orchestra încet. Din „Volum” potrivești, în timp ce cântă, vocea, orchestra, pianul din piesă și pianul meu (cel din aplicație). Apasă pe nume ca să oprești un canal. Tot acolo oprești mâna stângă sau dreaptă la pianul meu, ca s-o cânți tu, și pui ecoul și pedala. Pianul din piesă e scos automat din înregistrare, deci mai rămâne puțin din el în orchestră.</li>
+        <li>Partitura e vie: atinge o notă și o auzi, iar clapa ei se aprinde. Atinge codița sau golul dintre portative și auzi tot ce se cântă în clipa aceea; atinge numele acordului și auzi acordul. Poți și să aluneci cu degetul peste note. Pagina se întoarce din marginile goale sau din ‹ ›.</li>
         <li>Notele care cad arată dinainte ce urmează: bara atinge clapa exact când o apeși, iar lungimea ei spune cât o ții.</li>
         <li>„Acompaniază vocea” apare la piesele care au voce în pachet. Numără o măsură, apoi intri tu. Dacă pui pauză, reia de la începutul măsurii. Dacă întorci pagina cu mâna, vocea merge mai departe.</li>
         <li>„Microfon” ascultă pianul tău adevărat, direct pe tabletă, fără să trimită sunetul nicăieri. În „Pas cu pas” trece singur mai departe când ai apăsat bine și îți spune ce ai greșit. În „În ritm” verifică și timpul. În partitura mare colorează notele: verde auzite, roșu lipsă. Vocea și pianul din pagină ascultă-le atunci în căști, altfel microfonul le aude și pe ele.</li>
@@ -262,7 +271,7 @@ const r4 = (x) => Math.round(x * 1e4) / 1e4;
 /* ---------- ce ține minte pagina ---------- */
 const mem = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(k) || '{}') }; } catch (e) { return { ...d }; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* mod privat */ } };
-const O = mem('antrenor-setari', { guide: true, other: false, click: true, show: true, names: true, ped: true, zp: 1, zb: 0, ch: true, both: true, bk: true, sp: 100, fall: true, wv: true, vv: 100, pv: 100, vs: 'voce', out: [], gone: [], len: innerWidth < 700 ? 2 : 4 });
+const O = mem('antrenor-setari', { guide: true, other: false, click: true, show: true, names: true, ped: true, zp: 1, zb: 0, ch: true, both: true, bk: true, sp: 100, fall: true, wv: true, vv: 100, ov: 70, rv: 70, pv: 100, eo: true, ev: 35, hl: true, hr: true, mu: { v: 1, o: 0, r: 0, p: 0 }, vs: 'voce', out: [], gone: [], len: innerWidth < 700 ? 2 : 4 });
 const db = (() => {
   const ram = new Map(); let d = null;
   const open = () => d || (d = new Promise((ok, no) => { const q = indexedDB.open('antrenor', 3); q.onblocked = () => { $('err').textContent = 'Antrenorul mai e deschis într-o altă filă. Închide-o și reîncarcă pagina.'; }; q.onupgradeneeded = () => ['piese', 'notite', 'voci'].forEach((n) => { if (!q.result.objectStoreNames.contains(n)) q.result.createObjectStore(n, { keyPath: 'id' }); }); q.onsuccess = () => { q.result.onversionchange = () => { q.result.close(); d = null; }; ok(q.result); }; q.onerror = () => no(q.error); }));
@@ -276,8 +285,9 @@ const db = (() => {
     voices: () => run('readonly', (s) => s.getAll(IDBKeyRange.bound('harta/', 'harta/\uffff')), 'voci').catch(() => []).then((x) => x || []),
     solos: () => run('readonly', (s) => s.getAll(IDBKeyRange.bound('solo/', 'solo/\uffff')), 'voci').catch(() => []).then((x) => x || []),
     saveVoice: (x) => run('readwrite', (s) => s.put(x), 'voci'),
+    drop: (id) => run('readwrite', (s) => s.delete(id), 'voci').catch(() => {}),
     dropSolo: (id) => run('readwrite', (s) => s.delete('solo/' + id), 'voci').catch(() => {}),
-    del: (id) => { ram.delete(id); ['harta/', 'voce/', 'ghid/'].forEach((k) => run('readwrite', (s) => s.delete(k + id), 'voci').catch(() => {})); return run('readwrite', (s) => s.delete(id)).catch(() => {}); }
+    del: (id) => { ram.delete(id); ['harta/', 'voce/', 'ghid/', 'orch/', 'pian/'].forEach((k) => run('readwrite', (s) => s.delete(k + id), 'voci').catch(() => {})); return run('readwrite', (s) => s.delete(id)).catch(() => {}); }
   };
 })();
 
@@ -365,7 +375,7 @@ function parse(xml) {
   const tm = tempi.map((x) => ({ t: r4(bars[x.mi].t + x.rel), bpm: x.bpm })).sort((a, b) => a.t - b.t); if (!tm.length || tm[0].t > 0) tm.unshift({ t: 0, bpm: tm.length ? tm[0].bpm : 120 });
   // perechi de portative: un pian cu două portative, sau două partide cu câte unul
   const by = {}; lines.forEach((L, i) => { (by[L.pi] = by[L.pi] || []).push(i); });
-  let sets = Object.values(by).filter((g) => g.length > 1).map((g) => ({ name: lines[g[0]].part, l: g.slice(0, 2) }));
+  let sets = Object.values(by).filter((g) => g.length > 1).map((g) => ({ name: lines[g[0]].part, l: g.length < 3 ? g.slice(0, 2) : [g.slice(0, -1).reduce((x, y) => (lines[y].notes.length > lines[x].notes.length ? y : x)), g[g.length - 1]] }));
   if (!sets.length) sets = lines.length > 1 ? [{ name: '', l: [0, 1] }] : [{ name: '', l: [0] }];
   const T = (x) => ({ ...x, t: r4(bars[x.mi].t + x.rel) }), srt = (x, y) => x.t - y.t; let en = null; bars.forEach((b) => { if (b.es) en = b.es; b.en = en; if (b.ee) en = null; });
   return { root, parts, bars, lines, tempi: tm, sets, end: r4(t), dyn: dyn.map(T).sort(srt), wed: wed.map(T).sort(srt), ped: ped.map(T).sort(srt) };
@@ -469,7 +479,7 @@ function mark(h, v) { G.best = G.best || {}; const o = G.best[set.key + h] = G.b
 
 /* ---------- partitura ---------- */
 function drawScore() {
-  const box = $('score'); box.textContent = ''; svg = new Map(); anc = []; $('ink').textContent = '';
+  const box = $('score'); box.textContent = ''; svg = new Map(); anc = []; HM = null; $('ink').textContent = '';
   const w = Math.max(300, $('paper').clientWidth - 16), dark = document.documentElement.dataset.theme === 'dark', ink = dark ? '#f8f9fa' : '#1e1e1e'; box.style.width = w + 'px';
   const D = window.opensheetmusicdisplay;
   if (!D) { box.textContent = 'Partitura nu s-a putut desena: biblioteca nu s-a încărcat.'; return Promise.resolve(); }
@@ -495,10 +505,11 @@ function drawScore() {
     dim(); drawInk(); if (big) LM.forEach((c, k) => mark1(k));
   });
 }
-const line = (h) => h === 'r' ? 0 : 1;
+const rows = () => { const pi = new Set(set.l.map((i) => S.lines[i].pi)); return S.lines.map((L, i) => i).filter((i) => pi.has(S.lines[i].pi)); }; // portativele de pe ecran, de sus în jos
+const line = (h) => Math.max(0, rows().indexOf(lineOf(h)));
 const gOf = (h, t) => (svg.get(line(h) + '@' + r4(t).toFixed(2)) || []).map((x) => x.g);
 const cls = (h, t, c, on = true) => gOf(h, t).forEach((g) => g.classList.toggle(c, on));
-function dim() { const my = big ? [0, 1] : mineH().map(line); svg.forEach((v, k) => v.forEach(({ g }) => { const no = !my.includes(+k.split('@')[0]), M = g.closest('.vf-measure'); g.classList.toggle('off', no); if (M) M.classList.toggle('dimm', no); })); }
+function dim() { const my = big ? ['r', 'l'].slice(0, set.l.length).map(line) : mineH().map(line); svg.forEach((v, k) => v.forEach(({ g }) => { const no = !my.includes(+k.split('@')[0]), M = g.closest('.vf-measure'); g.classList.toggle('off', no); if (M) M.classList.toggle('dimm', no); })); }
 const wipe = (...c) => { document.querySelectorAll('#score .now, #score .ok, #score .miss').forEach((g) => g.classList.remove(...(c.length ? c : ['now', 'ok', 'miss']))); };
 function reveal(h, t) { // pe ecran mic, sistemul curent rămâne la vedere
   const g = gOf(h, t)[0], p = $('paper'); if (!g) return; const r = g.getBoundingClientRect(), q = p.getBoundingClientRect(); if (p.scrollHeight > p.clientHeight + 4 && (r.top < q.top + 20 || r.bottom > q.bottom - 20)) p.scrollTop += r.top - q.top - (h === 'l' ? 130 : 60); if (p.scrollWidth <= p.clientWidth) return; if (r.left < q.left + 30 || r.right > q.right - 30) p.scrollLeft += r.left - q.left - 60;
@@ -522,7 +533,7 @@ function page(d) {
 }
 function setBig(on) {
   LM.clear(); LQ = []; stop(); F = null; more = 0; tries = 0; zf = 1; if (!on) { PL = null; $('nx').hidden = true; } if (on) { keep = a; back = []; big = true; ready1(); } else { big = false; $('score').style.height = ''; $('score').style.overflow = ''; }
-  document.body.classList.toggle('big', on); $('big').setAttribute('aria-pressed', String(on)); $('big').textContent = on ? 'Exersez' : 'Partitura mare'; scrollTo(0, 0);
+  document.body.classList.toggle('big', on); mixShow(); $('big').setAttribute('aria-pressed', String(on)); $('big').textContent = on ? 'Exersez' : 'Partitura mare'; scrollTo(0, 0);
   if (on) { drawKeys(); head(S.bars[a].t); $('nl').textContent = $('nr').textContent = ''; try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then((w) => { if (big) wl = w; else w.release(); }).catch(() => {}); } catch (e) { /* */ } return drawScore(); }
   return place(a >= keep && a <= keep + +O.len - 1 ? keep : a);
 }
@@ -564,7 +575,32 @@ const penUp = (e) => {
 };
 paper.addEventListener('pointerup', penUp); paper.addEventListener('pointercancel', penUp);
 // Safari derulează pagina și cu creionul, dacă nu îl oprim aici
-['touchstart', 'touchmove'].forEach((n) => paper.addEventListener(n, (e) => { if (tool || pen || [...e.changedTouches].some((x) => x.touchType === 'stylus')) e.preventDefault(); }, { passive: false }));
+['touchstart', 'touchmove'].forEach((n) => paper.addEventListener(n, (e) => { if (tool || pen || (slid && slid.last) || [...e.changedTouches].some((x) => x.touchType === 'stylus')) e.preventDefault(); }, { passive: false }));
+let HM = null, tapT = 0, tapAt = 0, slid = null; // capetele de notă de pe ecran, cu înălțimea lor
+function heads() {
+  if (HM) return HM; HM = []; const r0 = $('score').getBoundingClientRect(); svg.forEach((v, key) => { const [l, t] = key.split('@'), li = rows()[+l], L = S.lines[li]; if (!L) return; v.forEach(({ g, ve }) => {
+    const ns = ve.notes.filter((n) => !n.sourceNote.isRest()).map((n) => n.sourceNote.halfTone + 12).sort((x, y) => x - y), hs = [...g.querySelectorAll('.vf-notehead')].map((q) => [q, q.getBoundingClientRect()]).sort((x, y) => y[1].top - x[1].top); if (hs.length !== ns.length) return;
+    hs.forEach(([q, r], i) => { const n = L.notes.find((z) => z.m === ns[i] && z.t <= +t + .02 && z.t + z.d > +t + .01); HM.push({ el: q, x: r.left + r.width / 2 - r0.left, y: r.top + r.height / 2 - r0.top, w: r.width, m: ns[i], h: li === set.l[1] ? 'l' : 'r', t: +t, name: n ? n.name : SH[ns[i] % 12] }); }); }); }); return HM;
+}
+const INT = ['fundamentala', 'terța', 'cvinta', 'septima'];
+function sound(ns, txt, els) { // aprinde clapele, marchează notele și cântă
+  audio(); const id = ++tapT; if (mode !== 'all') clearKeys('hr', 'hl', 'yes'); document.querySelectorAll('#score .sel').forEach((x) => x.classList.remove('sel')); els.forEach((x) => x.classList.add('sel')); const u = [...new Map(ns.map((n) => [n.m, n])).values()].sort((x, y) => x.m - y.m);
+  u.forEach((n, i) => { voice(n.m, ctx.currentTime + i * .012, 1.8, .75, pin); light(n); }); showKeys(u); if (big) { $('ct').textContent = txt; if (u.length > 1) { $('nl').textContent = 'Stânga: ' + u.filter((n) => n.h === 'l').map((n) => n.name).join(' '); $('nr').textContent = 'Dreapta: ' + u.filter((n) => n.h === 'r').map((n) => n.name).join(' '); } } else if (!mode) say(txt);
+  setTimeout(() => { if (id !== tapT) return; document.querySelectorAll('#score .sel').forEach((x) => x.classList.remove('sel')); if (mode !== 'all' && mode !== 'step') { clearKeys('hr', 'hl'); } }, 2200);
+}
+const role = (n) => { const c = CH[chordOn(n.t)]; if (!c || c.end <= n.t) return ''; const i = c.pcs.indexOf(n.m % 12); return i < 0 ? `, notă de trecere peste ${c.name}` : `, ${/sus/.test(c.name) && i === 1 ? 'nota suspendată' : INT[i]} din ${c.name}`; };
+function hitNote(x, y, k = 1) { let b1 = null, bd = 1e9; for (const n of heads()) { const d = Math.hypot((x - n.x) * .9, y - n.y); if (d < bd) { bd = d; b1 = n; } } return b1 && bd < Math.max(13, b1.w * 1.15) * k ? b1 : null; }
+function tapScore(x, y) { // o notă, un acord scris sau tot ce se cântă într-o clipă
+  const n = hitNote(x, y); if (n) { sound([n], `${n.name}, mâna ${n.h === 'r' ? 'dreaptă' : 'stângă'}${role(n)}`, [n.el]); return n; }
+  const r0 = $('score').getBoundingClientRect(), lab = [...document.querySelectorAll('#score text')].map((q) => [q, q.getBoundingClientRect()]).find(([q, r]) => x + r0.left > r.left - 10 && x + r0.left < r.right + 10 && y + r0.top > r.top - 8 && y + r0.top < r.bottom + 8 && CH.some((c) => c.name === q.textContent.trim() || c.name.replace(/\u00a0/g, ' ') === q.textContent.trim().replace(/\u00a0/g, ' ')));
+  if (lab) { const [q, r] = lab, nm = q.textContent.trim().replace(/\u00a0/g, ' '), cx = r.left - r0.left, cy = r.bottom - r0.top, A = anc.filter((z) => z.l === line('r') && z.y > cy - 40 * Z && z.y < cy + 90 * Z).sort((p, w) => Math.abs(p.x - cx) - Math.abs(w.x - cx))[0], c = A && CH.filter((z) => z.name.replace(/\u00a0/g, ' ') === nm).sort((p, w) => Math.abs(p.t - A.t) - Math.abs(w.t - A.t))[0];
+    if (c) { const ns = [['l', set.l[1]], ['r', set.l[0]]].flatMap(([h, i]) => i == null ? [] : S.lines[i].notes.filter((z) => z.t < c.end - .01 && z.t + z.d > c.t + .01 && c.pcs.includes(z.m % 12)).map((z) => ({ m: z.m, h, name: z.name }))); sound(ns, `${c.name}: ${c.tones || ''} · ${c.full}`, [q]); return true; } }
+  const col = heads().filter((z) => Math.abs(z.x - x) < Math.max(9, z.w * .8)); if (!col.length) return null; const near = col.reduce((p, z) => (Math.abs(z.y - y) < Math.abs(p.y - y) ? z : p)); if (Math.abs(near.y - y) > 75 * Z) return null; const all = heads().filter((z) => Math.abs(z.t - near.t) < .01 && Math.abs(z.y - y) < 190 * Z), c = CH[chordOn(near.t)]; sound(all, `${all.map((z) => z.name).join(' ')}${c && c.end > near.t ? ' · acordul ' + c.name : ''}`, all.map((z) => z.el)); return true;
+}
+paper.addEventListener('pointerdown', (e) => { if (!big || tool || e.pointerType === 'pen' || !e.isPrimary) return; const [x, y] = at(e); slid = { id: e.pointerId, last: hitNote(x, y), n: 0 }; if (slid.last) { tapAt = Date.now(); sound([slid.last], `${slid.last.name}, mâna ${slid.last.h === 'r' ? 'dreaptă' : 'stângă'}${role(slid.last)}`, [slid.last.el]); } });
+paper.addEventListener('pointermove', (e) => { if (!slid || e.pointerId !== slid.id || !slid.last && !slid.n) return; const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : []; (ev.length ? ev : [e]).forEach((q) => { const [x, y] = at(q), n = hitNote(x, y, .85); if (n && n !== slid.last) { slid.last = n; slid.n++; tapAt = Date.now(); sound([n], `${n.name}, mâna ${n.h === 'r' ? 'dreaptă' : 'stângă'}${role(n)}`, [n.el]); } }); });
+['pointerup', 'pointercancel'].forEach((n) => paper.addEventListener(n, () => { slid = null; }));
+paper.addEventListener('click', (e) => { if (tool || e.pointerType === 'pen' || Date.now() - penAt < 1200 || !S) return; if (big && Date.now() - tapAt < 700) { e.stopImmediatePropagation(); return; } if (mode === 'read' || mode === 'loop' || mode === 'listen') return; const [x, y] = at(e); if (tapScore(x, y)) e.stopImmediatePropagation(); });
 paper.addEventListener('click', (e) => { if (!big || tool || e.pointerType === 'pen' || Date.now() - penAt < 1200) return; const r = paper.getBoundingClientRect(), x = (e.clientX - r.left) / r.width; if (x > .7) page(1); else if (x < .3) page(-1); });
 document.querySelectorAll('[data-tool]').forEach((x) => { x.onclick = () => { tool = tool === x.dataset.tool ? '' : x.dataset.tool; paper.classList.toggle('write', !!tool); document.querySelectorAll('[data-tool]').forEach((y) => y.setAttribute('aria-pressed', String(y.dataset.tool === tool))); }; });
 $('undo').onclick = () => { INK.pop(); drawInk(); db.saveInk(inkKey(), INK); };
@@ -604,21 +640,23 @@ function showKeys(ns) { const w = $('kbw'); if (w.scrollWidth <= w.clientWidth |
 /* clapele se cântă și alunecând: între două poziții ale degetului luăm toate clapele peste care a trecut */
 const GL = new Map(), keyAt = (x, y) => { const h = $('kb').clientHeight; let w = null; for (const m in KP) { const k = KP[m]; if (x >= k.x && x < k.x + k.w) { if (k.b) { if (y < h * .61) return +m; } else w = +m; } } return w; };
 const kbXY = (e) => { const r = $('kb').getBoundingClientRect(); return [e.clientX - r.left, Math.min(r.height - 1, Math.max(0, e.clientY - r.top))]; }, dn = (m, on) => { if (keys[m]) keys[m].classList.toggle('dn', on); };
-$('kb').addEventListener('pointerdown', (e) => { const [x, y] = kbXY(e), m = keyAt(x, y); if (m == null) return; e.preventDefault(); audio(); voice(m, 0, 1.2, .8); dn(m, true); GL.set(e.pointerId, { x, y, m }); try { $('kb').setPointerCapture(e.pointerId); } catch (z) { /* */ } press(m, performance.now(), false); });
+$('kb').addEventListener('pointerdown', (e) => { const [x, y] = kbXY(e), m = keyAt(x, y); if (m == null) return; e.preventDefault(); audio(); voice(m, 0, 1.2, .8, pin); dn(m, true); GL.set(e.pointerId, { x, y, m }); try { $('kb').setPointerCapture(e.pointerId); } catch (z) { /* */ } press(m, performance.now(), false); });
 $('kb').addEventListener('pointermove', (e) => {
   const g = GL.get(e.pointerId); if (!g) return; const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : []; let k = 0;
-  (ev.length ? ev : [e]).forEach((q) => { const [x, y] = kbXY(q), n = Math.max(1, Math.ceil(Math.abs(x - g.x) / 4)); for (let i = 1; i <= n; i++) { const m = keyAt(g.x + (x - g.x) * i / n, g.y + (y - g.y) * i / n); if (m != null && m !== g.m) { dn(g.m, false); g.m = m; dn(m, true); voice(m, ctx.currentTime + .012 * k++, .7, .7); } } g.x = x; g.y = y; });
+  (ev.length ? ev : [e]).forEach((q) => { const [x, y] = kbXY(q), n = Math.max(1, Math.ceil(Math.abs(x - g.x) / 4)); for (let i = 1; i <= n; i++) { const m = keyAt(g.x + (x - g.x) * i / n, g.y + (y - g.y) * i / n); if (m != null && m !== g.m) { dn(g.m, false); g.m = m; dn(m, true); voice(m, ctx.currentTime + .012 * k++, .7, .7, pin); } } g.x = x; g.y = y; });
 });
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((n) => $('kb').addEventListener(n, (e) => { const g = GL.get(e.pointerId); if (g) { dn(g.m, false); GL.delete(e.pointerId); } }));
 
 /* ---------- sunet ---------- */
-let ctx, out, pg, ready; const smp = {}, live = new Set();
+let ctx, out, pg, pin, wet, ready; const hg = {}; const smp = {}, live = new Set();
 const FILES = { C2: 36, Ds2: 39, Fs2: 42, A2: 45, C3: 48, Ds3: 51, Fs3: 54, A3: 57, C4: 60, Ds4: 63, Fs4: 66, A4: 69, C5: 72, Ds5: 75, Fs5: 78, A5: 81, C6: 84, Ds6: 87, Fs6: 90 };
 function audio() {
   if (!ctx) {
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* */ }
     ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
-    const c = ctx.createDynamicsCompressor(); c.threshold.value = -22; c.ratio.value = 6; c.attack.value = .002; const post = ctx.createGain(); post.gain.value = .55; c.connect(post); post.connect(ctx.destination); out = ctx.createGain(); out.gain.value = 2.2; out.connect(c); pg = ctx.createGain(); pg.connect(out); setVol();
+    const c = ctx.createDynamicsCompressor(); c.threshold.value = -22; c.ratio.value = 6; c.attack.value = .002; const post = ctx.createGain(); post.gain.value = .55; c.connect(post); post.connect(ctx.destination); out = ctx.createGain(); out.gain.value = 2.2; out.connect(c); pin = ctx.createGain(); pin.connect(out); pg = ctx.createGain(); pg.connect(pin); ['l', 'r'].forEach((h) => { hg[h] = ctx.createGain(); hg[h].connect(pg); hg[h].gain.value = O['h' + h] ? 1 : 0; }); setVol();
+    // ecoul unei săli: zgomot care se stinge, tot mai înfundat, cu o mică întârziere la început
+    try { const sr = ctx.sampleRate, n = Math.round(sr * 2.8), ir = ctx.createBuffer(2, n, sr); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < n; i++) { const t = i / sr - .014; if (t < 0) continue; const k = Math.max(.06, .55 * Math.exp(-t * 1.5)); lp += k * ((Math.random() * 2 - 1) - lp); d[i] = lp * Math.exp(-t * 2.9) * Math.min(1, t / .02) / Math.sqrt(k); } } const cv = ctx.createConvolver(); cv.buffer = ir; wet = ctx.createGain(); pin.connect(cv); cv.connect(wet); wet.connect(out); setFx(); } catch (e) { wet = null; }
     const get = (f) => window.SUNETE ? Promise.resolve(Uint8Array.from(atob(window.SUNETE[f]), (x) => x.charCodeAt(0)).buffer) : fetch('../sunete/' + f + '.mp3').then((r) => r.ok ? r.arrayBuffer() : Promise.reject());
     const all = Promise.all(Object.keys(FILES).map((f) => get(f).then((x) => ctx.decodeAudioData(x)).then((buf) => { const d = buf.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .004) i++; smp[FILES[f]] = { buf, at: Math.max(0, i / buf.sampleRate - .002) }; }).catch(() => { /* rămâne sunetul sintetic */ })));
     ready = Promise.race([all, new Promise((r) => setTimeout(r, 2500))]);
@@ -626,42 +664,82 @@ function audio() {
   if (ctx.state !== 'running') ctx.resume();
   return ready;
 }
-function voice(m, at, len, vol = 1) {
-  const g = ctx.createGain(); g.connect(pg); at = Math.max(at, ctx.currentTime); let s;
+function voice(m, at, len, vol = 1, to = pg) {
+  const g = ctx.createGain(); g.connect(to); at = Math.max(at, ctx.currentTime); let s;
   const n = Object.keys(smp).map(Number).sort((x, y) => Math.abs(x - m) - Math.abs(y - m))[0];
   if (n) { s = ctx.createBufferSource(); s.buffer = smp[n].buf; s.playbackRate.value = 2 ** ((m - n) / 12); s.connect(g); g.gain.setValueAtTime(.6 * vol, at); s.start(at, smp[n].at); }
   else { s = ctx.createOscillator(); s.type = 'triangle'; s.frequency.value = 440 * 2 ** ((m - 69) / 12); s.connect(g); g.gain.setValueAtTime(.0001, at); g.gain.linearRampToValueAtTime(.22 * vol, at + .01); g.gain.exponentialRampToValueAtTime(.02, at + 2); s.start(at); }
-  const end = (t) => { g.gain.setTargetAtTime(0, t, .06); s.stop(t + .5); }; end(at + Math.max(.12, len));
+  const end = (t) => { g.gain.setTargetAtTime(0, t, .1); s.stop(t + .8); }; end(at + Math.max(.12, len));
   const v = { off() { live.delete(v); try { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setTargetAtTime(0, ctx.currentTime, .02); s.stop(ctx.currentTime + .15); } catch (e) { /* */ } } }; live.add(v); s.onended = () => live.delete(v);
 }
 function click(at, strong) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'square'; o.frequency.value = strong ? 1760 : 1175; o.connect(g); g.connect(out); g.gain.setValueAtTime(strong ? .16 : .09, at); g.gain.exponentialRampToValueAtTime(.0005, at + .05); o.start(at); o.stop(at + .06); live.add({ off() { try { o.stop(); } catch (e) { /* */ } } }); }
 
 /* ---------- vocea: o înregistrare adusă de tine, legată de partitură printr-o hartă (secunda din partitură → secunda din înregistrare) ---------- */
-const vo = new Audio(); vo.preload = 'auto'; let VO = null, src = 'pian', url = '', what = '', okd = false, peek = false, PL = null;
-const vk = () => { const k = src === 'vp' ? 'voce' : src; return VO && k !== 'pian' && VO.are.includes(k) ? k : ''; };
-const okSrc = (x) => VO && VO.are.includes(x === 'vp' ? 'voce' : x) ? x : VO.are[0];
-let vg = null; // volumul vocii: direct pe element unde se poate; pe iPad (sau peste 100%) prin Web Audio
-function setVol() {
-  const v = O.vv / 100; if (pg) pg.gain.value = O.pv / 100; if (vg) { vg.gain.value = v; return; }
-  if (v <= 1) { vo.volume = v; if (Math.abs(vo.volume - v) < .02) return; }
-  if (!ctx) return; try { const m = ctx.createMediaElementSource(vo); vg = ctx.createGain(); m.connect(vg); vg.connect(ctx.destination); vo.volume = 1; vg.gain.value = v; } catch (e) { vg = null; }
+const va = new Audio(); va.preload = 'auto'; let vo = va, VO = null, src = 'pian', url = '', what = '', okd = false, peek = false, PL = null;
+const vk = () => VO && src !== 'pian' ? (VO.are.includes('ghid') && O.mu.o ? 'ghid' : VO.are.includes('voce') ? 'voce' : VO.are[0]) : '';
+/* mixerul: canalele înregistrării (voce, orchestră, pian) decodate și citite împreună, deci rămân lipite și la viteză mică */
+const CHN = [['voce', 'v'], ['orch', 'o'], ['pian', 'r']], MX = { node: null, key: '', bad: false, has: [], t0: null, p0: 0, rate: 1, on: false, end: false, dur: 0 };
+const MIXER = `registerProcessor('mixer', class extends AudioWorkletProcessor {
+  constructor() { super(); this.s = []; this.g = []; this.t = []; this.on = false; this.p = 0; this.r = 1; this.n = 0; this.F = 2048; this.H = 1024; this.w = new Float32Array(this.F); for (let i = 0; i < this.F; i++) this.w[i] = .5 - .5 * Math.cos(2 * Math.PI * i / this.F); this.L = new Float32Array(this.F); this.R = new Float32Array(this.F); this.k = 0; this.last = -1;
+    this.port.onmessage = (e) => { const d = e.data; if (d.load) { this.s = d.load; this.n = Math.max(...d.load.map((x) => x.l.length)); this.g = d.load.map(() => 0); this.t = d.load.map(() => 0); this.on = false; } if (d.g) this.t = d.g; if (d.play != null) { this.p = d.play * sampleRate; this.r = d.r; this.on = true; this.tell = true; this.k = this.H; this.last = -1; this.L.fill(0); this.R.fill(0); this.g = this.t.map(() => 0); } if (d.stop) this.on = false; }; }
+  m(i) { let v = 0; for (let c = 0; c < this.s.length; c++) { const x = this.s[c]; if (this.t[c] > .001 && i >= 0 && i < x.l.length) v += (x.l[i] + x.r[i]) * this.t[c]; } return v; }
+  hop() { // WSOLA: alege bucata care continuă cel mai lin ce s-a auzit deja
+    const F = this.F, H = this.H; let a = Math.round(this.p); if (this.last >= 0) { const ref = this.last + H, n = 160, st = 6, A = new Float32Array(n), S = 600, B = new Float32Array(n + Math.floor(2 * S / st) + 2); for (let i = 0; i < n; i++) A[i] = this.m(ref + i * st); for (let i = 0; i < B.length; i++) B[i] = this.m(a - S + i * st); let best = -1e30, bi = Math.floor(S / st); for (let o = 0; o + n < B.length; o++) { let c = 0, e = 1; for (let i = 0; i < n; i++) { c += A[i] * B[o + i]; e += B[o + i] * B[o + i]; } c /= Math.sqrt(e); if (c > best) { best = c; bi = o; } } let b1 = -1e30, x1 = a - S + bi * st; for (let z = -5; z <= 5; z++) { let c = 0, e = 1; for (let i = 0; i < n; i++) { const v = this.m(a - S + bi * st + z + i * st); c += A[i] * v; e += v * v; } c /= Math.sqrt(e); if (c > b1) { b1 = c; x1 = a - S + bi * st + z; } } a = x1; }
+    this.L.copyWithin(0, H); this.R.copyWithin(0, H); this.L.fill(0, H); this.R.fill(0, H);
+    for (let c = 0; c < this.s.length; c++) { const x = this.s[c], g0 = this.g[c], g1 = this.t[c]; this.g[c] = g1; if (g0 < 1e-4 && g1 < 1e-4) continue; for (let i = 0; i < F; i++) { const q = a + i; if (q < 0 || q >= x.l.length) continue; const g = (i < H ? g0 + (g1 - g0) * i / H : g1) * (this.last < 0 && i < H ? 1 : this.w[i]) / 32768; this.L[i] += x.l[q] * g; this.R[i] += x.r[q] * g; } }
+    this.last = a; this.p += H * this.r; this.k = 0; }
+  process(_, out) { const L = out[0][0], R = out[0][1] || L; if (!this.on || !this.s.length) return true; if (this.tell) { this.tell = false; this.port.postMessage({ t0: currentTime }); }
+    if (this.r === 1) { const p = Math.round(this.p); for (let c = 0; c < this.s.length; c++) { const x = this.s[c], g1 = this.t[c]; let g = this.g[c]; for (let i = 0; i < L.length; i++) { g += (g1 - g) * .002; const q = p + i; if (q >= 0 && q < x.l.length) { L[i] += x.l[q] * g / 32768; R[i] += x.r[q] * g / 32768; } } this.g[c] = g; } this.p += L.length; }
+    else for (let i = 0; i < L.length; i++) { if (this.k >= this.H) this.hop(); L[i] = this.L[this.k]; R[i] = this.R[this.k]; this.k++; }
+    if (this.p >= this.n) { this.on = false; this.port.postMessage({ end: 1 }); } return true; }
+})`;
+const mx = { get currentTime() { return MX.on && MX.t0 != null ? Math.min(MX.dur, MX.p0 + Math.max(0, ctx.currentTime - MX.t0) * MX.rate) : MX.p0; }, set currentTime(v) { const on = MX.on; if (on) mx.pause(); MX.p0 = Math.max(0, Math.min(MX.dur, v)); if (on) mx.play(); }, get paused() { return !MX.on; }, get ended() { return MX.end; }, get duration() { return MX.dur; }, readyState: 4, seeking: false, error: null,
+  play() { MX.end = false; MX.on = true; MX.t0 = null; setVol(); return new Promise((ok) => { MX.go = ok; MX.node.port.postMessage({ play: MX.p0, r: MX.rate }); }); },
+  pause() { MX.p0 = mx.currentTime; MX.on = false; if (MX.node) MX.node.port.postMessage({ stop: 1 }); } };
+async function mixLoad() { // decodează canalele piesei curente; dacă nu merge, rămâne varianta simplă, cu un singur fișier
+  if (MX.bad || !ctx.audioWorklet || !window.AudioWorkletNode) return false; const id = P.id, are = CHN.filter(([k]) => VO.are.includes(k)); if (MX.key === id) return true; if (!are.length) return false;
+  try {
+    if (!MX.node) { await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([MIXER], { type: 'text/javascript' }))); const n = MX.node = new AudioWorkletNode(ctx, 'mixer', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] }), c = ctx.createDynamicsCompressor(); c.threshold.value = -4; c.knee.value = 3; c.ratio.value = 12; c.attack.value = .002; c.release.value = .15; n.connect(c); c.connect(ctx.destination); n.port.onmessage = (e) => { if (e.data.t0 != null) { MX.t0 = e.data.t0; if (MX.go) MX.go(); } if (e.data.end) { MX.p0 = MX.dur; MX.on = false; MX.end = true; } }; }
+    mx.pause(); MX.key = ''; $('clock').textContent = 'Pregătesc sunetul…'; const L = [], tr = []; let dur = 0;
+    for (const [k] of are) { const x = await db.voice(k + '/' + id); if (!x) continue; const b = await ctx.decodeAudioData(x.buf.slice(0)), i16 = (c) => { const f = b.getChannelData(c), o = new Int16Array(f.length); for (let i = 0; i < f.length; i++) o[i] = Math.max(-1, Math.min(1, f[i])) * 32767; return o; }; if (P.id !== id) return false; const l = i16(0), r = b.numberOfChannels > 1 ? i16(1) : l; L.push({ k, l, r }); tr.push(l.buffer); if (r !== l) tr.push(r.buffer); dur = Math.max(dur, b.duration); }
+    if (!L.length) return false; MX.has = L.map((x) => x.k); MX.dur = dur; MX.node.port.postMessage({ load: L }, tr); MX.key = id; setVol(); return true;
+  } catch (e) { MX.bad = true; console.warn('mixer', e); return false; }
 }
-[['vv', 'vv'], ['pv', 'pv']].forEach(([id, k]) => { const x = $(id), show = () => { $(id + '-o').textContent = O[k] + '%'; }; x.value = O[k]; show(); x.oninput = () => { O[k] = +x.value; show(); audio(); setVol(); }; x.onchange = () => { put('antrenor-setari', O); x.blur(); }; });
-$('mb').onclick = () => { const on = document.body.classList.toggle('mixon'); $('mb').setAttribute('aria-pressed', String(on)); };
+/* volumele: fiecare canal are cursor și buton de oprit; se aud imediat */
+const VK = { v: 'vv', o: 'ov', r: 'rv', p: 'pv' }, PRE = { voce: '1000', vp: '1001', ghid: '1110', instr: '0110', tot: '1111' }, okSrc = (x) => (PRE[x] || x === 'mix' ? x : 'voce'); let vg = null;
+const sect = () => mode === 'listen' || mode === 'loop', lev = (c) => (sect() ? (c === 'v' || c === 'p' || O.mu[c]) : O.mu[c]) ? O[VK[c]] / 100 : 0;
+function setVol() {
+  if (pg) pg.gain.setTargetAtTime(mode === 'all' && vk() ? lev('p') : O.pv / 100, ctx.currentTime, .015); if (MX.key) MX.node.port.postMessage({ g: MX.has.map((k) => lev(CHN.find((x) => x[0] === k)[1])) });
+  const v = Math.max(lev('v'), .0001); if (vg) { vg.gain.value = v; return; } if (vo !== va) return; if (v <= 1) { va.volume = v; if (Math.abs(va.volume - v) < .02) return; }
+  if (!ctx) return; try { const m = ctx.createMediaElementSource(va); vg = ctx.createGain(); m.connect(vg); vg.connect(ctx.destination); va.volume = 1; vg.gain.value = v; } catch (e) { vg = null; }
+}
+function mixShow() { document.querySelectorAll('.ch').forEach((d) => { const c = d.dataset.ch, on = src === 'pian' && big ? c === 'p' : !!O.mu[c]; d.querySelector('button').setAttribute('aria-pressed', String(on || (!big && (c === 'v' || c === 'p')))); d.querySelector('input').value = O[VK[c]]; d.querySelector('output').textContent = O[VK[c]] + '%'; const k = CHN.find((x) => x[1] === c); d.classList.toggle('no', !!k && !(VO && VO.are.includes(k[0]))); }); const oo = document.querySelector('.ch[data-ch=o] button'); oo.textContent = VO && VO.are.includes('pian') ? 'Orchestra' : 'Instrumentalul'; $('src').value = src; }
+function setSrc(x) { src = x; if (PRE[x]) ['v', 'o', 'r', 'p'].forEach((c, i) => { O.mu[c] = +PRE[x][i]; }); if (x !== 'pian') O.vs = x; put('antrenor-setari', O); mixShow(); if (ctx) setVol(); }
+function chan(c, on) { // un canal pornit sau oprit cu mâna: devine „Mixul meu”
+  if (!big) { O.mu[c] = on ? 1 : 0; put('antrenor-setari', O); mixShow(); setVol(); return; }
+  const was = src; if (was === 'pian') { if (c === 'p') return; O.mu = { v: 0, o: 0, r: 0, p: 1 }; } O.mu[c] = on ? 1 : 0; const k = 'vorp'.split('').map((x) => (O.mu[x] ? 1 : 0)).join(''), m = Object.keys(PRE).find((x) => PRE[x] === k); src = O.vs = m || 'mix'; put('antrenor-setari', O); mixShow(); setVol(); if (was === 'pian') { unlock(); slow(); if (mode === 'all') playAll(); }
+}
+document.querySelectorAll('.ch').forEach((d) => { const c = d.dataset.ch, r = d.querySelector('input'); d.querySelector('button').onclick = (e) => { audio(); chan(c, e.currentTarget.getAttribute('aria-pressed') !== 'true'); }; r.oninput = () => { audio(); O[VK[c]] = +r.value; d.querySelector('output').textContent = r.value + '%'; if (big && !(src === 'pian' ? c === 'p' : O.mu[c]) && +r.value) chan(c, true); setVol(); }; r.onchange = () => { put('antrenor-setari', O); r.blur(); }; });
+const fxShow = () => { $('eo').setAttribute('aria-pressed', String(O.eo)); $('pdl').setAttribute('aria-pressed', String(O.ped)); document.querySelectorAll('[data-hd]').forEach((x) => x.setAttribute('aria-pressed', String(O['h' + x.dataset.hd]))); $('ev').value = O.ev; $('ev-o').textContent = O.ev + '%'; $('o-ped').checked = O.ped; };
+function setFx() { if (wet) wet.gain.setTargetAtTime(O.eo ? (O.ev / 100) ** 1.4 * 1.5 : 0, ctx.currentTime, .03); }
+const setPed = (on) => { O.ped = on; put('antrenor-setari', O); fxShow(); if (F) F.byBar = perform().byBar; };
+$('eo').onclick = () => { O.eo = !O.eo; put('antrenor-setari', O); audio(); fxShow(); setFx(); }; $('ev').oninput = (e) => { O.ev = +e.target.value; O.eo = O.ev > 0; audio(); fxShow(); setFx(); }; $('ev').onchange = (e) => { put('antrenor-setari', O); e.target.blur(); }; $('pdl').onclick = () => setPed(!O.ped); document.querySelectorAll('[data-hd]').forEach((x) => { x.onclick = () => { const k = 'h' + x.dataset.hd; O[k] = !O[k]; put('antrenor-setari', O); audio(); hg[x.dataset.hd].gain.setTargetAtTime(O[k] ? 1 : 0, ctx.currentTime, .02); fxShow(); }; });
+$('mb').onclick = () => { const on = document.body.classList.toggle('mixon'); $('mb').setAttribute('aria-pressed', String(on)); mixShow(); };
 function unlock() { // pe iPad, prima pornire trebuie să vină dintr-o atingere; de aici încolo elementul poate porni singur
   if (okd) return; okd = true; const n = 800, v = new DataView(new ArrayBuffer(44 + n)), w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
   w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
-  vo.src = URL.createObjectURL(new Blob([v.buffer], { type: 'audio/wav' })); what = ''; vo.play().catch(() => {});
+  va.src = URL.createObjectURL(new Blob([v.buffer], { type: 'audio/wav' })); what = ''; va.play().catch(() => {});
 }
 const lerp = (h, i, x) => { let l = 0, r = h.length - 1; if (x <= h[0][i]) return h[0][1 - i] + x - h[0][i]; if (x >= h[r][i]) return h[r][1 - i] + x - h[r][i]; while (r - l > 1) { const m = l + r >> 1; if (h[m][i] <= x) l = m; else r = m; } return h[l][1 - i] + (x - h[l][i]) / (h[r][i] - h[l][i]) * (h[r][1 - i] - h[l][1 - i]); };
 const toRec = (x) => lerp(VO.harta, 0, x), toSco = (x) => lerp(VO.harta, 1, x);
-const until = (n, ok) => new Promise((r) => { if (ok()) return r(); const f = () => { if (ok()) { vo.removeEventListener(n, f); r(); } }; vo.addEventListener(n, f); setTimeout(() => { vo.removeEventListener(n, f); r(); }, 4000); });
+const until = (n, ok) => new Promise((r) => { if (ok()) return r(); const f = () => { if (ok()) { va.removeEventListener(n, f); r(); } }; va.addEventListener(n, f); setTimeout(() => { va.removeEventListener(n, f); r(); }, 4000); });
 async function cue(k, t, rate) { // încarcă înregistrarea și o pune la secunda t
-  if (what !== P.id + k) { const id = P.id, x = await db.voice(k + '/' + id); if (!x || P.id !== id) return false; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(new Blob([x.buf], { type: x.type })); vo.src = url; what = id + k; vo.load(); await until('loadedmetadata', () => vo.readyState > 0); }
+  if (await mixLoad()) { if (!va.paused) va.pause(); vo = mx; mx.pause(); MX.end = false; MX.p0 = Math.max(0, t); MX.rate = rate || Math.max(.5, O.sp / 100); return true; } vo = va;
+  if (what !== P.id + k) { const id = P.id, x = await db.voice(k + '/' + id); if (!x || P.id !== id) return false; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(new Blob([x.buf], { type: x.type })); va.src = url; what = id + k; vo.load(); await until('loadedmetadata', () => vo.readyState > 0); }
   vo.preservesPitch = vo.webkitPreservesPitch = true; vo.playbackRate = vo.defaultPlaybackRate = rate || Math.max(.5, O.sp / 100); vo.currentTime = Math.max(0, t); await until('seeked', () => !vo.seeking); await until('canplay', () => vo.readyState > 2); return vo.readyState > 0 && !vo.error;
 }
 async function findVoice(p) {
-  const x = await db.voice('harta/' + p.id); if (P !== p) return; VO = x && x.are.length ? x : null; VF = VO ? perform() : null; document.body.classList.toggle('hasv', !!VO); $('acc').hidden = !VO; $('src').hidden = !VO; if (!VO) return; [...$('src').options].forEach((o) => { o.hidden = o.disabled = o.value !== 'pian' && !VO.are.includes(o.value === 'vp' ? 'voce' : o.value); }); $('src').value = vk() ? src : 'pian'; slow();
+  const x = await db.voice('harta/' + p.id); if (P !== p) return; VO = x && x.are.length ? x : null; VF = VO ? perform() : null; document.body.classList.toggle('hasv', !!VO); $('acc').hidden = !VO; $('src').hidden = !VO; if (!VO) return; [...$('src').options].forEach((o) => { if (/ghid|instr|tot/.test(o.value)) o.hidden = o.disabled = !VO.are.includes('orch') && !VO.are.includes('ghid'); }); mixShow(); slow();
 }
 const slow = () => { $('sp').options[0].disabled = !!vk(); if (vk() && O.sp < 50) { O.sp = 50; $('sp').value = 50; } };
 
@@ -701,7 +779,7 @@ const LBL = { listen: 'Ascultă bucata', step: 'Pas cu pas', loop: 'În ritm', r
 async function go(m) {
   const same = mode === m; stop(); if (same) { idle(); return; } if ((m === 'listen' || m === 'loop') && VO && O.wv) { audio(); unlock(); }
   if (!mineH().some((h) => inSec(h).length)) return idle();
-  mode = m; document.querySelector(`[data-go=${m}]`).setAttribute('aria-pressed', 'true'); const id = run;
+  mode = m; if (ctx) setVol(); document.querySelector(`[data-go=${m}]`).setAttribute('aria-pressed', 'true'); const id = run;
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then((w) => { if (id === run) wl = w; else w.release(); }).catch(() => {}); } catch (e) { /* */ }
   await audio(); if (id !== run) return;
   ({ listen, step, loop, read })[m]();
@@ -712,7 +790,7 @@ document.querySelectorAll('[data-go]').forEach((x) => x.addEventListener('click'
 let VF = null; // piesa întreagă în secunde, ca să știm unde cade fiecare bucată în înregistrare
 const sung = () => VO && VF && O.wv && pct >= 50 && VF.o.indexOf(a) >= 0;
 const inRec = (t) => { let i = S.bars.length - 1; while (i > 0 && S.bars[i].t > t + 1e-3) i--; if (i > b) return toRec(VF.at[VF.o.indexOf(b)] + VF.raw[b]); return toRec(VF.at[VF.o.indexOf(i)] + secs1(S.bars[i].t, t)); };
-const okind = () => (O.vs === 'ghid' && VO.are.includes('ghid') ? 'ghid' : VO.are.includes('voce') ? 'voce' : VO.are[0]);
+const okind = () => (VO.are.includes('voce') ? 'voce' : VO.are[0]);
 function pass(t0, { hands, guide, count, clickOn }, after) {
   const [x, y] = secT(), ev = [], my = mineH(), id = run; let lead = 0; const vs = sung() && cued === a, r0 = vs ? inRec(x) : 0, sp = pct / 100, secs = vs ? (p, r) => (inRec(r) - inRec(p)) / sp : secs0;
   if (count) {
@@ -803,7 +881,7 @@ function toBar(i) { const k = F.o.indexOf(i); if (k < 0) return; const on = mode
 function halt() { const f = F; const lit = big && mode === 'all' ? Object.values(keys).filter((k) => /\b(hr|hl)\b/.test(k.className)).map((k) => [k, k.className, k.textContent]) : []; stop(); lit.forEach(([k, c, t]) => { k.className = c; k.textContent = t; }); F = f; if (big) LM.forEach((c, k) => mark1(k)); $('pp').textContent = 'Pornește'; clock(); }
 async function playAll() {
   const vm = vk(); if (vm) unlock();
-  halt(); LQ = []; if (F.pos < 1) { LM.clear(); LS = { n: 0, ok: 0 }; } else [...LM.keys()].forEach((k) => { if (+k.split('@')[1] >= S.bars[F.o[occ(F.pos)]].t - .01) LM.delete(k); }); mode = 'all'; const id = run; $('pp').textContent = 'Pauză'; if (F.pos >= F.T - .1) F.pos = 0; peek = false;
+  halt(); setVol(); LQ = []; if (F.pos < 1) { LM.clear(); LS = { n: 0, ok: 0 }; } else [...LM.keys()].forEach((k) => { if (+k.split('@')[1] >= S.bars[F.o[occ(F.pos)]].t - .01) LM.delete(k); }); mode = 'all'; setVol(); const id = run; $('pp').textContent = 'Pauză'; if (F.pos >= F.T - .1) F.pos = 0; peek = false;
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then((w) => { if (id === run) wl = w; else w.release(); }).catch(() => {}); } catch (e) { /* */ }
   await audio(); if (id !== run) return;
   const sp = vm ? Math.max(.5, O.sp / 100) : O.sp / 100; let k = occ(F.pos), beat = 0;
@@ -816,13 +894,13 @@ async function playAll() {
     await new Promise((ok) => { const f = () => { if (id !== run) return ok(); const x = (ctx.currentTime - lt - c0) / d; if (x >= 0 && x < N) { const j = Math.floor(x) % n + 1; $('cn').textContent = j; $('clock').textContent = 'Numără: ' + j; } fall(F.pos - Math.max(0, c0 + N * d - ctx.currentTime) * sp); if (ctx.currentTime >= c0 + N * d - .05) return ok(); requestAnimationFrame(f); }; f(); }); if (id !== run) return;
     try { await vo.play(); } catch (e) { if (id === run) { halt(); $('clock').textContent = 'Atinge „Pornește”.'; } return; } if (id !== run) return; head(M.t);
   }
-  let c1 = vo.currentTime, w1 = performance.now(); const rec = () => { const w = performance.now(), c = vo.currentTime, e = c1 + (w - w1) / 1000 * sp; c1 = vo.paused || vo.readyState < 3 || Math.abs(c - e) > .15 ? c : e + (c - e) * .05; w1 = w; return c1; }; // ceasul elementului audio sare în trepte
-  fallBig(); const t0 = ctx.currentTime + .25 - F.pos / sp, first = F.pos, held = {}, down = { l: new Map(), r: new Map() }; clearKeys(); $('now').querySelectorAll('span').forEach((x) => { x.textContent = ''; }); let j = 0, shown = -1; const own = !vm || src === 'vp', vis = [], when = vm ? (w) => ctx.currentTime + (toRec(w) - c1) / sp : (w) => t0 + w / sp;
+  let c1 = vo.currentTime, w1 = performance.now(); const rec = () => { const w = performance.now(), c = vo.currentTime, e = c1 + (w - w1) / 1000 * sp; c1 = vo.paused || vo.readyState < 3 || Math.abs(c - e) > .15 || vo === mx ? c : e + (c - e) * .05; w1 = w; return c1; }; // ceasul elementului audio sare în trepte
+  fallBig(); const t0 = ctx.currentTime + .25 - F.pos / sp, first = F.pos, held = {}, down = { l: new Map(), r: new Map() }; clearKeys(); $('now').querySelectorAll('span').forEach((x) => { x.textContent = ''; }); let j = 0, shown = -1; const own = true, vis = [], when = vm ? (w) => ctx.currentTime + (toRec(w) - c1) / sp : (w) => t0 + w / sp;
   const feed = () => { // programăm cu o secundă înainte, ca întoarcerea paginii să nu taie sunetul
     while (k < F.o.length) {
       const Q = F.byBar[F.o[k]], b0 = F.at[k]; if (j === 0 && !vis.some((v) => v.bar === k)) vis.push({ w: b0 - beat, bar: k }); // cu vocea, pagina se întoarce cu o bătaie mai devreme
       if (j >= Q.length) { if (when(b0) > ctx.currentTime + 1.2) return; k++; j = 0; continue; }
-      const n = Q[j], w = b0 + n.s; if (when(w) > ctx.currentTime + 1.2) return; j++; if (w < first - .02) continue; if (own) voice(n.m, when(w), n.len / sp, n.vol); if (n.h) vis.push({ w, n }, { w: w + Math.max(.08, n.own - .05 * sp), off: n, on: w });
+      const n = Q[j], w = b0 + n.s; if (when(w) > ctx.currentTime + 1.2) return; j++; if (w < first - .02) continue; if (own) voice(n.m, when(w), n.len / sp, n.vol, hg[n.h] || pg); if (n.h) vis.push({ w, n }, { w: w + Math.max(.08, n.own - .05 * sp), off: n, on: w });
     }
   };
   const k1 = k; feed(); timer = setInterval(feed, 60); const lat = ctx.outputLatency || ctx.baseLatency || 0; let last = 0;
@@ -836,11 +914,11 @@ async function playAll() {
   const cur1 = {}; const turn = (i) => { if (i === shown) return; shown = i; if (peek && i < a) return; peek = false; if (i < a || i > pe) { if (i > pe) back.push(a); else while (back.length && back[back.length - 1] >= i) back.pop(); a = b = i; pe = i; drawScore().then(() => { Object.keys(cur1).forEach((h) => { if (id === run) cls(h, cur1[h], 'now'); }); }); } };
   turn(F.o[k1]); raf = requestAnimationFrame(draw);
 }
-async function full(from) { src = from; PL = null; $('nx').hidden = true; $('src').value = src; slow(); audio(); if (vk()) unlock(); const k0 = a; a = b = 0; const p = setBig(true); keep = k0; if (vk()) await p; if (!big) return; F.pos = 0; playAll(); }
+async function full(from) { setSrc(from); PL = null; $('nx').hidden = true; slow(); audio(); if (vk()) unlock(); const k0 = a; a = b = 0; const p = setBig(true); keep = k0; if (vk()) await p; if (!big) return; F.pos = 0; playAll(); }
 $('all').onclick = () => full('pian'); $('acc').onclick = () => full(okSrc(O.vs));
-$('src').onchange = (e) => { const on = mode === 'all'; src = e.target.value; e.target.blur(); if (src !== 'pian') { O.vs = src; put('antrenor-setari', O); unlock(); } slow(); halt(); if (on) playAll(); };
+$('src').onchange = (e) => { const on = mode === 'all'; const was = src; e.target.blur(); setSrc(e.target.value); if (src !== 'pian') unlock(); slow(); if ((was === 'pian') === (src === 'pian')) return; halt(); if (on) playAll(); };
 /* una după alta: la sfârșitul unei piese se deschide următoarea, așteaptă puțin, numără și pornește */
-async function openBig(p) { if (!load(p)) return; await findVoice(p); a = b = 0; back = []; src = VO ? okSrc(O.vs) : 'pian'; $('src').value = src; slow(); $('nx').hidden = !PL || PL.i >= PL.ids.length - 1; const w = setBig(true); keep = G.a || 0; await w; if (F) F.pos = 0; }
+async function openBig(p) { if (!load(p)) return; await findVoice(p); a = b = 0; back = []; setSrc(VO ? okSrc(O.vs) : 'pian'); slow(); $('nx').hidden = !PL || PL.i >= PL.ids.length - 1; const w = setBig(true); keep = G.a || 0; await w; if (F) F.pos = 0; }
 async function singAll(ids) { audio(); unlock(); PL = { ids, i: 0 }; const L = await db.all(); PL.p = ids.map((id) => L.find((p) => p.id === id)).filter(Boolean); await openBig(PL.p[0]); if (big && PL) playAll(); }
 async function follow(now) {
   const L = PL; if (!L) return; halt(); if (L.i >= L.p.length - 1) { PL = null; $('nx').hidden = true; $('clock').textContent = 'Gata, toate piesele.'; return; }
@@ -965,7 +1043,7 @@ async function micOn() {
     const inp = ctx.createMediaStreamSource(st), nd = new AudioWorkletNode(ctx, 'ureche', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, channelCountMode: 'explicit' }), z = ctx.createGain(), wk = new Worker('auz/auz.js'); z.gain.value = 0; inp.connect(nd); nd.connect(z); z.connect(ctx.destination);
     const me = MIC = { st, inp, nd, z, wk, h: new Map(), now: 0, ready: false, pk: 0, ms: 0 }; wk.postMessage({ rate: ctx.sampleRate }); let pend = [], free = false; const send = () => { if (free && pend.length) { free = false; wk.postMessage({ q: pend }, pend.map((c) => c.x.buffer)); pend = []; } }; nd.port.onmessage = (e) => { if (MIC !== me) return; if (me.ready) pend.push(e.data); send(); }; micShow('Pornesc…');
     wk.onerror = () => { if (MIC === me) { micOff(); tip('Ascultarea nu a pornit pe dispozitivul acesta.'); } };
-    wk.onmessage = (e) => { const d = e.data; if (MIC !== me) return; if (d.fail) { micOff(); return tip('Ascultarea nu a pornit: ' + d.fail); } if (d.idle) { free = true; return send(); } if (d.ready) { free = true; me.ready = true; micShow('Te ascult'); tip(mode === 'all' && !(vk() && src !== 'vp') ? 'Te ascult. Pianul din pagină cântă și el: pune căști sau dă-l la 0 din „Volum”, altfel îl confund cu tine.' : 'Te ascult. Pune tableta pe pian. Dacă sună vocea sau pianul din pagină, folosește căști.'); return; }
+    wk.onmessage = (e) => { const d = e.data; if (MIC !== me) return; if (d.fail) { micOff(); return tip('Ascultarea nu a pornit: ' + d.fail); } if (d.idle) { free = true; return send(); } if (d.ready) { free = true; me.ready = true; micShow('Te ascult'); tip(mode === 'all' && !(vk() && !O.mu.p) ? 'Te ascult. Pianul din pagină cântă și el: pune căști sau dă-l la 0 din „Volum”, altfel îl confund cu tine.' : 'Te ascult. Pune tableta pe pian. Dacă sună vocea sau pianul din pagină, folosește căști.'); return; }
       free = true; send(); for (let j = 0; j < d.k; j++) { const i = Math.round((d.t + j * d.dt) / HD), v = d.on.subarray(j * 88, j * 88 + 88), o = me.h.get(i); if (o) { for (let p = 0; p < 88; p++) if (v[p] > o[p]) o[p] = v[p]; } else me.h.set(i, v.slice()); }
       me.now = d.t + (d.k - 1) * d.dt; me.pk = d.pk; me.ms = d.ms; const old = Math.round((me.now - 60) / HD); for (const i of me.h.keys()) { if (i >= old) break; me.h.delete(i); } hearing(); };
   } catch (e) { st.getTracks().forEach((x) => x.stop()); MIC = null; micShow(); tip('Ascultarea nu a pornit: ' + e.message); }
@@ -1067,7 +1145,7 @@ function drawMap() {
 $('prev').onclick = () => big ? page(-1) : place(a - +O.len); $('next').onclick = () => big ? page(1) : place(a + +O.len);
 $('pct').oninput = (e) => { setPct(+e.target.value); streak = 0; if (mode === 'listen') { stop(); idle(); } };
 $('len').value = O.len; $('len').onchange = (e) => { O.len = +e.target.value; put('antrenor-setari', O); place(a); };
-['guide', 'other', 'click', 'show', 'names', 'ped', 'both', 'fall', 'wv'].forEach((k) => { const c = $('o-' + k); c.checked = O[k]; c.onchange = () => { O[k] = c.checked; put('antrenor-setari', O); if (k === 'ped') return; if (k === 'fall') { $('flb').setAttribute('aria-pressed', String(O.fall)); document.body.classList.toggle('fall', O.fall); if (mode === 'step') stepShow(); return; } if (k === 'wv') { if (mode === 'listen' || mode === 'loop') { const m = mode; stop(); go(m); } return; } $('kb').classList.toggle('mute', !O.names || mode === 'read'); if (mode === 'step') stepShow(); }; });
+fxShow(); ['guide', 'other', 'click', 'show', 'names', 'ped', 'both', 'fall', 'wv'].forEach((k) => { const c = $('o-' + k); c.checked = O[k]; c.onchange = () => { O[k] = c.checked; put('antrenor-setari', O); if (k === 'ped') { setPed(c.checked); return; } if (k === 'fall') { $('flb').setAttribute('aria-pressed', String(O.fall)); document.body.classList.toggle('fall', O.fall); if (mode === 'step') stepShow(); return; } if (k === 'wv') { if (mode === 'listen' || mode === 'loop') { const m = mode; stop(); go(m); } return; } $('kb').classList.toggle('mute', !O.names || mode === 'read'); if (mode === 'step') stepShow(); }; });
 $('part').onchange = (e) => { set = S.sets[+e.target.value]; set.key = +e.target.value ? 'p' + e.target.value : ''; G.set = +e.target.value; newChords(); place(a, 'r'); };
 
 /* ---------- piesele ---------- */
@@ -1086,7 +1164,7 @@ async function addFiles(fs) {
   }
   for (const x of sync || []) {
     const id = x.piesa.normalize('NFC'), are = [];
-    try { for (const k of ['voce', 'ghid']) { const f = x[k] && snd.get(x[k].normalize('NFC')); if (!f) continue; $('busy').textContent = 'Pun vocea: ' + id.split(' - ')[0] + '…'; await db.saveVoice({ id: k + '/' + id, buf: await f.arrayBuffer(), type: /mp3$/i.test(f.name) ? 'audio/mpeg' : 'audio/mp4' }); are.push(k); snd.delete(x[k].normalize('NFC')); }
+    try { for (const k of ['voce', 'ghid', 'orch', 'pian']) { const f = x[k] && snd.get(x[k].normalize('NFC')); if (!f) continue; $('busy').textContent = 'Pun vocea: ' + id.split(' - ')[0] + '…'; await db.saveVoice({ id: k + '/' + id, buf: await f.arrayBuffer(), type: /mp3$/i.test(f.name) ? 'audio/mpeg' : 'audio/mp4' }); are.push(k); snd.delete(x[k].normalize('NFC')); }
       if (are.length) { const old = await db.voice('harta/' + id); await db.saveVoice({ id: 'harta/' + id, piesa: id, nr: sync.indexOf(x), harta: x.harta, are: [...new Set([...(old ? old.are : []), ...are])] }); sung++; what = ''; }
     } catch (e) { bad.push(id + ': vocea nu a încăput în memoria browserului'); }
   }
@@ -1101,10 +1179,10 @@ async function shelf() {
   const Q = await db.solos(); $('solo').hidden = !Q.length; $('sl').replaceChildren(...Q.map((x) => el('li', {}, el('span', { textContent: x.piesa }), ...x.are.map((k) => el('button', { className: 'btn go', type: 'button', textContent: k === 'voce' ? 'Vocea' : 'Voce + ghid', onclick: async () => { const d = await db.voice(k + '/' + x.piesa); if (!d) return; const a1 = $('sa'); if (a1.src) URL.revokeObjectURL(a1.src); a1.src = URL.createObjectURL(new Blob([d.buf], { type: d.type })); a1.hidden = false; a1.play().catch(() => {}); } })))));
   const inn = () => H.map((x) => x.piesa).filter((x) => !O.out.includes(x)), fresh = () => { $('plgo').disabled = !inn().length; };
   $('pl').replaceChildren(...H.map((x) => { const k = el('button', { className: 'btn', type: 'button', textContent: x.piesa.split(' - ')[0] }), show = () => k.setAttribute('aria-pressed', String(!O.out.includes(x.piesa))); k.onclick = () => { O.out = O.out.includes(x.piesa) ? O.out.filter((y) => y !== x.piesa) : [...O.out, x.piesa]; put('antrenor-setari', O); show(); fresh(); }; show(); return k; })); fresh();
-  $('plgo').onclick = () => singAll(inn()); $('plv').value = O.vs;
+  $('plgo').onclick = () => singAll(inn()); $('plv').value = PRE[O.vs] ? O.vs : 'voce';
   $('lib').replaceChildren(...L.map((p) => { const x = el('button', { className: 'btn', textContent: 'Scoate', onclick: async () => { await db.del(p.id); if (p.raft) { O.gone = [...O.gone.filter((y) => y !== p.id), p.id]; put('antrenor-setari', O); } shelf(); raftNote(); } }); x.setAttribute('aria-label', 'Scoate ' + p.name + ' din listă'); const v = H.some((q) => q.piesa === p.id) ? [el('button', { className: 'btn go', textContent: 'Cu vocea', onclick: async () => { audio(); unlock(); PL = null; await openBig(p); if (big) playAll(); } })] : []; return el('li', {}, el('button', { className: 'btn open', textContent: p.name, onclick: () => open(p) }), ...v, x); }));
 }
-$('plv').onchange = (e) => { O.vs = e.target.value; put('antrenor-setari', O); };
+$('plv').onchange = (e) => { setSrc(e.target.value); src = 'pian'; };
 function open(p) { if (!load(p)) return; src = 'pian'; findVoice(p); return place(G.a, G.hand); }
 function load(p) {
   $('sa').pause();
@@ -1115,7 +1193,7 @@ function load(p) {
   F = null; $('home').hidden = true; $('work').hidden = false; $('back').hidden = false; $('name').textContent = p.name; document.title = p.name + ' · Antrenor de pian'; scrollTo(0, 0);
   VO = VF = null; document.body.classList.remove('hasv'); $('acc').hidden = $('src').hidden = true; db.put({ ...p, at: Date.now() }); return true;
 }
-$('back').onclick = (e) => { if (e && e.preventDefault) e.preventDefault(); stop(); micOff(); PL = null; $('sa').pause(); $('busy').textContent = ''; $('home').hidden = false; $('work').hidden = true; $('back').hidden = true; document.title = 'Antrenor de pian'; shelf(); };
+$('back').onclick = (e) => { if (e && e.preventDefault) e.preventDefault(); stop(); micOff(); PL = null; $('sa').pause(); mx.pause(); $('busy').textContent = ''; $('home').hidden = false; $('work').hidden = true; $('back').hidden = true; document.title = 'Antrenor de pian'; shelf(); };
 if (IOS) $('file').removeAttribute('accept'); // altfel aplicația Fișiere arată .mxl cu gri
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* */ }
 $('pick').onclick = () => $('file').click(); $('file').onchange = (e) => { addFiles([...e.target.files]); e.target.value = ''; };
@@ -1138,7 +1216,7 @@ async function raft(pass) {
     const have = new Map((await db.all()).map((p) => [p.id, p])), H = new Map((await db.voices()).map((x) => [x.piesa, x])), L = I.piese.filter((p) => !O.gone.includes(p.id)), job = [], metas = [];
     L.forEach((p, i) => { const h = have.get(p.id); if (!h || h.raft !== p.h) job.push(async () => { const xml = await readFile(new File([await get(p.f)], p.id + '.mxl')); parse(xml); await db.put({ id: p.id, name: p.id, xml, raft: p.h, at: (h && h.at) || 1000 - i }); }); });
     const nS = job.length;
-    L.forEach((p, i) => { const v = p.voce; if (!v) return; const h = H.get(p.id); if (h && h.raft === v.h) { if (h.nr !== v.nr) metas.push({ ...h, nr: v.nr }); return; } job.push(async () => { const are = []; for (const t of ['voce', 'ghid']) if (v[t]) { await db.saveVoice({ id: t + '/' + p.id, buf: await get(v[t]), type: 'audio/mp4' }); are.push(t); } await db.saveVoice({ id: 'harta/' + p.id, piesa: p.id, nr: v.nr, harta: v.harta, are, raft: v.h }); if (what.startsWith(p.id)) what = ''; }); });
+    L.forEach((p, i) => { const v = p.voce; if (!v) return; const h = H.get(p.id); if (h && h.raft === v.h) { if (h.nr !== v.nr) metas.push({ ...h, nr: v.nr }); return; } job.push(async () => { const are = []; const hs = {}; for (const t of ['voce', 'orch', 'pian']) if (v.are[t]) { const [hh, ff] = v.are[t]; hs[t] = hh; are.push(t); if (h && h.hs && h.hs[t] === hh) continue; await db.saveVoice({ id: t + '/' + p.id, buf: await get(ff), type: 'audio/mp4' }); } await db.drop('ghid/' + p.id); await db.saveVoice({ id: 'harta/' + p.id, piesa: p.id, nr: v.nr, harta: v.harta, are, hs, raft: v.h }); if (P && P.id === p.id) { MX.key = ''; findVoice(P); } if (what.startsWith(p.id)) what = ''; }); });
     const S1 = new Map((await db.solos()).map((x) => [x.piesa, x])); for (const x of metas) await db.saveVoice(x);
     (I.doar || []).forEach((p) => { const h = S1.get(p.id); if (h && h.raft === p.h) return; job.push(async () => { for (const t of ['voce', 'ghid']) await db.saveVoice({ id: t + '/' + p.id, buf: await get(p[t]), type: 'audio/mp4' }); await db.saveVoice({ id: 'solo/' + p.id, piesa: p.id, are: ['voce', 'ghid'], raft: p.h }); }); });
     for (const x of S1.values()) if (!(I.doar || []).some((p) => p.id === x.piesa)) await db.dropSolo(x.piesa); // a primit partitură între timp
@@ -1156,7 +1234,7 @@ let rz = 0, ww = innerWidth; addEventListener('resize', () => { if (innerWidth =
 new MutationObserver(() => { if (S && !$('work').hidden) { if (!big) { stop(); idle(); } drawScore(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 document.addEventListener('visibilitychange', () => { if (document.hidden && MIC) micOff(); if (document.hidden && mode) { if (big) halt(); else { stop(); idle(); } } });
 shelf().then(() => raft());
-window.antrenor = { get s() { return { MIC, LM, LS, hits, FL, VF, vg, cued, S, a, b, pe, big, F, CH, keys, order, anc, INK, hand, pct, mode, streak, svg, cur, W, R, steps, secs, mineH, ctx, VO, vo, src, PL, O }; }, place, toSco: (x) => toSco(x) };
+window.antrenor = { heads, get s() { return { hg, wet, MX, MIC, LM, LS, hits, FL, VF, vg, cued, S, a, b, pe, big, F, CH, keys, order, anc, INK, hand, pct, mode, streak, svg, cur, W, R, steps, secs, mineH, ctx, VO, vo, src, PL, O }; }, place, toSco: (x) => toSco(x) };
 }
 </script>
 </body>
