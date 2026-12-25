@@ -8,7 +8,7 @@ self.addEventListener('install', (e) => e.waitUntil(Promise.all(CORE.map((u) => 
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('antrenor-') && x !== C).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
   const q = e.request, u = new URL(q.url);
-  if (q.method !== 'GET' || !u.protocol.startsWith('http') || u.pathname.includes('/raft/') || !(u.origin === location.origin || /^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname))) return;
+  if (q.method !== 'GET' || !u.protocol.startsWith('http') || /\/raft\/|versiune\.json/.test(u.pathname) || !(u.origin === location.origin || /^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname))) return;
   const saved = () => caches.match(q.mode === 'navigate' ? './' : q, { ignoreSearch: q.mode === 'navigate', ignoreVary: true });
   if (q.mode === 'navigate') { // pagina: întâi cea nouă, iar dacă rețeaua nu răspunde în 4 secunde, cea păstrată
     if (!u.pathname.startsWith(new URL('./', location).pathname)) return;

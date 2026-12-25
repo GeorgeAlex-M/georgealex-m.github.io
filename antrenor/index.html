@@ -100,6 +100,7 @@
     .kb.tight button { font-size: 0.72rem; padding-bottom: 4px; } .kb.tight .w:not([data-c]):not(.hr):not(.hl):not(.yes):not(.err) { color: transparent; }
     #now { display: none; } body.big:not(.nokeys) #now { display: grid; grid-template-columns: minmax(7.6rem, max-content) minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: 0 1.2rem; padding: 2px 6px 3px; height: 3rem; white-space: nowrap; overflow: hidden; font-size: 1.1rem; line-height: 1.45rem; } #cn { font-weight: 400; font-size: 1.9rem; line-height: 1.25; grid-row: 1 / 3; } #now span { overflow: hidden; text-overflow: ellipsis; height: 1.45rem; } #cx { color: var(--muted); grid-column: 2; } #nl { color: var(--lt); } #nr { color: var(--rt); grid-column: 3; }
     #fall { display: none; height: clamp(84px, 14vh, 140px); border-inline: 1.6px solid var(--grid); } body.fall.falls #fall, body.fall.big:not(.nokeys) #fall { display: block; }
+    #upd { position: fixed; z-index: 11; left: 50%; top: max(8px, env(safe-area-inset-top)); transform: translateX(-50%); background: var(--bg); border: 2px solid var(--ink); border-radius: 14px; padding: .4rem .8rem; font-size: 1.15rem; display: flex; align-items: center; gap: .7rem; width: max-content; max-width: calc(100vw - 20px); }
     #tip { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 10; background: var(--ink); color: var(--bg); border-radius: 14px; padding: .6rem 1rem; font-size: 1.2rem; line-height: 1.35; width: max-content; max-width: min(620px, calc(100vw - 24px)); }
     #mix { display: none; flex-wrap: wrap; align-items: center; gap: .3rem 1.2rem; margin: .5rem 0 0; } body.hasv #mix { display: flex; } body.big #wvw { display: none; }
     .ch, .fx { display: flex; align-items: center; gap: .5rem; } .ch .btn, .fx .btn { font-size: 1.05rem; min-height: 40px; padding: .2rem .7rem; } .ch .btn[aria-pressed=false], .fx .btn[aria-pressed=false] { opacity: .55; text-decoration: line-through; } .ch input, .fx input { width: 120px; min-height: 40px; accent-color: #e67700; touch-action: none; } .ch output, .fx output { min-width: 3em; font-variant-numeric: tabular-nums; } .ch.no { display: none; }
@@ -133,6 +134,7 @@
 <body>
 <div class="in top"><a href="../index.html">Acasă</a><a href="#" id="back" hidden>Piesele mele</a><button class="themetoggle"></button></div>
 
+<div id="upd" role="status" hidden>Am o versiune nouă. <button class="btn go" type="button">Reîncarcă</button></div>
 <main class="in">
   <section id="home">
     <h1>Antrenor de pian</h1>
@@ -204,6 +206,7 @@
       <div class="ch" data-ch="p"><button type="button" class="btn">Pianul meu</button><input type="range" min="0" max="150" step="5" aria-label="Volumul pianului din aplicație"><output></output></div>
       <div class="fx two"><button type="button" class="btn" data-hd="l">Mâna stângă</button><button type="button" class="btn" data-hd="r">Mâna dreaptă</button></div>
       <div class="fx"><button type="button" class="btn" id="eo">Ecou</button><input type="range" id="ev" min="0" max="100" step="5" aria-label="Cât ecou"><output id="ev-o"></output></div>
+      <p id="mxe" class="leg" hidden></p>
       <div class="fx"><button type="button" class="btn" id="pdl">Pedală</button><span class="leg">ține notele legate, ca piciorul pe pedală</span></div></div>
     <div id="rest">
     <h2>Harta piesei</h2>
@@ -252,7 +255,7 @@
     </details>
     </div>
   </section>
-  <p class="cred">Partitura e desenată cu <a href="https://opensheetmusicdisplay.org/">OpenSheetMusicDisplay</a>, BSD-3-Clause. Sunet de pian: Salamander Grand Piano, Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, scurtat. Ascultarea pianului: <a href="https://github.com/spotify/basic-pitch">Basic Pitch</a> și TensorFlow.js, Apache-2.0.</p>
+  <p class="cred">Partitura e desenată cu <a href="https://opensheetmusicdisplay.org/">OpenSheetMusicDisplay</a>, BSD-3-Clause. Sunet de pian: Salamander Grand Piano, Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, scurtat. <span id="ver"></span> Ascultarea pianului: <a href="https://github.com/spotify/basic-pitch">Basic Pitch</a> și TensorFlow.js, Apache-2.0.</p>
 </main>
 
 <script>
@@ -702,18 +705,18 @@ async function mixLoad() { // decodează canalele piesei curente; dacă nu merge
     if (!MX.node) { await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([MIXER], { type: 'text/javascript' }))); const n = MX.node = new AudioWorkletNode(ctx, 'mixer', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] }), c = ctx.createDynamicsCompressor(); c.threshold.value = -4; c.knee.value = 3; c.ratio.value = 12; c.attack.value = .002; c.release.value = .15; n.connect(c); c.connect(ctx.destination); n.port.onmessage = (e) => { if (e.data.t0 != null) { MX.t0 = e.data.t0; if (MX.go) MX.go(); } if (e.data.end) { MX.p0 = MX.dur; MX.on = false; MX.end = true; } }; }
     mx.pause(); MX.key = ''; $('clock').textContent = 'Pregătesc sunetul…'; const L = [], tr = []; let dur = 0;
     for (const [k] of are) { const x = await db.voice(k + '/' + id); if (!x) continue; const b = await ctx.decodeAudioData(x.buf.slice(0)), i16 = (c) => { const f = b.getChannelData(c), o = new Int16Array(f.length); for (let i = 0; i < f.length; i++) o[i] = Math.max(-1, Math.min(1, f[i])) * 32767; return o; }; if (P.id !== id) return false; const l = i16(0), r = b.numberOfChannels > 1 ? i16(1) : l; L.push({ k, l, r }); tr.push(l.buffer); if (r !== l) tr.push(r.buffer); dur = Math.max(dur, b.duration); }
-    if (!L.length) return false; MX.has = L.map((x) => x.k); MX.dur = dur; MX.node.port.postMessage({ load: L }, tr); MX.key = id; setVol(); return true;
-  } catch (e) { MX.bad = true; console.warn('mixer', e); return false; }
+    if (!L.length) return false; MX.has = L.map((x) => x.k); MX.dur = dur; MX.node.port.postMessage({ load: L }, tr); MX.key = id; setVol(); MX.err = ''; return true;
+  } catch (e) { MX.bad = true; MX.err = String((e && e.message) || e); console.warn('mixer', e); mixShow(); return false; }
 }
 /* volumele: fiecare canal are cursor și buton de oprit; se aud imediat */
 const VK = { v: 'vv', o: 'ov', r: 'rv', p: 'pv' }, PRE = { voce: '1000', vp: '1001', ghid: '1110', instr: '0110', tot: '1111' }, okSrc = (x) => (PRE[x] || x === 'mix' ? x : 'voce'); let vg = null;
 const sect = () => mode === 'listen' || mode === 'loop', lev = (c) => (sect() ? (c === 'v' || c === 'p' || O.mu[c]) : O.mu[c]) ? O[VK[c]] / 100 : 0;
 function setVol() {
   if (pg) pg.gain.setTargetAtTime(mode === 'all' && vk() ? lev('p') : O.pv / 100, ctx.currentTime, .015); if (MX.key) MX.node.port.postMessage({ g: MX.has.map((k) => lev(CHN.find((x) => x[0] === k)[1])) });
-  const v = Math.max(lev('v'), .0001); if (vg) { vg.gain.value = v; return; } if (vo !== va) return; if (v <= 1) { va.volume = v; if (Math.abs(va.volume - v) < .02) return; }
+  const v = lev('v'); if (vo === va && what) va.muted = v < .005; if (vg) { vg.gain.value = v; return; } if (vo !== va) return; if (v <= 1 && !IOS) { va.volume = v; if (Math.abs(va.volume - v) < .02) return; }
   if (!ctx) return; try { const m = ctx.createMediaElementSource(va); vg = ctx.createGain(); m.connect(vg); vg.connect(ctx.destination); va.volume = 1; vg.gain.value = v; } catch (e) { vg = null; }
 }
-function mixShow() { document.querySelectorAll('.ch').forEach((d) => { const c = d.dataset.ch, on = src === 'pian' && big ? c === 'p' : !!O.mu[c]; d.querySelector('button').setAttribute('aria-pressed', String(on || (!big && (c === 'v' || c === 'p')))); d.querySelector('input').value = O[VK[c]]; d.querySelector('output').textContent = O[VK[c]] + '%'; const k = CHN.find((x) => x[1] === c); d.classList.toggle('no', !!k && !(VO && VO.are.includes(k[0]))); }); const oo = document.querySelector('.ch[data-ch=o] button'); oo.textContent = VO && VO.are.includes('pian') ? 'Orchestra' : 'Instrumentalul'; $('src').value = src; }
+function mixShow() { document.querySelectorAll('.ch').forEach((d) => { const c = d.dataset.ch, on = src === 'pian' && big ? c === 'p' : !!O.mu[c]; d.querySelector('button').setAttribute('aria-pressed', String(on || (!big && (c === 'v' || c === 'p')))); d.querySelector('input').value = O[VK[c]]; d.querySelector('output').textContent = O[VK[c]] + '%'; const k = CHN.find((x) => x[1] === c); d.classList.toggle('no', !!k && !(VO && VO.are.includes(k[0]))); }); const oo = document.querySelector('.ch[data-ch=o] button'); $('mxe').hidden = !MX.bad; if (MX.bad) $('mxe').textContent = 'Canalele separate n-au pornit aici: ' + MX.err; oo.textContent = VO && VO.are.includes('pian') ? 'Orchestra' : 'Instrumentalul'; $('src').value = src; }
 function setSrc(x) { src = x; if (PRE[x]) ['v', 'o', 'r', 'p'].forEach((c, i) => { O.mu[c] = +PRE[x][i]; }); if (x !== 'pian') O.vs = x; put('antrenor-setari', O); mixShow(); if (ctx) setVol(); }
 function chan(c, on) { // un canal pornit sau oprit cu mâna: devine „Mixul meu”
   if (!big) { O.mu[c] = on ? 1 : 0; put('antrenor-setari', O); mixShow(); setVol(); return; }
@@ -1226,6 +1229,9 @@ async function raft(pass) {
   } finally { rbusy = false; }
 }
 $('rf').onsubmit = (e) => { e.preventDefault(); const v = $('rp').value; if (!v.trim()) return; raftNote('Deschid…'); raft(v); };
+/* versiunea: pagina întreabă din când în când dacă a apărut una nouă */
+const VER = '25.12-1519'; $('ver').textContent = 'Versiunea ' + VER + '.'; const isNew = () => fetch('versiune.json?' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((x) => { if (x.v !== VER) $('upd').hidden = false; }).catch(() => {});
+$('upd').querySelector('button').onclick = () => location.reload(); setInterval(() => { if (!document.hidden) isNew(); }, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) isNew(); }); setTimeout(isNew, 3000);
 if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 addEventListener('online', () => raft());
 addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('over'); }); addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('over'); });
