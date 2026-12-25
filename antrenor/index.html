@@ -49,6 +49,7 @@
 
     #drop { border: 2.5px dashed var(--muted); border-radius: 18px; padding: clamp(1.2rem, 4vw, 2.6rem); margin: 1rem 0; text-align: center; }
     #drop p { margin-inline: auto; } #drop.over, body.over #drop { border-color: var(--rt); border-style: solid; }
+    #solo { order: 2; } #mine { order: 1; } #sing { order: 0; } #sl { list-style: none; padding: 0; margin: 0 0 .5rem; } #sl li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; } #sa { width: 100%; max-width: 560px; }
     #lib { display: flex; flex-direction: column; gap: 0.5rem; margin: 0.6rem 0; padding: 0; list-style: none; }
     #lib li { display: flex; gap: 0.5rem; max-width: none; margin: 0; } #lib .open { flex: 1; text-align: left; }
 
@@ -144,6 +145,7 @@
       <div class="row" id="pl" role="group" aria-label="Piesele din rând"></div>
       <div class="row" style="margin-top:.7rem"><button class="btn go" id="plgo">Pornește-le una după alta</button><select id="plv" class="btn" aria-label="Ce se aude"><option value="voce">Doar vocea</option><option value="ghid">Vocea și orchestra încet</option></select></div>
     </div>
+    <div id="solo" hidden><h2>Încă fără partitură</h2><p>Doar vocea, ca să cânți după ureche.</p><ul id="sl"></ul><audio id="sa" controls hidden></audio></div>
     <div id="mine" hidden><h2>Piesele mele</h2><ul id="lib"></ul></div>
   </section>
 
@@ -257,7 +259,9 @@ const db = (() => {
     saveInk: (id, s) => run('readwrite', (t) => t.put({ id, s }), 'notite').catch(() => {}),
     voice: (id) => run('readonly', (s) => s.get(id), 'voci').catch(() => null),
     voices: () => run('readonly', (s) => s.getAll(IDBKeyRange.bound('harta/', 'harta/\uffff')), 'voci').catch(() => []).then((x) => x || []),
+    solos: () => run('readonly', (s) => s.getAll(IDBKeyRange.bound('solo/', 'solo/\uffff')), 'voci').catch(() => []).then((x) => x || []),
     saveVoice: (x) => run('readwrite', (s) => s.put(x), 'voci'),
+    dropSolo: (id) => run('readwrite', (s) => s.delete('solo/' + id), 'voci').catch(() => {}),
     del: (id) => { ram.delete(id); ['harta/', 'voce/', 'ghid/'].forEach((k) => run('readwrite', (s) => s.delete(k + id), 'voci').catch(() => {})); return run('readwrite', (s) => s.delete(id)).catch(() => {}); }
   };
 })();
@@ -973,6 +977,7 @@ async function addFiles(fs) {
 }
 async function shelf() {
   const L = await db.all(), H = (await db.voices()).filter((x) => L.some((p) => p.id === x.piesa)).sort((x, y) => x.nr - y.nr); $('mine').hidden = !L.length; $('home').classList.toggle('has', !!L.length); $('sing').hidden = !H.length;
+  const Q = await db.solos(); $('solo').hidden = !Q.length; $('sl').replaceChildren(...Q.map((x) => el('li', {}, el('span', { textContent: x.piesa }), ...x.are.map((k) => el('button', { className: 'btn go', type: 'button', textContent: k === 'voce' ? 'Vocea' : 'Voce + ghid', onclick: async () => { const d = await db.voice(k + '/' + x.piesa); if (!d) return; const a1 = $('sa'); if (a1.src) URL.revokeObjectURL(a1.src); a1.src = URL.createObjectURL(new Blob([d.buf], { type: d.type })); a1.hidden = false; a1.play().catch(() => {}); } })))));
   const inn = () => H.map((x) => x.piesa).filter((x) => !O.out.includes(x)), fresh = () => { $('plgo').disabled = !inn().length; };
   $('pl').replaceChildren(...H.map((x) => { const k = el('button', { className: 'btn', type: 'button', textContent: x.piesa.split(' - ')[0] }), show = () => k.setAttribute('aria-pressed', String(!O.out.includes(x.piesa))); k.onclick = () => { O.out = O.out.includes(x.piesa) ? O.out.filter((y) => y !== x.piesa) : [...O.out, x.piesa]; put('antrenor-setari', O); show(); fresh(); }; show(); return k; })); fresh();
   $('plgo').onclick = () => singAll(inn()); $('plv').value = O.vs;
@@ -981,6 +986,7 @@ async function shelf() {
 $('plv').onchange = (e) => { O.vs = e.target.value; put('antrenor-setari', O); };
 function open(p) { if (!load(p)) return; src = 'pian'; findVoice(p); return place(G.a, G.hand); }
 function load(p) {
+  $('sa').pause();
   try { S = parse(p.xml); } catch (e) { $('err').textContent = p.name + ': ' + (ERR[e.message] || 'nu se poate citi'); return false; }
   P = p; G = mem('antrenor-p-' + p.id, { a: 0, hand: 'r' }); const si = S.sets[G.set] ? G.set : 0; set = S.sets[si]; set.key = si ? 'p' + si : '';
   $('part').replaceChildren(...S.sets.map((x, i) => el('option', { value: i, textContent: x.name || 'Pian ' + (i + 1) }))); $('part').value = si; $('partw').hidden = S.sets.length < 2; newChords();
@@ -988,7 +994,7 @@ function load(p) {
   F = null; $('home').hidden = true; $('work').hidden = false; $('back').hidden = false; $('name').textContent = p.name; document.title = p.name + ' · Antrenor de pian'; scrollTo(0, 0);
   VO = null; $('acc').hidden = $('src').hidden = true; db.put({ ...p, at: Date.now() }); return true;
 }
-$('back').onclick = (e) => { if (e && e.preventDefault) e.preventDefault(); stop(); PL = null; $('busy').textContent = ''; $('home').hidden = false; $('work').hidden = true; $('back').hidden = true; document.title = 'Antrenor de pian'; shelf(); };
+$('back').onclick = (e) => { if (e && e.preventDefault) e.preventDefault(); stop(); PL = null; $('sa').pause(); $('busy').textContent = ''; $('home').hidden = false; $('work').hidden = true; $('back').hidden = true; document.title = 'Antrenor de pian'; shelf(); };
 if (IOS) $('file').removeAttribute('accept'); // altfel aplicația Fișiere arată .mxl cu gri
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* */ }
 $('pick').onclick = () => $('file').click(); $('file').onchange = (e) => { addFiles([...e.target.files]); e.target.value = ''; };
@@ -1008,12 +1014,15 @@ async function raft(pass) {
     $('raft').hidden = false; const old = await db.voice('raft'); let k = pass ? await raftKey(pass, r) : old && old.k, I = null; if (!k) { rk = null; return raftNote(''); }
     try { I = JSON.parse(new TextDecoder().decode(await unseal(k, b64(r.idx)))); } catch (e) { rk = null; return raftNote(pass ? 'Parola nu e bună. Mai încearcă.' : 'Parola raftului s-a schimbat.'); }
     rk = k; await db.saveVoice({ id: 'raft', k }).catch(() => {});
-    const have = new Map((await db.all()).map((p) => [p.id, p])), H = new Map((await db.voices()).map((x) => [x.piesa, x])), L = I.piese.filter((p) => !O.gone.includes(p.id)), job = [];
+    const have = new Map((await db.all()).map((p) => [p.id, p])), H = new Map((await db.voices()).map((x) => [x.piesa, x])), L = I.piese.filter((p) => !O.gone.includes(p.id)), job = [], metas = [];
     L.forEach((p, i) => { const h = have.get(p.id); if (!h || h.raft !== p.h) job.push(async () => { const xml = await readFile(new File([await get(p.f)], p.id + '.mxl')); parse(xml); await db.put({ id: p.id, name: p.id, xml, raft: p.h, at: (h && h.at) || 1000 - i }); }); });
     const nS = job.length;
-    L.forEach((p, i) => { const v = p.voce; if (!v) return; const h = H.get(p.id); if (h && h.raft === v.h) return; job.push(async () => { const are = []; for (const t of ['voce', 'ghid']) if (v[t]) { await db.saveVoice({ id: t + '/' + p.id, buf: await get(v[t]), type: 'audio/mp4' }); are.push(t); } await db.saveVoice({ id: 'harta/' + p.id, piesa: p.id, nr: v.nr, harta: v.harta, are, raft: v.h }); if (what.startsWith(p.id)) what = ''; }); });
+    L.forEach((p, i) => { const v = p.voce; if (!v) return; const h = H.get(p.id); if (h && h.raft === v.h) { if (h.nr !== v.nr) metas.push({ ...h, nr: v.nr }); return; } job.push(async () => { const are = []; for (const t of ['voce', 'ghid']) if (v[t]) { await db.saveVoice({ id: t + '/' + p.id, buf: await get(v[t]), type: 'audio/mp4' }); are.push(t); } await db.saveVoice({ id: 'harta/' + p.id, piesa: p.id, nr: v.nr, harta: v.harta, are, raft: v.h }); if (what.startsWith(p.id)) what = ''; }); });
+    const S1 = new Map((await db.solos()).map((x) => [x.piesa, x])); for (const x of metas) await db.saveVoice(x);
+    (I.doar || []).forEach((p) => { const h = S1.get(p.id); if (h && h.raft === p.h) return; job.push(async () => { for (const t of ['voce', 'ghid']) await db.saveVoice({ id: t + '/' + p.id, buf: await get(p[t]), type: 'audio/mp4' }); await db.saveVoice({ id: 'solo/' + p.id, piesa: p.id, are: ['voce', 'ghid'], raft: p.h }); }); });
+    for (const x of S1.values()) if (!(I.doar || []).some((p) => p.id === x.piesa)) await db.dropSolo(x.piesa); // a primit partitură între timp
     const get = async (f) => unseal(k, new Uint8Array(await (await grab(f)).arrayBuffer())); let n = 0, bad = 0;
-    for (const j of job) { raftNote(n < nS ? `Aduc partiturile: ${n + 1} din ${nS}…` : `Aduc vocile: ${n - nS + 1} din ${job.length - nS}…`); try { await j(); } catch (e) { bad++; if (e && e.name === 'QuotaExceededError') { raftNote('Nu mai e loc în memoria browserului.'); break; } } n++; if (n >= nS && !$('home').hidden) await shelf(); }
+    for (const j of job) { raftNote(n < nS ? `Aduc partiturile: ${n + 1} din ${nS}…` : `Aduc vocile: ${n - nS + 1} din ${job.length - nS}…`); try { await j(); } catch (e) { bad++; if (e && e.name === 'QuotaExceededError') { raftNote('Nu mai e loc în memoria browserului.'); break; } } n++; if (n >= nS && !$('home').hidden) await shelf(); } if (metas.length && !job.length && !$('home').hidden) await shelf();
     raftNote(bad ? `${bad} din ${job.length} nu s-au putut aduce. Reîncarcă pagina ca să mai încerce.` : job.length ? 'Toate piesele sunt pe dispozitiv. Merg și fără internet.' : '');
   } finally { rbusy = false; }
 }
