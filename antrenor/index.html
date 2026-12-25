@@ -285,6 +285,7 @@
       <label class="chk"><input type="checkbox" id="o-both"> Când exersez o mână, arată mai șters și clapele celeilalte</label>
       <label class="chk"><input type="checkbox" id="o-names"> Numele notelor pe clape</label>
       <label class="chk"><input type="checkbox" id="o-flip"> Foaia se întoarce animat, după deget</label>
+      <p><button class="btn" id="prb" type="button">Probă de microfon</button> Înregistrează 25 de secunde din pianul tău și îți dă un fișier. Dacă te aude prost, trimite-mi-l și îl învăț pianul tău.</p>
       <label class="chk"><input type="checkbox" id="o-fall"> Note care cad spre clape, ca să vezi dinainte ce urmează</label>
       <div class="row" style="margin-top:.6rem"><button class="btn" id="midi">Conectează pianul (MIDI)</button><span id="midi-s"></span></div>
     </details>
@@ -340,7 +341,7 @@
       <li>Dacă e prea sus sau prea jos pentru tine, mută tonalitatea din dreapta sus. Dacă te doare sau răgușești, oprește-te: nu e semn de progres.</li></ol>
       <p>Numerele vin din înregistrări, din vocea scoasă din mix, deci pot greși la notele foarte scurte și acolo unde cântă și altcineva. Ce simte ea când cântă, cum respiră sau unde pune vocea nu se poate citi din sunet: pentru asta ai nevoie de un profesor.</p></details>
   </section>
-  <p class="cred">Partitura e desenată cu <a href="https://opensheetmusicdisplay.org/">OpenSheetMusicDisplay</a>, BSD-3-Clause. Sunet de pian: Salamander Grand Piano, Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, scurtat. Partiturile clasice: <a href="https://musetrainer.github.io/library/">MuseTrainer library</a>, domeniul public. <span id="ver"></span> Ascultarea pianului: <a href="https://github.com/spotify/basic-pitch">Basic Pitch</a> și TensorFlow.js, Apache-2.0.</p>
+  <p class="cred">Partitura e desenată cu <a href="https://opensheetmusicdisplay.org/">OpenSheetMusicDisplay</a>, BSD-3-Clause. Sunet de pian: Salamander Grand Piano, Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, scurtat. Partiturile clasice: <a href="https://musetrainer.github.io/library/">MuseTrainer library</a>, domeniul public. <span id="ver"></span> Ascultarea pianului: rețea proprie, antrenată pe <a href="https://www.tsi.telecom-paris.fr/aao/en/2010/07/08/maps-database-a-piano-database-for-multipitch-estimation-and-automatic-transcription-of-music/">MAPS</a> (V. Emiya, <a href="https://creativecommons.org/licenses/by-nc-sa/2.0/">CC BY-NC-SA</a>), rulată cu TensorFlow.js, Apache-2.0.</p>
 </main>
 
 <script>
@@ -1319,8 +1320,8 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === 'Escape' && mode) { stop(); idle(); }
 });
 document.addEventListener('keyup', (e) => { if (e.key === ' ' && (big || mode === 'step') && e.target.tagName === 'BUTTON') e.preventDefault(); });
-/* ---------- microfonul: un model mic (Basic Pitch) aude atacurile; partitura ne spune ce să căutăm, deci cerem mai puține dovezi pentru nota așteptată decât pentru una străină ---------- */
-let MIC = null, LQ = [], LM = new Map(), LS = { n: 0, ok: 0 }; const HARM = new Set([12, 19, 24, 28, 31, 36]), HE = .5, HW = .78, HD = 43844 / 172 / 22050, ear = () => midi || MIC;
+/* ---------- microfonul: o rețea mică, antrenată doar pe pian, aude atacurile; partitura ne spune ce să căutăm, deci cerem mai puține dovezi pentru nota așteptată decât pentru una străină ---------- */
+let MIC = null, LQ = [], LM = new Map(), LS = { n: 0, ok: 0 }; const HARM = new Set([12, 19, 24, 28, 31, 36]), HE = .22, HW = .72, HD = .02, ear = () => midi || MIC;
 let tipT = 0; function tip(t) { $('tip').textContent = t; $('tip').hidden = !t; clearTimeout(tipT); if (t) tipT = setTimeout(() => { $('tip').hidden = true; }, 7000); }
 const micShow = (t) => document.querySelectorAll('.mic').forEach((x) => { x.setAttribute('aria-pressed', String(!!MIC)); x.textContent = t || 'Microfon'; });
 const sess = (t) => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) { /* */ } };
@@ -1336,17 +1337,22 @@ async function micOn() {
   
   try {
     await earLoad();
-    const inp = ctx.createMediaStreamSource(st), nd = new AudioWorkletNode(ctx, 'ureche', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, channelCountMode: 'explicit' }), z = ctx.createGain(), wk = new Worker('auz/auz.js'); z.gain.value = 0; inp.connect(nd); nd.connect(z); z.connect(ctx.destination);
-    const me = MIC = { st, inp, nd, z, wk, h: new Map(), now: 0, ready: false, pk: 0, ms: 0 }; wk.postMessage({ rate: ctx.sampleRate }); let pend = [], free = false; const send = () => { if (free && pend.length) { free = false; wk.postMessage({ q: pend }, pend.map((c) => c.x.buffer)); pend = []; } }; nd.port.onmessage = (e) => { if (MIC !== me) return; if (me.ready) pend.push(e.data); send(); }; micShow('Pornesc…');
+    const inp = ctx.createMediaStreamSource(st), nd = new AudioWorkletNode(ctx, 'ureche', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, channelCountMode: 'explicit' }), z = ctx.createGain(), wk = new Worker('auz/pian.js'); z.gain.value = 0; inp.connect(nd); nd.connect(z); z.connect(ctx.destination);
+    const me = MIC = { st, inp, nd, z, wk, h: new Map(), now: 0, ready: false, pk: 0, ms: 0 }; wk.postMessage({ rate: ctx.sampleRate, bin: 'pian1.bin' }); let pend = [], free = false; const send = () => { if (free && pend.length) { free = false; wk.postMessage({ q: pend }, pend.map((c) => c.x.buffer)); pend = []; } }; nd.port.onmessage = (e) => { if (MIC !== me) return; if (me.ready) pend.push(e.data); send(); }; micShow('Pornesc…');
     wk.onerror = () => { if (MIC === me) { micOff(); tip('Ascultarea nu a pornit pe dispozitivul acesta.'); } };
     wk.onmessage = (e) => { const d = e.data; if (MIC !== me) return; if (d.fail) { micOff(); return tip('Ascultarea nu a pornit: ' + d.fail); } if (d.idle) { free = true; return send(); } if (d.ready) { free = true; me.ready = true; micShow('Te ascult'); tip(mode === 'all' && lev('p') ? 'Te ascult. Pianul din pagină cântă și el: pune căști sau dă-l la 0 din „Volum”, altfel îl confund cu tine.' : !mode ? 'Te ascult. Cântă de oriunde din piesă: îți arăt clapa și locul din partitură.' : 'Te ascult. Pune tableta pe pian. Dacă sună vocea sau pianul din pagină, folosește căști.'); if (!mode) FO = null; return; }
       free = true; send(); for (let j = 0; j < d.k; j++) { const i = Math.round((d.t + j * d.dt) / HD), v = d.on.subarray(j * 88, j * 88 + 88), o = me.h.get(i); if (o) { for (let p = 0; p < 88; p++) if (v[p] > o[p]) o[p] = v[p]; } else me.h.set(i, v.slice()); }
-      me.now = d.t + (d.k - 1) * d.dt; me.pk = d.pk; me.ms = d.ms; const old = Math.round((me.now - 60) / HD); for (const i of me.h.keys()) { if (i >= old) break; me.h.delete(i); } hearing(); };
+      me.now = d.t + (d.k - 1) * d.dt; me.pk = d.pk; me.ms = d.ms; me.top = Math.max(me.top || 0, d.pk); if (!me.t0) me.t0 = me.now; else if (!me.told && me.now - me.t0 > 9 && me.top < .004) { me.told = 1; tip('Te aud foarte slab. Pune tableta mai aproape de pian și vezi să nu fie microfonul acoperit de husă.'); } const old = Math.round((me.now - 60) / HD); for (const i of me.h.keys()) { if (i >= old) break; me.h.delete(i); } hearing(); };
   } catch (e) { st.getTracks().forEach((x) => x.stop()); MIC = null; micShow(); tip('Ascultarea nu a pornit: ' + e.message); }
   if (mode === 'loop') { stop(); go('loop'); }
 }
 function micOff() { const x = MIC; MIC = null; if (FO) { if (FO.mark) FO.mark.forEach(([h, t]) => cls(h, t, 'now', false)); FO = null; } micShow(); if (!x) return; try { x.st.getTracks().forEach((q) => q.stop()); x.inp.disconnect(); x.nd.disconnect(); x.z.disconnect(); x.wk.terminate(); } catch (e) { /* */ } try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* */ } if (mode === 'loop') { stop(); idle(); } }
 document.querySelectorAll('.mic').forEach((x) => { x.onclick = () => micOn(); });
+$('prb').onclick = async () => { // 25 de secunde din pianul lui, într-un fișier pe care îl poate trimite
+  const k = $('prb'); if (k.disabled) return; audio(); if (mode) { stop(); idle(); } let st; try { st = await micGet(); } catch (e) { return tip(micErr(e)); } k.disabled = true; try { await earLoad(); const s1 = ctx.createMediaStreamSource(st), nd = new AudioWorkletNode(ctx, 'ureche', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, channelCountMode: 'explicit' }), z = ctx.createGain(), P1 = []; z.gain.value = 0; s1.connect(nd); nd.connect(z); z.connect(ctx.destination); nd.port.onmessage = (e) => P1.push(e.data.x);
+    for (let i = 25; i > 0; i--) { k.textContent = i > 13 ? `Apasă câteva clape, rar, una câte una… ${i}` : `Acum cântă ceva obișnuit… ${i}`; await new Promise((r) => setTimeout(r, 1000)); } nd.disconnect(); s1.disconnect(); z.disconnect(); const n = P1.length * 2048, b = new DataView(new ArrayBuffer(44 + n * 2)), w = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0))), sr = ctx.sampleRate; w(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, sr, true); b.setUint32(28, sr * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, n * 2, true); let o = 44; P1.forEach((x) => x.forEach((v) => { b.setInt16(o, Math.max(-1, Math.min(1, v)) * 32767, true); o += 2; }));
+    const f = new File([b.buffer], 'proba pian.wav', { type: 'audio/wav' }), go = async () => { try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e.name === 'AbortError') return; } const a1 = el('a', { href: URL.createObjectURL(f), download: f.name }); document.body.append(a1); a1.click(); a1.remove(); }; k.textContent = 'Salvează proba'; k.disabled = false; const old = k.onclick; k.onclick = async () => { await go(); k.textContent = 'Probă de microfon'; k.onclick = old; };
+  } catch (e) { k.textContent = 'Probă de microfon'; k.disabled = false; tip('Proba nu a mers: ' + e.message); } st.getTracks().forEach((x) => x.stop()); sess('playback'); };
 function peak(m, x, y) { // cel mai tare atac al notei m între două momente
   let p = 0, t = 0; if (m < 21 || m > 108) return { p, t }; const q = m - 21, h = MIC.h, A = Math.ceil(x / HD), B1 = Math.floor(Math.min(y, MIC.now) / HD), v = (i) => { const o = h.get(i); return o ? o[q] : 0; };
   for (let i = A; i <= B1; i++) { const c = v(i); if (c > p && c >= v(i - 1) && c >= v(i + 1)) { p = c; t = i * HD; } } return { p, t };
@@ -1355,7 +1361,7 @@ function heard(m, x, y, ex) { // nota așteptată s-a auzit? o vecină mai tare 
   const r = peak(m, x, y); if (r.p < HE) return null; for (const d of [-2, -1, 1, 2]) if (!ex.has(m + d) && peak(m + d, r.t - .1, r.t + .13).p > r.p + .12) return null; return r;
 }
 function strange(x, y, ex) { // note tari pe care nu le aștepta nimeni și care nu sunt armonice
-  const o = []; for (let m = 21; m <= 108; m++) { if (ex.has(m)) continue; const r = peak(m, x, y); if (r.p < HW) continue; let bad = [...ex].some((q) => HARM.has(m - q)) || peak(m, r.t - 1.5, r.t - .1).p > HE; for (let q = 21; q <= 108 && !bad; q++) if ((HARM.has(m - q) || q - m === 12) && peak(q, r.t - .13, r.t + .13).p >= HE) bad = true; if (!bad) o.push({ m, t: r.t }); }
+  const o = []; for (let m = 21; m <= 108; m++) { if (ex.has(m)) continue; const r = peak(m, x, y); if (r.p < HW) continue; let bad = (r.p < .85 && [...ex].some((q) => HARM.has(m - q))) || peak(m, r.t - .25, r.t - .05).p > HF; for (let q = 21; q <= 108 && !bad; q++) if (r.p < .85 && (HARM.has(m - q) || q - m === 12) && peak(q, r.t - .1, r.t + .1).p >= Math.max(HF, r.p)) bad = true; if (!bad) o.push({ m, t: r.t }); }
   return o;
 }
 function hearing() {
@@ -1365,10 +1371,10 @@ function hearing() {
     for (let g = 0; g < 8; g++) {
       const i = W.i, s = W.s[i]; if (!s) break; const ex = new Set([...s.notes, ...(W.s[i + 1] ? W.s[i + 1].notes : [])].map((n) => n.m)); let mv = false;
       for (const n of s.notes.filter((n) => W.end || !W.got.has(n.m))) { const r = heard(n.m, W.tm, now, ex); if (!r) continue; W.tl = Math.max(W.tl || 0, r.t); stepPress(n.m); if (W.i !== i || W.end) { W.tm = W.tl + .07; W.tl = 0; mv = true; break; } }
-      if (!mv) { const z = strange(Math.max(W.tm, W.tx || 0), now - .16, ex)[0]; if (z && !W.end) { W.tx = z.t + .3; stepPress(z.m); } break; }
+      if (!mv) { const z = strange(Math.max(W.tm, W.tx || 0), now - .06, ex)[0]; if (z && !W.end) { W.tx = z.t + .3; stepPress(z.m); } break; }
     }
   } else if (mode === 'read' && R && R.cur) {
-    if (R.tm == null || R.tc !== R.cur) { R.tc = R.cur; R.tm = ctx.currentTime - .05; } const ex = new Set([R.cur.m]), r = heard(R.cur.m, R.tm, now, ex); if (r) { readPress(R.cur.m); R.tm = now; } else { const z = strange(R.tm, now - .16, ex)[0]; if (z) { R.tm = z.t + .3; readPress(z.m); } }
+    if (R.tm == null || R.tc !== R.cur) { R.tc = R.cur; R.tm = ctx.currentTime - .05; } const ex = new Set([R.cur.m]), r = heard(R.cur.m, R.tm, now, ex); if (r) { readPress(R.cur.m); R.tm = now; } else { const z = strange(R.tm, now - .06, ex)[0]; if (z) { R.tm = z.t + .3; readPress(z.m); } }
   } else if (mode === 'all' && LQ.length) {
     const left = []; for (const q of LQ) {
       if (now < q.w + .14) { left.push(q); continue; } const ex = new Set(LQ.filter((z) => Math.abs(z.w - q.w) < .5).map((z) => z.n.m)), r = heard(q.n.m, q.w - .3, q.w + .38, ex); if (!r && now < q.w + .5) { left.push(q); continue; }
@@ -1426,11 +1432,11 @@ function foShow(C) {
 }
 function foText(x, y, l, r) { if (big) { $('ct').textContent = x; $('cx').textContent = y; $('nl').textContent = l ? 'Stânga: ' + l : ''; $('nr').textContent = r ? 'Dreapta: ' + r : ''; } else say(x + ' ', y); }
 function foHear(now) { // microfonul: ce atacuri au fost de data trecută încoace
-  const f = foInit(); if (f.tm == null || f.tm < now - 3) f.tm = now - .3; const x = f.tm, y = now - .14; if (y - x < .04) return; f.tm = y; if (x < quiet) return; const T = f.cur, ex = new Set(T.lock ? T.st.slice(Math.max(0, T.j - 1), T.j + 5).flatMap((q) => [...q.p]) : []), o = [];
-  for (let m = 21; m <= 108; m++) { const r = peak(m, x, y); if (r.p < (ex.has(m) ? HE : HF)) continue; let bad = false, h = false; for (const d of [-2, -1, 1, 2]) if (peak(m + d, r.t - .1, r.t + .13).p > r.p + .05) bad = true; if (bad) continue; for (let q = 21; q < m && !h; q++) if (HARM.has(m - q) && peak(q, r.t - .13, r.t + .13).p >= HE) h = true; o.push({ m, h, ...r }); }
+  const f = foInit(); if (f.tm == null || f.tm < now - 3) f.tm = now - .3; const x = f.tm, y = now - .03; if (y - x < .04) return; f.tm = y; if (x < quiet) return; const T = f.cur, ex = new Set(T.lock ? T.st.slice(Math.max(0, T.j - 1), T.j + 5).flatMap((q) => [...q.p]) : []), o = [];
+  for (let m = 21; m <= 108; m++) { const r = peak(m, x, y); if (r.p < (ex.has(m) ? HE : HF)) continue; let bad = false, h = false; for (const d of [-1, 1]) if (r.p < .8 && peak(m + d, r.t - .06, r.t + .06).p > r.p + .1) bad = true; if (bad) continue; for (let q = 21; q < m && !h && r.p < .6; q++) if (HARM.has(m - q) && peak(q, r.t - .08, r.t + .08).p >= r.p) h = true; o.push({ m, h, ...r }); }
   o.sort((u, v) => u.t - v.t || u.m - v.m).forEach((n) => foNote(n.m, n.t, n.p, n.h)); if (f.pend && y - f.pend.t > .075) foFlush();
 }
-let quiet = 0; const HF = .6; // cât timp nu ascult, fiindcă sună chiar tableta
+let quiet = 0; const HF = .55; // cât timp nu ascult, fiindcă sună chiar tableta
 const mark1 = (k) => { const [h, t] = k.split('@'), c = LM.get(k); cls(h, +t, 'ok', c === 'ok'); cls(h, +t, 'miss', c === 'miss'); };
 function micHits(want, x, y, win) { const o = [], used = []; want.forEach((n) => { const ex = new Set(want.filter((q) => Math.abs(q.w - n.w) < .5).map((q) => q.m)); let r = heard(n.m, n.w - win, n.w + win, ex); if (r && used.some((u) => u.m === n.m && Math.abs(u.t - r.t) < .06)) r = null; if (r) { used.push({ m: n.m, t: r.t }); o.push({ m: n.m, t: r.t }); } }); const T = [...new Set(want.map((n) => n.w))]; T.forEach((w, i) => { const e = T[i + 1] || y; strange(w - .05, Math.min(e - .05, w + 2), new Set(want.filter((q) => Math.abs(q.w - w) < .6).map((q) => q.m))).forEach((z) => { if (!o.some((u) => u.m === z.m && Math.abs(u.t - z.t) < .3)) o.push(z); }); }); return o; }
 
@@ -1661,7 +1667,7 @@ function vsSay(r) { if (r.oct && !O.vsc) { O.vsc = Math.max(-2, Math.min(1, -r.o
 const med = (x) => (x.length ? [...x].sort((p, q) => p - q)[x.length >> 1] : null);
 function vsNotes(i, r, me, L0) { // greșelile dintr-o frază
   const f = VS.L.fr[i], o = [], T1 = G.tr || 0, N = f.n.filter((q) => q[1] > .15), M = me.map(([t, m]) => [t - r.lag, m + 12 * r.oct]), add = (t, d, w, x, m) => o.push({ i, t, d, w, x, m });
-  const e0 = M.filter(([t]) => t > f.a - .6 && t < f.a + 2.5).map((q) => q[0]).find((t, k, A) => A[k + 3] != null && A[k + 3] - t < .3), late = e0 == null ? null : e0 + r.lag - L0 - f.a; if (late != null && Math.abs(late) > .25) add(f.a, .6, .5 + Math.min(1, Math.abs(late)), `ai intrat cu ${zec(Math.abs(late))} s ${late > 0 ? 'prea târziu' : 'prea devreme'}`, N[0] && N[0][2]);
+  const pv = VS.L.fr[i - 1], a0 = Math.max(f.a - .6, pv ? pv.b + .15 : 0), e0 = M.filter(([t]) => t > a0 && t < f.a + 2.5).map((q) => q[0]).find((t, k, A) => A[k + 3] != null && A[k + 3] - t < .3), late = e0 == null ? null : e0 + r.lag - L0 - f.a; if (late != null && Math.abs(late) > .25) add(f.a, .6, .5 + Math.min(1, Math.abs(late)), `ai intrat cu ${zec(Math.abs(late))} s ${late > 0 ? 'prea târziu' : 'prea devreme'}`, N[0] && N[0][2]);
   let good = 0, heard1 = 0, all = 0; const G1 = []; N.forEach(([t, d, m], k) => { all += d; const c = r.note.find((q) => q[0] === t)[3], x = M.filter(([s]) => s > t && s < t + d), cov = new Set(x.map(([s]) => Math.floor((s - t) / .05))).size * .05 / d, p = N[k - 1], jump1 = p && t - p[0] - p[1] < .5 ? Math.abs(m - p[2]) : 0;
     if (c == null) { if (d >= .35) add(t, d, d, 'nu s-a auzit', m); G1.push({ m, d, jump1, bad: null, first: !k }); return; } heard1 += d; const bad = Math.abs(c) >= 50; if (!bad) good += d; G1.push({ m, d, jump1, bad, c, first: !k });
     if (Math.abs(c) >= 35 && d < .3) return; if (Math.abs(c) >= 35) add(t, d, d * Math.abs(c) / 60, `ai cântat ${bad ? TON(c / 100) : 'puțin'} prea ${c < 0 ? 'jos' : 'sus'}`, m);
@@ -1842,7 +1848,7 @@ async function raft(pass) {
 }
 $('rf').onsubmit = (e) => { e.preventDefault(); const v = $('rp').value; if (!v.trim()) return; raftNote('Deschid…'); raft(v); };
 /* versiunea: pagina întreabă din când în când dacă a apărut una nouă */
-const VER = '25.12-2017'; $('ver').textContent = 'Versiunea ' + VER + '.'; const isNew = () => fetch('versiune.json?' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((x) => { if (x.v !== VER) $('upd').hidden = false; }).catch(() => {});
+const VER = '25.12-2058'; $('ver').textContent = 'Versiunea ' + VER + '.'; const isNew = () => fetch('versiune.json?' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((x) => { if (x.v !== VER) $('upd').hidden = false; }).catch(() => {});
 $('upd').querySelector('button').onclick = () => location.reload(); setInterval(() => { if (!document.hidden) isNew(); }, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) isNew(); }); setTimeout(isNew, 3000);
 if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 addEventListener('online', () => raft());
