@@ -100,6 +100,8 @@
     body.big #all, body.big #acc { display: none; } #src, #nx { flex: none; } #sing .btn[aria-pressed=false] { opacity: .6; text-decoration: line-through; }
     #over { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 9; background: var(--bg); border: 2px solid var(--ink); border-radius: 16px; padding: .8rem 1.1rem; font-size: 1.5rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem .8rem; width: max-content; max-width: calc(100vw - 24px); }
     @media (min-width: 1000px) { #over { left: auto; right: 10px; bottom: auto; top: calc(50px + env(safe-area-inset-top)); transform: none; padding: .35rem .7rem; font-size: 1.35rem; } }
+    #home { display: flex; flex-direction: column; align-items: stretch; } #home.has #drop, #home.has > p:not(#err):not(#busy) { order: 3; } #home.has #drop { padding: 1rem; } #home.has > p:not(#err):not(#busy) { display: none; }
+    #rp { flex: 0 1 15em; cursor: text; } #rf label { flex: 1 1 18em; } #rs:empty { display: none; } #raft.yes h2 { display: none; }
     #lib li { flex-wrap: wrap; } #lib .open { flex: 1 1 240px; }
     @media (max-width: 999px) { body.big #player { flex: 1 1 100%; order: 3; } body.big .tools { order: 4; } body.big .nav { flex: 1; } }
     @media (max-width: 700px) { body.big #player { flex-wrap: wrap; } body.big #seek { flex-basis: 120px; } }
@@ -126,6 +128,9 @@
   <section id="home">
     <h1>Antrenor de pian</h1>
     <p>Încarci o partitură și o înveți pe bucăți de câteva măsuri: întâi o mână, apoi cealaltă, apoi amândouă. Tempoul crește abia când bucata îți iese.</p>
+    <div id="raft" hidden><h2>Raftul lui George</h2>
+      <form id="rf" class="row" autocomplete="off"><label for="rp">E închis cu o parolă. O scrii o singură dată pe fiecare dispozitiv.</label><input id="rp" class="btn" type="text" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx" size="16"><button class="btn go">Deschide</button></form>
+      <p id="rs" role="status"></p></div>
     <div id="drop">
       <p><button class="btn go" id="pick">Alege partituri</button></p>
       <p>sau trage fișierele aici. Merg cele <b>MusicXML</b>: .mxl, .musicxml sau .xml. Merge și un .zip cu toate deodată, inclusiv vocile.</p>
@@ -240,7 +245,7 @@ const r4 = (x) => Math.round(x * 1e4) / 1e4;
 /* ---------- ce ține minte pagina ---------- */
 const mem = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(k) || '{}') }; } catch (e) { return { ...d }; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* mod privat */ } };
-const O = mem('antrenor-setari', { guide: true, other: false, click: true, show: true, names: true, ped: true, zp: 1, zb: 0, ch: true, both: true, bk: true, sp: 100, vs: 'voce', out: [], len: innerWidth < 700 ? 2 : 4 });
+const O = mem('antrenor-setari', { guide: true, other: false, click: true, show: true, names: true, ped: true, zp: 1, zb: 0, ch: true, both: true, bk: true, sp: 100, vs: 'voce', out: [], gone: [], len: innerWidth < 700 ? 2 : 4 });
 const db = (() => {
   const ram = new Map(); let d = null;
   const open = () => d || (d = new Promise((ok, no) => { const q = indexedDB.open('antrenor', 3); q.onblocked = () => { $('err').textContent = 'Antrenorul mai e deschis într-o altă filă. Închide-o și reîncarcă pagina.'; }; q.onupgradeneeded = () => ['piese', 'notite', 'voci'].forEach((n) => { if (!q.result.objectStoreNames.contains(n)) q.result.createObjectStore(n, { keyPath: 'id' }); }); q.onsuccess = () => { q.result.onversionchange = () => { q.result.close(); d = null; }; ok(q.result); }; q.onerror = () => no(q.error); }));
@@ -967,11 +972,11 @@ async function addFiles(fs) {
   if (good === 1 && !sung && !bad.length) open(last);
 }
 async function shelf() {
-  const L = await db.all(), H = (await db.voices()).filter((x) => L.some((p) => p.id === x.piesa)).sort((x, y) => x.nr - y.nr); $('mine').hidden = !L.length; $('sing').hidden = !H.length;
+  const L = await db.all(), H = (await db.voices()).filter((x) => L.some((p) => p.id === x.piesa)).sort((x, y) => x.nr - y.nr); $('mine').hidden = !L.length; $('home').classList.toggle('has', !!L.length); $('sing').hidden = !H.length;
   const inn = () => H.map((x) => x.piesa).filter((x) => !O.out.includes(x)), fresh = () => { $('plgo').disabled = !inn().length; };
   $('pl').replaceChildren(...H.map((x) => { const k = el('button', { className: 'btn', type: 'button', textContent: x.piesa.split(' - ')[0] }), show = () => k.setAttribute('aria-pressed', String(!O.out.includes(x.piesa))); k.onclick = () => { O.out = O.out.includes(x.piesa) ? O.out.filter((y) => y !== x.piesa) : [...O.out, x.piesa]; put('antrenor-setari', O); show(); fresh(); }; show(); return k; })); fresh();
   $('plgo').onclick = () => singAll(inn()); $('plv').value = O.vs;
-  $('lib').replaceChildren(...L.map((p) => { const x = el('button', { className: 'btn', textContent: 'Scoate', onclick: async () => { await db.del(p.id); shelf(); } }); x.setAttribute('aria-label', 'Scoate ' + p.name + ' din listă'); const v = H.some((q) => q.piesa === p.id) ? [el('button', { className: 'btn go', textContent: 'Cu vocea', onclick: async () => { audio(); unlock(); PL = null; await openBig(p); if (big) playAll(); } })] : []; return el('li', {}, el('button', { className: 'btn open', textContent: p.name, onclick: () => open(p) }), ...v, x); }));
+  $('lib').replaceChildren(...L.map((p) => { const x = el('button', { className: 'btn', textContent: 'Scoate', onclick: async () => { await db.del(p.id); if (p.raft) { O.gone = [...O.gone.filter((y) => y !== p.id), p.id]; put('antrenor-setari', O); } shelf(); raftNote(); } }); x.setAttribute('aria-label', 'Scoate ' + p.name + ' din listă'); const v = H.some((q) => q.piesa === p.id) ? [el('button', { className: 'btn go', textContent: 'Cu vocea', onclick: async () => { audio(); unlock(); PL = null; await openBig(p); if (big) playAll(); } })] : []; return el('li', {}, el('button', { className: 'btn open', textContent: p.name, onclick: () => open(p) }), ...v, x); }));
 }
 $('plv').onchange = (e) => { O.vs = e.target.value; put('antrenor-setari', O); };
 function open(p) { if (!load(p)) return; src = 'pian'; findVoice(p); return place(G.a, G.hand); }
@@ -987,12 +992,40 @@ $('back').onclick = (e) => { if (e && e.preventDefault) e.preventDefault(); stop
 if (IOS) $('file').removeAttribute('accept'); // altfel aplicația Fișiere arată .mxl cu gri
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* */ }
 $('pick').onclick = () => $('file').click(); $('file').onchange = (e) => { addFiles([...e.target.files]); e.target.value = ''; };
+/* ---------- raftul: piesele stau pe site criptate (AES-GCM, cheia din parolă prin PBKDF2). Fără parolă nu se pot citi. ---------- */
+const RB = 'raft/'; let rk = null, rbusy = false, rtext = '';
+const b64 = (x) => Uint8Array.from(atob(x), (c) => c.charCodeAt(0)), grab = (u) => fetch(RB + u, { cache: u.endsWith('.json') ? 'no-store' : 'default' }).then((r) => r.ok ? r : Promise.reject(Error('net')));
+const unseal = (k, u8) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: u8.slice(0, 12) }, k, u8.slice(12));
+async function raftKey(pass, r) { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass.toLowerCase().replace(/[^a-z0-9]/g, '')), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(r.salt), iterations: r.it, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, ['decrypt']); }
+function raftNote(t) {
+  if (t != null) rtext = t; const x = [rtext]; if (rk && O.gone.length) x.push(' ', el('button', { className: 'btn', type: 'button', textContent: 'Adu înapoi ce am scos (' + O.gone.length + ')', onclick: () => { O.gone = []; put('antrenor-setari', O); raft(); } }));
+  $('rs').replaceChildren(...x); $('rf').hidden = !!rk; $('raft').classList.toggle('yes', !!rk);
+}
+async function raft(pass) {
+  if (rbusy || !window.crypto || !crypto.subtle) return; rbusy = true;
+  try {
+    let r; try { r = await (await grab('raft.json')).json(); } catch (e) { if (rk || (await db.voice('raft'))) { rk = rk || 1; $('raft').hidden = false; raftNote('Fără internet. Merg piesele deja aduse.'); } return; }
+    $('raft').hidden = false; const old = await db.voice('raft'); let k = pass ? await raftKey(pass, r) : old && old.k, I = null; if (!k) { rk = null; return raftNote(''); }
+    try { I = JSON.parse(new TextDecoder().decode(await unseal(k, b64(r.idx)))); } catch (e) { rk = null; return raftNote(pass ? 'Parola nu e bună. Mai încearcă.' : 'Parola raftului s-a schimbat.'); }
+    rk = k; await db.saveVoice({ id: 'raft', k }).catch(() => {});
+    const have = new Map((await db.all()).map((p) => [p.id, p])), H = new Map((await db.voices()).map((x) => [x.piesa, x])), L = I.piese.filter((p) => !O.gone.includes(p.id)), job = [];
+    L.forEach((p, i) => { const h = have.get(p.id); if (!h || h.raft !== p.h) job.push(async () => { const xml = await readFile(new File([await get(p.f)], p.id + '.mxl')); parse(xml); await db.put({ id: p.id, name: p.id, xml, raft: p.h, at: (h && h.at) || 1000 - i }); }); });
+    const nS = job.length;
+    L.forEach((p, i) => { const v = p.voce; if (!v) return; const h = H.get(p.id); if (h && h.raft === v.h) return; job.push(async () => { const are = []; for (const t of ['voce', 'ghid']) if (v[t]) { await db.saveVoice({ id: t + '/' + p.id, buf: await get(v[t]), type: 'audio/mp4' }); are.push(t); } await db.saveVoice({ id: 'harta/' + p.id, piesa: p.id, nr: v.nr, harta: v.harta, are, raft: v.h }); if (what.startsWith(p.id)) what = ''; }); });
+    const get = async (f) => unseal(k, new Uint8Array(await (await grab(f)).arrayBuffer())); let n = 0, bad = 0;
+    for (const j of job) { raftNote(n < nS ? `Aduc partiturile: ${n + 1} din ${nS}…` : `Aduc vocile: ${n - nS + 1} din ${job.length - nS}…`); try { await j(); } catch (e) { bad++; if (e && e.name === 'QuotaExceededError') { raftNote('Nu mai e loc în memoria browserului.'); break; } } n++; if (n >= nS && !$('home').hidden) await shelf(); }
+    raftNote(bad ? `${bad} din ${job.length} nu s-au putut aduce. Reîncarcă pagina ca să mai încerce.` : job.length ? 'Toate piesele sunt pe dispozitiv. Merg și fără internet.' : '');
+  } finally { rbusy = false; }
+}
+$('rf').onsubmit = (e) => { e.preventDefault(); const v = $('rp').value; if (!v.trim()) return; raftNote('Deschid…'); raft(v); };
+if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
+addEventListener('online', () => raft());
 addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('over'); }); addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('over'); });
 addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('over'); if (e.dataTransfer.files.length) { if (!$('work').hidden) $('back').click(); addFiles([...e.dataTransfer.files]); } });
 let rz = 0, ww = innerWidth; addEventListener('resize', () => { if (innerWidth === ww && !big) return; ww = innerWidth; clearTimeout(rz); rz = setTimeout(() => { if (S && !$('work').hidden) { if (big) { more = 0; tries = 0; zf = 1; drawKeys(); return drawScore(); } stop(); drawKeys(); drawScore(); idle(); } }, 250); });
 new MutationObserver(() => { if (S && !$('work').hidden) { if (!big) { stop(); idle(); } drawScore(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode) { if (big) halt(); else { stop(); idle(); } } });
-shelf();
+shelf().then(() => raft());
 window.antrenor = { get s() { return { S, a, b, pe, big, F, CH, keys, order, anc, INK, hand, pct, mode, streak, svg, cur, W, R, steps, secs, mineH, ctx, VO, vo, src, PL, O }; }, place, toSco: (x) => toSco(x) };
 }
 </script>
