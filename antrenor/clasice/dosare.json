@@ -216,7 +216,7 @@
    {
     "nume": "Colajul lui Leo, în podcast",
     "rol": "Leo de la Roșiori, cu orchestra",
-    "text": "E un colaj de cântece din Teleorman, legate pe loc: o introducere la țambal (Claudiu Cioc), „Mă dusei…” cu strofe din „Pe la noi, pe Teleorman”, o strofă din „Constantine, Constantine”, apoi „Hai, hai cu trăsioara”."
+    "text": "E un colaj de cântece din Teleorman, legate pe loc: o introducere la țambal (Claudiu Cioc), „Mă dusei…” cu strofe din „Pe la noi, pe Teleorman”, o strofă din „Constantine, Constantine”, apoi „Hai, hai cu trăsioara”. Mai jos le ai pe trei piese separate, cu vocea scoasă din înregistrare și partitura transcrisă de Claude (AI) din sunet. Unde vorbesc peste muzică sau cântă toți deodată, transcrierea e mai puțin sigură."
    },
    {
     "nume": "De unde vin cântecele",
@@ -225,6 +225,27 @@
    }
   ],
   "piese": [
+   {
+    "id": "Constantine, Constantine - Leo de la Roșiori",
+    "t": "Constantine, Constantine, cu Leo",
+    "c": "cântec popular",
+    "niv": "greu",
+    "txt": "Vocea lui Leo și orchestra, despărțite, din podcast. La minor, 110 bătăi pe minut. Dreapta are melodia lui, notă cu notă; stânga, acordurile orchestrei. Ca să-l acompaniezi: „Mixul meu” sau „Vocea”, și cânți stânga."
+   },
+   {
+    "id": "Hai, hai cu trăsioara - Leo de la Roșiori",
+    "t": "Hai, hai cu trăsioara, cu Leo",
+    "c": "cântec popular",
+    "niv": "greu",
+    "txt": "Fa minor, 135 bătăi pe minut. Stânga e simplă: bas, acord, bas, acord. Începe cu ea la 60%. În solourile orchestrei dreapta ține doar acordurile."
+   },
+   {
+    "id": "Mă dusei, Pe la noi pe Teleorman - Leo de la Roșiori",
+    "t": "Mă dusei / Pe la noi, pe Teleorman, cu Leo",
+    "c": "cântec popular",
+    "niv": "greu",
+    "txt": "Pe un singur acord mare, Fa7, cu bas plimbat în stânga, ca la boogie. Am scos conversația dintre strofe. În solouri dreapta ține doar acordurile."
+   },
    {
     "id": "Constantine, Constantine - ușor",
     "t": "Constantine, Constantine, variantă ușoară",
