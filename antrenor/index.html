@@ -305,6 +305,7 @@
         <li>„Ascultă toată piesa” colorează la fel notele din partitură și clapele: portocaliu stânga, albastru dreapta. Clapa plină se apasă acum, cea marcată doar jos urmează în același acord. Pune viteza la 50% dacă vrei să cânți odată cu ea.</li>
         <li>În „Partitura mare”, sus alegi ce se aude: doar vocea, vocea cu pianul din pagină care o acompaniază, sau vocea cu orchestra încet. Tot în „Volum” schimbi tonalitatea: se mută partitura, pianul și înregistrarea, deci poți coborî o piesă pentru vocea ta. Din „Volum” potrivești, în timp ce cântă, vocea, orchestra, pianul din piesă și pianul meu (cel din aplicație). Apasă pe nume ca să oprești un canal. Tot acolo oprești mâna stângă sau dreaptă la pianul meu, ca s-o cânți tu, și pui ecoul și pedala. Pianul din piesă e scos automat din înregistrare, deci mai rămâne puțin din el în orchestră.</li>
         <li>„Dicționar” îți arată toate acordurile și notele din piesă: câte sunt, unde se apasă, cum sună și în ce măsuri apar. Atingi o clapă și vezi în ce acorduri intră.</li>
+        <li>Muzica pornită merge mai departe și când schimbi tabul, minimizezi fereastra sau stingi ecranul. Listele trec singure la piesa următoare. Microfonul se oprește când pagina nu se mai vede.</li>
         <li>„Piese” deschide lista din orice dosar chiar în timp ce cântă ceva: atingi alta și pornește. Săgețile de lângă „Pornește” trec la piesa dinainte sau la următoarea.</li>
         <li>La piesele cântate de Alice Duport-Percier, deasupra portativelor e portativul vocii ei, cu aceeași armură și aceeași scară de timp, la înălțimea la care cântă ea cu adevărat (pianul o dublează adesea cu o octavă mai sus). Notele din pian pe care le cântă și ea au un cerc roz, culoarea vocii. Pe linie, grosimea e tăria, unduirea e vibratoul, semnul ’ e respirația, iar zonele galbene sunt locurile unde ea tace și ai loc tu. Rândul de sus îți spune ce notă cântă, ce rol are în acord, cât o mai ține și când respiră. Barele mici sunt armonicele ei. „Linia vocii” o ascunde. „Versuri”: lipești textul și, dacă vrei, traducerea; pagina le așază sub linia ei și le aprinde când le cântă.</li>
         <li>Atinge orice loc din partitură sau din linia vocii și muzica sare exact acolo, la nota de sub deget; dacă e oprită, de acolo pornește. „Buclă”: atingi prima și ultima măsură, iar bucata se repetă până o oprești.</li>
@@ -660,7 +661,7 @@ function flRun(L, to, v = 0) { // duce foaia până la capăt sau o lasă la loc
 const flDrop = (L) => { if (L.top) L.top.remove(); if (L.under) L.under.remove(); if (FLP === L) FLP = null; }, flKill = () => { if (FLP) flDrop(FLP); };
 let SW = null, swAt = 0, slidN = 0; const SWM = 32; // sub atâția pixeli e o atingere, nu o tragere
 function setBig(on, list) {
-  LM.clear(); LQ = []; stop(); F = null; more = 0; tries = 0; zf = 1; if (!list) PL = null; if (!on) { $('ales').hidden = $('lyd').hidden = $('lyo').hidden = true; LYT = null; loopSet(null); } if (on) { keep = a; back = []; big = true; ready1(); } else { big = false; $('score').style.height = ''; $('score').style.overflow = ''; }
+  LM.clear(); LQ = []; stop(); F = null; more = 0; tries = 0; zf = 1; if (!list) PL = null; if (!on) { route(false); $('ales').hidden = $('lyd').hidden = $('lyo').hidden = true; LYT = null; loopSet(null); } if (on) { keep = a; back = []; big = true; ready1(); } else { big = false; $('score').style.height = ''; $('score').style.overflow = ''; }
   document.body.classList.toggle('big', on); mixShow(); $('big').setAttribute('aria-pressed', String(on)); $('big').textContent = on ? 'Exersez' : 'Partitura mare'; scrollTo(0, 0);
   if (on) { drawKeys(); head(S.bars[a].t); $('nl').textContent = $('nr').textContent = ''; try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then((w) => { if (big) wl = w; else w.release(); }).catch(() => {}); } catch (e) { /* */ } return drawScore(); }
   return place(a >= keep && a <= keep + +O.len - 1 ? keep : a);
@@ -904,13 +905,25 @@ $('kb').addEventListener('pointermove', (e) => {
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((n) => $('kb').addEventListener(n, (e) => { const g = GL.get(e.pointerId); if (g) { dn(g.m, false); GL.delete(e.pointerId); } }));
 
 /* ---------- sunet ---------- */
+/* în fundal browserul nu mai desenează și rărește ceasurile; un ceas dintr-un worker duce muzica mai departe */
+const BG = { w: null, c: null, tick() {}, late: null };
+{ const R0 = window.requestAnimationFrame.bind(window), Q = new Map(); let n = 0; const run1 = (id) => { const f = Q.get(id); if (f) { Q.delete(id); f(performance.now()); } };
+  window.requestAnimationFrame = (f) => { const id = ++n; Q.set(id, f); if (!document.hidden) R0(() => run1(id)); return id; }; window.cancelAnimationFrame = (id) => { Q.delete(id); };
+  BG.tick = () => { if (document.hidden) [...Q.keys()].forEach(run1); }; document.addEventListener('visibilitychange', () => { if (!document.hidden) [...Q.keys()].forEach((id) => R0(() => run1(id))); }); setInterval(BG.tick, 1000); }
+const ahead = (s) => (document.hidden ? Math.max(3, s) : s); // cât programăm înainte
+let mst = null, elA = null, msd = null;
+function route(el1) { // ieșirea: direct, sau printr-un element audio, pe tabletele care taie altfel sunetul în fundal
+  if (!ctx || !mst || !!elA === !!el1) return; mst.disconnect(); if (!el1) { elA.pause(); elA.srcObject = null; elA = null; mst.connect(ctx.destination); return; }
+  try { if (!msd) msd = ctx.createMediaStreamDestination(); mst.connect(msd); elA = new Audio(); elA.srcObject = msd.stream; const me = elA; me.play().catch(() => { if (elA === me) route(false); }); } catch (e) { elA = null; mst.disconnect(); mst.connect(ctx.destination); }
+}
 let ctx, out, pg, pin, ptone, wet, ready; const hg = {}; const smp = {}, live = new Set();
 const FILES = { C2: 36, Ds2: 39, Fs2: 42, A2: 45, C3: 48, Ds3: 51, Fs3: 54, A3: 57, C4: 60, Ds4: 63, Fs4: 66, A4: 69, C5: 72, Ds5: 75, Fs5: 78, A5: 81, C6: 84, Ds6: 87, Fs6: 90 };
 function audio() {
   if (!ctx) {
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* */ }
-    ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
-    const c = ctx.createDynamicsCompressor(); c.threshold.value = -22; c.ratio.value = 6; c.attack.value = .002; const post = ctx.createGain(); post.gain.value = .55; c.connect(post); post.connect(ctx.destination); out = ctx.createGain(); out.gain.value = 2.2; out.connect(c); pin = ctx.createGain(); ptone = ctx.createBiquadFilter(); ptone.type = 'highshelf'; ptone.frequency.value = 1900; pin.connect(ptone); ptone.connect(out); toneSet(); pg = ctx.createGain(); pg.connect(pin); ['l', 'r', 'x'].forEach((h) => { hg[h] = ctx.createGain(); hg[h].connect(pg); hg[h].gain.value = O['h' + h] ? 1 : 0; }); setVol();
+    ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); mst = ctx.createGain(); mst.connect(ctx.destination);
+    try { BG.w = new Worker(URL.createObjectURL(new Blob(['let i=0;onmessage=(e)=>{clearInterval(i);if(e.data)i=setInterval(()=>postMessage(0),e.data)}'], { type: 'text/javascript' }))); BG.w.onmessage = BG.tick; if (document.hidden) BG.w.postMessage(100); } catch (e) { BG.w = null; }
+    const c = ctx.createDynamicsCompressor(); c.threshold.value = -22; c.ratio.value = 6; c.attack.value = .002; const post = ctx.createGain(); post.gain.value = .55; c.connect(post); post.connect(mst); out = ctx.createGain(); out.gain.value = 2.2; out.connect(c); pin = ctx.createGain(); ptone = ctx.createBiquadFilter(); ptone.type = 'highshelf'; ptone.frequency.value = 1900; pin.connect(ptone); ptone.connect(out); toneSet(); pg = ctx.createGain(); pg.connect(pin); ['l', 'r', 'x'].forEach((h) => { hg[h] = ctx.createGain(); hg[h].connect(pg); hg[h].gain.value = O['h' + h] ? 1 : 0; }); setVol();
     // ecoul unei săli: zgomot care se stinge, tot mai înfundat, cu o mică întârziere la început
     try { const sr = ctx.sampleRate, n = Math.round(sr * 2.8), ir = ctx.createBuffer(2, n, sr); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < n; i++) { const t = i / sr - .014; if (t < 0) continue; const k = Math.max(.06, .55 * Math.exp(-t * 1.5)); lp += k * ((Math.random() * 2 - 1) - lp); d[i] = lp * Math.exp(-t * 2.9) * Math.min(1, t / .02) / Math.sqrt(k); } } const cv = ctx.createConvolver(); cv.buffer = ir; wet = ctx.createGain(); pin.connect(cv); cv.connect(wet); wet.connect(out); setFx(); } catch (e) { wet = null; }
     const get = (f) => window.SUNETE ? Promise.resolve(Uint8Array.from(atob(window.SUNETE[f]), (x) => x.charCodeAt(0)).buffer) : fetch('../sunete/' + f + '.mp3').then((r) => r.ok ? r.arrayBuffer() : Promise.reject());
@@ -955,7 +968,7 @@ const pitchQ = () => 2 ** ((G.tr || 0) / 12), mx = { get currentTime() { return 
 async function mixLoad() { // decodează canalele piesei curente; dacă nu merge, rămâne varianta simplă, cu un singur fișier
   if (MX.bad || !ctx.audioWorklet || !window.AudioWorkletNode) return false; const id = P.id, are = CHN.filter(([k]) => VO.are.includes(k)); if (MX.key === id) return true; if (!are.length) return false;
   try {
-    if (!MX.node) { await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([MIXER], { type: 'text/javascript' }))); const n = MX.node = new AudioWorkletNode(ctx, 'mixer', { numberOfInputs: 0, numberOfOutputs: 2, outputChannelCount: [2, 2] }), c = ctx.createDynamicsCompressor(); c.threshold.value = -4; c.knee.value = 3; c.ratio.value = 12; c.attack.value = .002; c.release.value = .15; n.connect(c, 0); fxBuild(n, c); c.connect(ctx.destination); n.port.onmessage = (e) => { if (e.data.t0 != null) { MX.t0 = e.data.t0; if (MX.go) MX.go(); } if (e.data.end) { MX.p0 = MX.dur; MX.on = false; MX.end = true; } }; }
+    if (!MX.node) { await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([MIXER], { type: 'text/javascript' }))); const n = MX.node = new AudioWorkletNode(ctx, 'mixer', { numberOfInputs: 0, numberOfOutputs: 2, outputChannelCount: [2, 2] }), c = ctx.createDynamicsCompressor(); c.threshold.value = -4; c.knee.value = 3; c.ratio.value = 12; c.attack.value = .002; c.release.value = .15; n.connect(c, 0); fxBuild(n, c); c.connect(mst); n.port.onmessage = (e) => { if (e.data.t0 != null) { MX.t0 = e.data.t0; if (MX.go) MX.go(); } if (e.data.end) { MX.p0 = MX.dur; MX.on = false; MX.end = true; } }; }
     mx.pause(); MX.key = ''; $('clock').textContent = 'Pregătesc sunetul…'; const L = [], tr = []; let dur = 0;
     for (const [k] of are) { const x = await db.voice(k + '/' + id); if (!x) continue; const b = await ctx.decodeAudioData(x.buf.slice(0)), i16 = (c) => { const f = b.getChannelData(c), o = new Int16Array(f.length); for (let i = 0; i < f.length; i++) o[i] = Math.max(-1, Math.min(1, f[i])) * 32767; return o; }; if (P.id !== id) return false; const l = i16(0), r = b.numberOfChannels > 1 ? i16(1) : l; L.push({ k, l, r, b: k === 'alto' || (k === 'voce' && !(VO.nume && VO.nume.v)) ? 1 : 0 }); tr.push(l.buffer); if (r !== l) tr.push(r.buffer); dur = Math.max(dur, b.duration); }
     if (!L.length) return false; MX.has = L.map((x) => x.k); MX.dur = dur; MX.node.port.postMessage({ load: L }, tr); MX.key = id; setVol(); MX.err = ''; fxSet(); return true;
@@ -967,7 +980,7 @@ const sect = () => mode === 'listen' || mode === 'loop', lev = (c) => VG ? VG[c]
 function setVol() {
   if (pg) pg.gain.setTargetAtTime(mode === 'all' && VO && src !== 'pian' ? lev('p') : O.pv / 100, ctx.currentTime, .03); if (MX.key) MX.node.port.postMessage({ g: MX.has.map((k) => (k[0] === '+' ? (vxOn(k.slice(1)) ? lev('v') * (.25 + .5 * vxA()) : 0) : lev(CHN.find((x) => x[0] === k)[1]))) });
   const v = lev('v'); if (vo === va && what) va.muted = v < .005; if (vg) { vg.gain.value = v; return; } if (vo !== va) return; if (v <= 1 && !IOS) { va.volume = v; if (Math.abs(va.volume - v) < .02) return; }
-  if (!ctx) return; try { const m = ctx.createMediaElementSource(va); vg = ctx.createGain(); m.connect(vg); vg.connect(ctx.destination); va.volume = 1; vg.gain.value = v; } catch (e) { vg = null; }
+  if (!ctx) return; try { const m = ctx.createMediaElementSource(va); vg = ctx.createGain(); m.connect(vg); vg.connect(mst); va.volume = 1; vg.gain.value = v; } catch (e) { vg = null; }
 }
 function mixShow() { document.querySelectorAll('.ch').forEach((d) => { const c = d.dataset.ch, on = src === 'pian' && big ? c === 'p' : !!O.mu[c]; d.querySelector('button').setAttribute('aria-pressed', String(on || (!big && (c === 'v' || c === 'p')))); d.querySelector('input').value = O[VK[c]]; d.querySelector('output').textContent = O[VK[c]] + '%'; const k = CHN.find((x) => x[1] === c); d.classList.toggle('no', !!k && !(VO && VO.are.includes(k[0]))); }); const oo = document.querySelector('.ch[data-ch=o] button'); oo.textContent = VO && VO.are.includes('pian') ? 'Orchestra' : 'Instrumentalul'; $('hxw').hidden = !S || !S.lines.some((L, i) => !set.l.includes(i)); const N1 = (VO && VO.nume) || {}, vn = N1.v || 'Vocea'; document.querySelector('.ch[data-ch=v] button').textContent = vn; [['voce', vn], ['vp', vn + ' + pianul'], ['ghid', vn + (VO && !VO.are.includes('orch') ? ' + pianul din piesă' : ' + orchestra')]].forEach(([k, t]) => { $('src').querySelector(`[value=${k}]`).textContent = t; }); $('src').querySelector('[value=instr]').textContent = VO && !VO.are.includes('orch') ? 'Doar pianul din piesă' : 'Doar orchestra'; ['voce', 'vp', 'ghid'].forEach((k) => { const o = $('src').querySelector(`[value=${k}]`); o.hidden = o.disabled = !sings(); }); if (!sings()) { $('src').querySelector('[value=instr]').textContent = 'Înregistrarea'; $('src').querySelector('[value=tot]').textContent = 'Înregistrarea + pianul'; oo.textContent = 'Înregistrarea'; } { const o = $('src').querySelector('[value=duet]'); o.hidden = o.disabled = !duo(); } $('acc').textContent = !sings() ? 'Acompaniază înregistrarea' : N1.v ? 'Acompaniază ' + N1.v.toLowerCase() : 'Acompaniază vocea'; $('mxe').hidden = !MX.bad; if (MX.bad) $('mxe').textContent = 'Canalele separate n-au pornit aici: ' + MX.err; $('src').value = src; }
 function setSrc(x) { src = x; if (PRE[x]) ['v', 'o', 'r', 'p', 'a'].forEach((c, i) => { O.mu[c] = +PRE[x][i]; }); if (x === 'tot' && duo()) O.mu.a = 1; if (x !== 'pian' && sings()) O.vs = x; put('antrenor-setari', O); mixShow(); if (ctx) setVol(); }
@@ -1067,10 +1080,10 @@ function pass(t0, { hands, guide, count, clickOn }, after) {
   });
   const len = lead + secs(x, y); ev.sort((p, r) => p[0] - r[0]); let i = 0, on = 0; const o = { t0, lead, len, secs };
   FL = { H: 2.8, bars: S.bars.slice(a, b + 1).map((M) => lead + secs(x, M.t)), n: steps(['r', 'l'].slice(0, set.l.length)).flatMap((s) => s.notes.map((n) => ({ m: n.m, h: n.h, name: n.name, dim: !my.includes(n.h), a: lead + secs(x, n.t), z: lead + Math.max(secs(x, n.t) + .14, secs(x, n.end) - .05) }))).sort((p, r) => p.a - r.a) }; document.body.classList.add('falls');
-  const feed = () => { while (i < ev.length && o.t0 + ev[i][0] < ctx.currentTime + .2) { const [t, snd, vis] = ev[i++]; if (snd) snd(o.t0 + t); if (vis) q.push([o.t0 + t, vis]); } };
+  const feed = () => { while (i < ev.length && o.t0 + ev[i][0] < ctx.currentTime + ahead(.2)) { const [t, snd, vis] = ev[i++]; if (snd) snd(o.t0 + t); if (vis) q.push([o.t0 + t, vis]); } };
   clearInterval(timer); feed(); timer = setInterval(feed, 30);
   const lat = ctx.outputLatency || ctx.baseLatency || 0;
-  const draw = () => { if (id !== run) return; const n = ctx.currentTime - lat; while (q.length && q[0][0] <= n) q.shift()[1](); fall(n - o.t0);
+  const draw = () => { if (id !== run) return; if (document.hidden) feed(); const n = ctx.currentTime - lat; while (q.length && q[0][0] <= n) q.shift()[1](); fall(n - o.t0);
     if (vs) { // vocea pornește după numărătoare; pianul se potrivește după ceasul ei
       if (!on && ctx.currentTime >= o.t0 + lead - .04) { on = 1; vo.play().then(() => { if (id === run) on = 2; }).catch(() => {}); }
       else if (on === 2 && vo.currentTime > r0 + .05) { const e = ctx.currentTime - (vo.currentTime - r0) / sp - lead; o.t0 += (e - o.t0) * (on === 2 && Math.abs(e - o.t0) > .03 ? .5 : .05); if (n >= o.t0 + len + .12) { on = 3; vo.pause(); } }
@@ -1142,12 +1155,16 @@ function clock() { if (big && F) spShow(); if (big && F && mode !== 'all') markS
 function ready1() { F = perform(); fallBig(); $('seek').max = F.T; $('pp').textContent = 'Pornește'; clock(); }
 const occ = (x) => { let i = 0; while (i + 1 < F.at.length && F.at[i + 1] <= x + 1e-3) i++; return i; };
 function toBar(i) { const k = F.o.indexOf(i); if (k < 0) return; const on = mode === 'all'; F.pos = F.at[k]; clock(); if (on) playAll('salt'); }
-function halt() { const f = F; const lit = big && mode === 'all' ? Object.values(keys).filter((k) => /\b(hr|hl)\b/.test(k.className)).map((k) => [k, k.className, k.textContent]) : []; stop(); lit.forEach(([k, c, t]) => { k.className = c; k.textContent = t; }); F = f; if (big) LM.forEach((c, k) => mark1(k)); $('pp').textContent = 'Pornește'; clock(); }
+function media() { // titlul și butoanele de pe ecranul blocat, din căști sau de pe tastatură
+  const M = navigator.mediaSession; if (!M) return; try { const on = mode === 'all'; M.playbackState = on ? 'playing' : big ? 'paused' : 'none'; if (!big || !P) return; const t = titles(P); M.metadata = new MediaMetadata({ title: t.t, artist: t.c || '', album: 'Antrenor de pian' }); if (F && M.setPositionState) M.setPositionState({ duration: F.T, position: Math.max(0, Math.min(F.T, F.pos)), playbackRate: Math.max(.1, O.sp / 100) });
+    const to = (x) => { if (!F) return; F.pos = Math.max(0, Math.min(F.T - .2, x)); if (mode === 'all') playAll('aici'); else { clock(); media(); } }, H = { play: () => { if (big && mode !== 'all') playAll('aici'); }, pause: () => { if (mode === 'all') halt(); }, stop: () => { if (mode === 'all') halt(); }, nexttrack: () => around(1), previoustrack: () => around(-1), seekto: (d) => to(d.seekTime), seekbackward: (d) => to(F.pos - (d.seekOffset || 10)), seekforward: (d) => to(F.pos + (d.seekOffset || 10)) }; Object.entries(H).forEach(([k, f]) => { try { M.setActionHandler(k, f); } catch (e) { /* butonul nu există aici */ } }); } catch (e) { /* */ }
+}
+function halt() { const f = F; const lit = big && mode === 'all' ? Object.values(keys).filter((k) => /\b(hr|hl)\b/.test(k.className)).map((k) => [k, k.className, k.textContent]) : []; stop(); lit.forEach(([k, c, t]) => { k.className = c; k.textContent = t; }); F = f; if (big) LM.forEach((c, k) => mark1(k)); $('pp').textContent = 'Pornește'; clock(); media(); }
 async function playAll(live) { // live: din mers, fără numărătoare
   const vm = vk(); if (LP && F) { const [l0, l1] = loopEnds(); if (F.pos < l0 - .02 || F.pos >= l1 - .05) F.pos = l0; } const was = F ? F.pos : 0; if (vm) unlock();
   halt(); setVol(); LQ = []; if (F.pos < 1) { LM.clear(); LS = { n: 0, ok: 0 }; } else [...LM.keys()].forEach((k) => { if (+k.split('@')[1] >= S.bars[F.o[occ(F.pos)]].t - .01) LM.delete(k); }); mode = 'all'; setVol(); const id = run; $('pp').textContent = 'Pauză'; if (F.pos >= F.T - .1) F.pos = 0; if (LP) { const [l0, l1] = loopEnds(); if (F.pos < l0 - .02 || F.pos >= l1 - .05) F.pos = l0; } peek = false;
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then((w) => { if (id === run) wl = w; else w.release(); }).catch(() => {}); } catch (e) { /* */ }
-  await audio(); if (id !== run) return;
+  if (O.bge) { audio(); route(true); } await audio(); if (id !== run) return; media();
   const sp = vm ? Math.max(.5, O.sp / 100) : O.sp / 100; let k = occ(F.pos), beat = 0;
   if (vm) { // vocea pornește de la începutul măsurii, după ce numără una
     const M = S.bars[F.o[k]], bl = beatLen(M), one = secs1(M.t, M.t + bl), n = Math.max(1, Math.round(M.beats * 4 / M.unit / bl)), N = live || !O.cnt || !(lev('v') || lev('o') || lev('r')) ? 0 : n < 3 ? n * 2 : n; F.pos = live === 'aici' ? was : F.at[k]; beat = one; clock();
@@ -1163,13 +1180,13 @@ async function playAll(live) { // live: din mers, fără numărătoare
   const k1 = k; const feed = () => { // programăm cu o secundă înainte, ca întoarcerea paginii să nu taie sunetul
     while (k < F.o.length) {
       const Q = F.byBar[F.o[k]], b0 = F.at[k]; if (j === 0 && !vis.some((v) => v.bar === k)) vis.push({ w: b0 - (k === k1 + 1 && live === 'aici' && first > b0 - 2.5 * beat ? 0 : beat), bar: k }); // cu vocea, pagina se întoarce cu o bătaie mai devreme
-      if (j >= Q.length) { if (when(b0) > ctx.currentTime + 1.2) return; k++; j = 0; continue; }
-      const n = Q[j], w = b0 + n.s; if (when(w) > ctx.currentTime + 1.2) return; j++; if (w < first - .02) continue; if (own && n.vol) voice(n.m, when(w), n.len / sp, n.vol, hg[n.h || 'x']); if (n.h) vis.push({ w, n }, { w: w + Math.max(.08, n.own - .05 * sp), off: n, on: w });
+      if (j >= Q.length) { if (when(b0) > ctx.currentTime + ahead(1.2)) return; k++; j = 0; continue; }
+      const n = Q[j], w = b0 + n.s; if (when(w) > ctx.currentTime + ahead(1.2)) return; j++; if (w < first - .02) continue; if (own && n.vol) voice(n.m, when(w), n.len / sp, n.vol, hg[n.h || 'x']); if (n.h) vis.push({ w, n }, { w: w + Math.max(.08, n.own - .05 * sp), off: n, on: w });
     }
   };
   feed(); timer = setInterval(feed, 60); const lat = ctx.outputLatency || ctx.baseLatency || 0; let last = 0;
   const draw = () => {
-    if (id !== run) return; const x = vm ? toSco(rec()) : (ctx.currentTime - lat - t0) * sp; F.pos = Math.max(first, Math.min(F.T, x)); if (x - last > .2 || x < last - 1) { last = x; clock(); } fall(x); markShow(F.pos); if (LP) { const [l0, l1] = loopEnds(); if (x >= l1 - .02 || x < l0 - 1) { F.pos = l0; playAll('aici'); return; } }
+    if (id !== run) return; if (document.hidden) feed(); const x = vm ? toSco(rec()) : (ctx.currentTime - lat - t0) * sp; F.pos = Math.max(first, Math.min(F.T, x)); if (x - last > .2 || x < last - 1) { last = x; clock(); } fall(x); markShow(F.pos); if (LP) { const [l0, l1] = loopEnds(); if (x >= l1 - .02 || x < l0 - 1) { F.pos = l0; playAll('aici'); return; } }
     let due = null, chg = 0; for (let i = 0; i < vis.length;) { if (vis[i].w > x + .005) { i++; continue; } const v = vis.splice(i, 1)[0]; if (v.bar != null) turn(F.o[v.bar]); else if (v.off) { const n = v.off, q = n.h + n.m; if (held[q] <= v.w + .002) { delete held[q]; down[n.h].delete(n.m); const kk = keys[n.m]; if (kk) { kk.classList.remove('h' + n.h); if (!/\b(hr|hl)\b/.test(kk.className)) base(kk); } chg = 1; } } else { (due = due || []).push(v.n); { const q = v.n.h + v.n.m; held[q] = Math.max(held[q] || 0, v.w + Math.max(.08, v.n.own - .05 * sp)); } down[v.n.h].set(v.n.m, v.n.name); chg = 1; } }
     if (due) { due.forEach((n) => light(n)); showKeys(due); if (MIC && MIC.ready) due.forEach((n) => { if (n.t != null) LQ.push({ n, w: ctx.currentTime - lat }); }); } if (chg) tell(down, due);
     if (due) due = due.filter((n) => n.t != null); if (due && due.length) { const t = Math.max(...due.map((n) => n.t)); due.forEach((n) => { if (n.t === t || due.length < 12) { if (cur1[n.h] !== n.t) { if (cur1[n.h] != null) cls(n.h, cur1[n.h], 'now', false); cur1[n.h] = n.t; } cls(n.h, n.t, 'now'); } }); }
@@ -1185,7 +1202,7 @@ $('src').onchange = (e) => { e.target.blur(); setSrc(e.target.value); if (PL) PL
 const okS = () => (!VO || (PL && PL.src === 'pian') ? 'pian' : ((x) => (x === 'mix' && !O.mu.p && !CHN.some(([k, c]) => VO.are.includes(k) && O.mu[c]) ? okSrc('ghid') : x))(okSrc((PL && PL.src) || O.vs)));
 async function openBig(p) { if (!load(p)) return; await findVoice(p); a = b = 0; back = []; setSrc(duo() && !(PL && PL.src === 'pian') ? 'duet' : okS()); slow(); const w = setBig(true, true); keep = G.a || 0; await w; if (F) F.pos = 0; }
 const grabP = async (id) => (await db.get(id)) || (FD && FD.piese[id] && FD.piese[id].f ? classic(FD.piese[id]) : null);
-let hop = 0; const waitOff = () => { clearInterval(wait); $('over').hidden = true; };
+let hop = 0; let nextUp = null; const waitOff = () => { clearInterval(wait); nextUp = null; $('over').hidden = true; };
 async function goTo(i, play = true) { // deschide a i-a piesă din lista de acum și o pornește
   const L = PL, k = ++hop; if (!L) return false; waitOff(); if (F) halt(); L.i = i; aShow(); let p = null; try { p = await grabP(L.ids[i]); } catch (e) { /* fără internet */ } if (k !== hop || PL !== L) return false;
   if (!p) { tip('Piesa nu s-a putut aduce. Ai internet?'); return false; } await openBig(p); if (k !== hop || PL !== L || !big) return false; aShow(); if (play) await playAll(L.rel ? 'aici' : undefined); return true;
@@ -1198,10 +1215,11 @@ audio(); unlock(); if (!PL) { const g = await groups(), h = [...g.filter((x) => 
 async function follow() {
   const L = PL; if (!L) return; halt(); if (!L.auto) return; if (L.i >= L.ids.length - 1) { $('clock').textContent = 'Gata, toate piesele.'; return; }
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then((w) => { if (big) wl = w; else w.release(); }).catch(() => {}); } catch (e) { /* */ }
-  if (L.rel) { clearInterval(wait); wait = setInterval(() => { clearInterval(wait); if (PL === L && big) goTo(L.i + 1); }, 1600); return; }
+  if (document.hidden) { if ((await goTo(L.i + 1, false)) && PL === L) playAll('aici'); return; } // nu te vede nimeni: fără numărătoare
+  if (L.rel) { nextUp = () => goTo(L.i + 1); clearInterval(wait); wait = setInterval(() => { clearInterval(wait); nextUp = null; if (PL === L && big) goTo(L.i + 1); }, 1600); return; }
   if (!(await goTo(L.i + 1, false)) || PL !== L) return; const nm = titles(P).t;
   let n = 6; const t = el('span'), o = $('over'), show = () => { t.textContent = `Urmează ${nm}, în ${n}`; }; show();
-  o.replaceChildren(t, el('button', { className: 'btn go', textContent: 'Acum', onclick: () => { waitOff(); playAll(); } }), el('button', { className: 'btn', textContent: 'Stai', onclick: waitOff })); o.hidden = false;
+  o.replaceChildren(t, el('button', { className: 'btn go', textContent: 'Acum', onclick: () => { waitOff(); playAll(); } }), el('button', { className: 'btn', textContent: 'Stai', onclick: waitOff })); o.hidden = false; nextUp = () => { waitOff(); playAll('aici'); };
   clearInterval(wait); wait = setInterval(() => { if (--n > 0) return show(); waitOff(); playAll(); }, 1000);
 }
 $('nx').onclick = () => around(1); $('pv1').onclick = () => around(-1);
@@ -1811,7 +1829,7 @@ function load(p) {
   $('part').replaceChildren(...S.sets.map((x, i) => el('option', { value: i, textContent: x.name || 'Pian ' + (i + 1) }))); $('part').value = si; $('partw').hidden = S.sets.length < 2; newChords();
   FO = null; MB = []; loopSet(null); INK = []; db.ink(p.id).then((x) => { if (P === p) { INK = x; if (anc.length) drawInk(); } }); $('undo').disabled = true;
   F = null; $('home').hidden = true; $('work').hidden = false; $('back').hidden = false; $('name').textContent = p.name; document.title = p.name + ' · Antrenor de pian'; scrollTo(0, 0); { const m = titles(p); $('ttl').replaceChildren(el('b', { textContent: m.t }), [m.c, m.v && 'cântă ' + m.v, m.arr && 'aranjament ' + m.arr].filter(Boolean).join(' · ') + ((x) => (x ? '. ' + x : ''))(((FD && FD.piese[p.id]) || {}).txt)); }
-  VO = VF = null; LY = null; LYT = null; $('lyo').hidden = $('lyd').hidden = true; lyLoad(p).then(() => { if (P === p && LY && O.ly && big && VLN) lyRedraw(); }); linii().then((L) => { if (P === p) { $('vb').hidden = !L[p.id]; $('vxw').hidden = !L[p.id]; $('vst1').hidden = !L[p.id] || !!L[p.id].ch; vxShow(); if (big && O.vln && L[p.id] && !VLN) { more = 0; tries = 0; zf = 1; drawScore(); } } }); document.body.classList.remove('hasv'); $('acc').hidden = $('src').hidden = true; db.put({ ...p, at: Date.now() }); return true;
+  VO = VF = null; LY = null; LYT = null; $('lyo').hidden = $('lyd').hidden = true; lyLoad(p).then(() => { if (P === p && LY && O.ly && big && VLN) lyRedraw(); }); linii().then((L) => { if (P === p) { $('vb').hidden = !L[p.id]; $('vxw').hidden = !L[p.id]; $('vst1').hidden = !L[p.id] || !!L[p.id].ch; vxShow(); if (big && O.vln && L[p.id] && !VLN && a < nB()) { more = 0; tries = 0; zf = 1; drawScore(); } } }); document.body.classList.remove('hasv'); $('acc').hidden = $('src').hidden = true; db.put({ ...p, at: Date.now() }); return true;
 }
 $('back').onclick = (e) => { if (e && e.preventDefault) e.preventDefault(); stop(); micOff(); PL = null; $('sa').pause(); mx.pause(); $('busy').textContent = ''; $('home').hidden = false; $('work').hidden = true; $('back').hidden = true; document.title = 'Antrenor de pian'; shelf(); };
 if (IOS) $('file').removeAttribute('accept'); // altfel aplicația Fișiere arată .mxl cu gri
@@ -1848,18 +1866,29 @@ async function raft(pass) {
 }
 $('rf').onsubmit = (e) => { e.preventDefault(); const v = $('rp').value; if (!v.trim()) return; raftNote('Deschid…'); raft(v); };
 /* versiunea: pagina întreabă din când în când dacă a apărut una nouă */
-const VER = '25.12-2058'; $('ver').textContent = 'Versiunea ' + VER + '.'; const isNew = () => fetch('versiune.json?' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((x) => { if (x.v !== VER) $('upd').hidden = false; }).catch(() => {});
+const VER = '25.12-2313'; $('ver').textContent = 'Versiunea ' + VER + '.'; const isNew = () => fetch('versiune.json?' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((x) => { if (x.v !== VER) $('upd').hidden = false; }).catch(() => {});
 $('upd').querySelector('button').onclick = () => location.reload(); setInterval(() => { if (!document.hidden) isNew(); }, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) isNew(); }); setTimeout(isNew, 3000);
 if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 addEventListener('online', () => raft());
 addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('over'); }); addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('over'); });
 addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('over'); if (e.dataTransfer.files.length) { if (!$('work').hidden) $('back').click(); addFiles([...e.dataTransfer.files]); } });
-let rz = 0, ww = innerWidth; addEventListener('resize', () => { if (innerWidth === ww && !big) return; ww = innerWidth; clearTimeout(rz); rz = setTimeout(() => { if (S && !$('work').hidden) { if (big) { more = 0; tries = 0; zf = 1; drawKeys(); return drawScore(); } stop(); drawKeys(); drawScore(); idle(); } }, 250); });
+let rz = 0, ww = innerWidth; addEventListener('resize', function rs() { if (document.hidden) { BG.late = rs; return; } if (innerWidth === ww && !big) return; ww = innerWidth; clearTimeout(rz); rz = setTimeout(() => { if (S && !$('work').hidden) { if (big) { more = 0; tries = 0; zf = 1; drawKeys(); return drawScore(); } stop(); drawKeys(); drawScore(); idle(); } }, 250); });
 document.querySelectorAll('.thm').forEach((x) => { x.onclick = () => document.querySelector('.themetoggle').click(); });
-new MutationObserver(() => { if (VS && VS.L) { vsDraw(); vsMap(); vsPaint(); } if (S && !$('work').hidden) { if (!big) { stop(); idle(); } drawScore(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-document.addEventListener('visibilitychange', () => { if (document.hidden && VS) { vsStop(); vmicOff(); } if (document.hidden && MIC) micOff(); if (document.hidden && mode) { if (big) halt(); else { stop(); idle(); } } });
+new MutationObserver(function th() { if (document.hidden) { BG.late = th; return; } if (VS && VS.L) { vsDraw(); vsMap(); vsPaint(); } if (S && !$('work').hidden) { if (!big) { stop(); idle(); } drawScore(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+/* pagina ascunsă (alt tab, fereastră minimizată, ecran stins): ce asculți merge mai departe; microfonul și exercițiile, care au nevoie de tine, se opresc */
+const relax = () => (big ? mode === 'all' : mode === 'listen') || !!(VS && VS.on && VS.kind === 'ea');
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    if (VS) { if (!(VS.on && VS.kind === 'ea')) vsStop(); vmicOff(); } if (MIC) micOff(); if (mode && !relax()) { if (big) halt(); else { stop(); idle(); } } if (BG.w) BG.w.postMessage(100);
+    if (nextUp) nextUp(); BG.c = ctx && relax() ? [ctx.currentTime, Date.now()] : null; BG.tick(); return;
+  }
+  if (BG.w) BG.w.postMessage(0); if (BG.late) { const f = BG.late; BG.late = null; f(); } if (!ctx || !relax()) return;
+  if (BG.c) { const dt = (Date.now() - BG.c[1]) / 1000, da = ctx.currentTime - BG.c[0]; BG.c = null; if (dt > 4 && da < dt * .6 && !O.bge) { O.bge = 1; put('antrenor-setari', O); tip('Tableta a tăiat sunetul în fundal. Am schimbat felul în care îl trimit: apasă Pauză, apoi Pornește, și mai încearcă o dată.'); } }
+  if (ctx.state !== 'running') { ctx.resume(); const r = run; setTimeout(() => { if (ctx.state !== 'running' && r === run && mode === 'all') halt(); }, 1200); }
+  try { if (navigator.wakeLock) { const r = run; navigator.wakeLock.request('screen').then((w) => { if (r === run && mode) wl = w; else w.release(); }).catch(() => {}); } } catch (e) { /* */ }
+});
 shelf().then(() => raft());
-window.antrenor = { lyr: () => ({ L: LY && LY.L, fr: VLN ? VLN.fr.map((f) => +f.a.toFixed(1)) : [] }), secs1, rows, heads, foInit, get s() { return { MB, LP, LPs, FO, VS, VG, FXN, set, hg, wet, MX, MIC, LM, LS, hits, FL, VF, vg, cued, S, a, b, pe, big, F, CH, keys, order, anc, INK, hand, pct, mode, streak, svg, cur, W, R, steps, secs, mineH, ctx, VO, vo, src, PL, O }; }, place, toSco: (x) => toSco(x) };
+window.antrenor = { mst: () => mst, elA: () => elA, route, lyr: () => ({ L: LY && LY.L, fr: VLN ? VLN.fr.map((f) => +f.a.toFixed(1)) : [] }), secs1, rows, heads, foInit, get s() { return { MB, LP, LPs, FO, VS, VG, FXN, set, hg, wet, MX, MIC, LM, LS, hits, FL, VF, vg, cued, S, a, b, pe, big, F, CH, keys, order, anc, INK, hand, pct, mode, streak, svg, cur, W, R, steps, secs, mineH, ctx, VO, vo, src, PL, O }; }, place, toSco: (x) => toSco(x) };
 }
 </script>
 </body>
