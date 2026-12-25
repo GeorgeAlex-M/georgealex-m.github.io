@@ -12,7 +12,7 @@ self.addEventListener('fetch', (e) => {
   const saved = () => caches.match(q.mode === 'navigate' ? './' : q, { ignoreSearch: q.mode === 'navigate', ignoreVary: true });
   if (q.mode === 'navigate') { // pagina: întâi cea nouă, iar dacă rețeaua nu răspunde în 4 secunde, cea păstrată
     if (!u.pathname.startsWith(new URL('./', location).pathname)) return;
-    e.respondWith((async () => { const net = fetch(q).then((r) => keep('./', r)); net.catch(() => {}); try { return await Promise.race([net, new Promise((_, no) => setTimeout(no, 4000))]); } catch (x) { return (await saved()) || net; } })()); return;
+    e.respondWith((async () => { const net = fetch(q.url, { cache: 'no-cache' }).then((r) => keep('./', r)); net.catch(() => {}); try { return await Promise.race([net, new Promise((_, no) => setTimeout(no, 4000))]); } catch (x) { return (await saved()) || net; } })()); return;
   }
   e.respondWith(saved().then((r) => { const net = fetch(q).then((x) => keep(q, x)); if (r) { e.waitUntil(net.catch(() => {})); return r; } return net; }));
 });
