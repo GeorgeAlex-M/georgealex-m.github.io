@@ -1,0 +1,593 @@
+[
+ {
+  "id": "co",
+  "nume": "Clair Obscur: Expedition 33",
+  "sub": "Lorien Testard și Alice Duport-Percier · Franța · 2025",
+  "raft": true,
+  "text": [
+   "Muzica unui joc video francez făcut de studioul Sandfall Interactive. Albumul are 154 de piese, peste opt ore. Titlul înseamnă „clarobscur”: în pictură, contrastul dintre lumină și umbră.",
+   "Versurile sunt mai ales în franceză, câteva în engleză, iar multe într-o limbă inventată de compozitor. De aceea merită ascultate întâi ca sunet, nu ca text."
+  ],
+  "oameni": [
+   {
+    "nume": "Lorien Testard",
+    "rol": "compozitor, francez, născut în 1994",
+    "text": "Preda chitara și punea câte o piesă pe săptămână pe SoundCloud, pentru jocuri care nu existau. A lăsat una pe un forum mic de jocuri, a auzit-o regizorul Guillaume Broche și l-a chemat. A fost primul lui joc. Muzica a luat premiul pentru cea mai bună coloană sonoră la The Game Awards."
+   },
+   {
+    "nume": "Alice Duport-Percier",
+    "rol": "soprană și co-compozitoare, din Franța, formată la Lyon",
+    "text": "A început în cor și la Maîtrise de l’Opéra de Lyon, apoi a studiat muzică veche la Conservatorul Național Superior din Lyon. Are și diplomă de profesoară de canto. A fondat ansambluri de muzică veche, printre care Les Kapsber’girls, și a cântat Händel (Oberto în Alcina, Karlsruhe, 2019) și Gluck (Amour în Orphée et Eurydice, Zürich, 2023). Testard a găsit-o prin clipurile ei de pe YouTube. Ea a scris cea mai mare parte din liniile vocale."
+   },
+   {
+    "nume": "Ce să asculți la vocea ei",
+    "rol": "",
+    "text": "Școala barocă se aude: sunet curat, aproape fără greutate, vibrato puțin și pus la sfârșitul notei, nu de la început, și fraze lungi pe o singură respirație. Interpretarea asta e a mea, din ce se vede în înregistrări, nu o declarație de-a ei."
+   }
+  ],
+  "piese": [
+   {
+    "id": "Aline - arr. Caliko",
+    "t": "Aline",
+    "c": "Lorien Testard",
+    "v": "Alice Duport-Percier",
+    "txt": ""
+   },
+   {
+    "id": "Until Next Life - arr. RebelRush Music",
+    "t": "Until Next Life",
+    "c": "Lorien Testard",
+    "v": "Alice Duport-Percier",
+    "txt": "În înregistrare cântă și Ben Starr, vocea lui Verso în engleză."
+   },
+   {
+    "id": "Alicia (vioară) - arr. Sebastien Skaf",
+    "t": "Alicia (vioară)",
+    "c": "Lorien Testard",
+    "v": "",
+    "txt": "Varianta cu vioară solo. Vioara și pianul sunt pe canale separate."
+   },
+   {
+    "id": "Le Grand Café de Lumière - arr. shatterday",
+    "t": "Le Grand Café de Lumière",
+    "c": "Lorien Testard",
+    "v": "",
+    "txt": ""
+   },
+   {
+    "id": "Loin d'Elle - arr. shatterday",
+    "t": "Loin d'Elle",
+    "c": "Lorien Testard",
+    "v": "Alice Duport-Percier",
+    "txt": ""
+   },
+   {
+    "id": "Un 33 Décembre à Paris - arr. shatterday",
+    "t": "Un 33 Décembre à Paris",
+    "c": "Lorien Testard",
+    "v": "Alice Duport-Percier",
+    "txt": ""
+   },
+   {
+    "id": "Nocturne pour Lumière - arr. shatterday",
+    "t": "Nocturne pour Lumière",
+    "c": "Lorien Testard",
+    "v": "",
+    "txt": ""
+   },
+   {
+    "id": "Sciel - arr. shatterday",
+    "t": "Sciel",
+    "c": "Lorien Testard",
+    "v": "Alice Duport-Percier",
+    "txt": ""
+   },
+   {
+    "id": "Alicia - arr. Sebastien Skaf",
+    "t": "Alicia",
+    "c": "Lorien Testard",
+    "v": "Alice Duport-Percier",
+    "txt": ""
+   },
+   {
+    "id": "Maelle - arr. Sandoval si Guanipa",
+    "t": "Maelle",
+    "c": "Lorien Testard",
+    "v": "Alice Duport-Percier",
+    "txt": "Partitură de orchestră; antrenorul ia partea de pian."
+   },
+   {
+    "id": "Lost Voice - arr. Myers_Music",
+    "t": "Lost Voice",
+    "c": "Lorien Testard",
+    "v": "Alice Duport-Percier",
+    "txt": "Partitură de ansamblu; antrenorul ia partea de pian."
+   },
+   {
+    "id": "The Departure - arr. shatterday",
+    "t": "The Departure",
+    "c": "Lorien Testard",
+    "v": "Alice Duport-Percier",
+    "txt": ""
+   },
+   {
+    "id": "Lumière - arr. superamigo987",
+    "t": "Lumière",
+    "c": "Lorien Testard",
+    "v": "Alice Duport-Percier",
+    "txt": ""
+   },
+   {
+    "id": "Aux lendemains non écrits - arr. Sebastien Skaf",
+    "t": "Aux lendemains non écrits",
+    "c": "Lorien Testard",
+    "v": "Alice Duport-Percier",
+    "txt": ""
+   },
+   {
+    "id": "L'Amour d'un Père - piano solo",
+    "t": "L'Amour d'un Père",
+    "c": "Lorien Testard",
+    "v": "Alice Duport-Percier",
+    "txt": ""
+   },
+   {
+    "id": "Lullaby for my Sister - arr. junijwi",
+    "t": "Lullaby for my Sister",
+    "c": "Lorien Testard"
+   },
+   {
+    "id": "Continuer à t'aimer (Lune) - arr. shatterday",
+    "t": "Continuer à t'aimer (Lune)",
+    "c": "Lorien Testard"
+   },
+   {
+    "id": "Gustave - arr. Sebastien Skaf",
+    "t": "Gustave",
+    "c": "Lorien Testard"
+   },
+   {
+    "id": "Verso - arr. Spixyeyeses",
+    "t": "Verso",
+    "c": "Lorien Testard"
+   },
+   {
+    "id": "Promenade dans Lumière - arr. shatterday",
+    "t": "Promenade dans Lumière",
+    "c": "Lorien Testard"
+   },
+   {
+    "id": "The Manor - Our Painted Family - arr. Icarus",
+    "t": "The Manor",
+    "c": "Lorien Testard"
+   },
+   {
+    "id": "Old Lumière - Révérence - arr. Caliko",
+    "t": "Old Lumière",
+    "c": "Lorien Testard"
+   },
+   {
+    "id": "Old Lumière - Révérence - arr. Sebastien Skaf",
+    "t": "Old Lumière",
+    "c": "Lorien Testard"
+   },
+   {
+    "id": "Nocturne pour Lumière - fragment duet - arr. DZankis",
+    "t": "Nocturne pour Lumière",
+    "c": "Lorien Testard"
+   },
+   {
+    "id": "Medley Clair Obscur - arr. Icarus",
+    "t": "Medley Clair Obscur",
+    "c": "Lorien Testard"
+   }
+  ]
+ },
+ {
+  "id": "beethoven",
+  "nume": "Ludwig van Beethoven",
+  "sub": "1770 Bonn – 1827 Viena · Germania și Austria",
+  "text": [
+   "A plecat la 21 de ani la Viena și acolo a rămas. A început să-și piardă auzul înainte de 30 de ani și în ultimii ani era surd de tot, dar atunci a scris Simfonia a noua.",
+   "Stă la mijloc între clasicism, unde forma e ordonată, și romantism, unde contează ce simte cel care cântă. La pian caută contrastele: încet și tare, puls care nu cedează."
+  ],
+  "piese": [
+   {
+    "f": "oda-bucuriei.mxl",
+    "id": "Oda bucuriei, variantă ușoară - Ludwig van Beethoven",
+    "t": "Oda bucuriei, variantă ușoară",
+    "c": "Ludwig van Beethoven",
+    "niv": "începător",
+    "txt": "Tema din Simfonia a noua (1824). Astăzi e imnul Uniunii Europene."
+   },
+   {
+    "f": "fur-elise-usor.mxl",
+    "id": "Für Elise, variantă ușoară - Ludwig van Beethoven",
+    "t": "Für Elise, variantă ușoară",
+    "c": "Ludwig van Beethoven",
+    "niv": "începător",
+    "txt": "Doar tema, simplificată. Bună ca să intri în ea."
+   },
+   {
+    "f": "fur-elise.mxl",
+    "id": "Für Elise - Ludwig van Beethoven",
+    "t": "Für Elise",
+    "c": "Ludwig van Beethoven",
+    "niv": "mediu",
+    "txt": "Scrisă în 1810, publicată abia în 1867, după moartea lui. Nu se știe sigur cine a fost Elise. Tema e ușoară, mijlocul nu."
+   },
+   {
+    "f": "patetica-2.mxl",
+    "id": "Sonata „Patetica”, partea a doua - Ludwig van Beethoven",
+    "t": "Sonata „Patetica”, partea a doua",
+    "c": "Ludwig van Beethoven",
+    "niv": "mediu",
+    "txt": "1799. O melodie care cântă deasupra unui acompaniament egal: exact ce faci când acompaniezi o voce."
+   },
+   {
+    "f": "sonata-lunii-1.mxl",
+    "id": "Sonata Lunii, partea întâi - Ludwig van Beethoven",
+    "t": "Sonata Lunii, partea întâi",
+    "c": "Ludwig van Beethoven",
+    "niv": "mediu",
+    "txt": "1801, dedicată elevei lui, Giulietta Guicciardi. Numele nu e al lui: l-a dat un critic după ce Beethoven murise. Ține pedala și lasă vocea de sus să iasă."
+   },
+   {
+    "f": "sonata-lunii-3.mxl",
+    "id": "Sonata Lunii, partea a treia - Ludwig van Beethoven",
+    "t": "Sonata Lunii, partea a treia",
+    "c": "Ludwig van Beethoven",
+    "niv": "foarte greu",
+    "txt": "Aceeași sonată, furtuna de la final. De ascultat acum, de cântat peste câțiva ani."
+   },
+   {
+    "f": "simfonia-5.mxl",
+    "id": "Simfonia a cincea, partea întâi, la pian - Ludwig van Beethoven",
+    "t": "Simfonia a cincea, partea întâi, la pian",
+    "c": "Ludwig van Beethoven",
+    "niv": "foarte greu",
+    "txt": "1808. Toată partea crește din patru note."
+   }
+  ]
+ },
+ {
+  "id": "chopin",
+  "nume": "Frédéric Chopin",
+  "sub": "1810 Żelazowa Wola – 1849 Paris · Polonia și Franța",
+  "text": [
+   "Polonez, plecat din Varșovia la 20 de ani și stabilit la Paris. A scris aproape numai pentru pian. A murit la 39 de ani; inima lui e la Varșovia, trupul la Paris.",
+   "Își trimitea elevii la operă, ca să învețe de la cântăreți cum se leagă o frază. De aceea melodiile lui respiră ca o voce. Rubato, la el: stânga ține timpul, dreapta e liberă.",
+   "Atenție: „Spring Waltz” sau „Mariage d’Amour”, foarte răspândit pe internet ca fiind de Chopin, e scris de Paul de Senneville în secolul 20. Nu l-am pus aici."
+  ],
+  "piese": [
+   {
+    "f": "nocturna-9-2-usor.mxl",
+    "id": "Nocturna op. 9 nr. 2, variantă ușoară - Frédéric Chopin",
+    "t": "Nocturna op. 9 nr. 2, variantă ușoară",
+    "c": "Frédéric Chopin",
+    "niv": "ușor",
+    "txt": "Cea mai cunoscută nocturnă a lui, simplificată.",
+    "a": "Murilo Pedroza"
+   },
+   {
+    "f": "preludiu-mi-minor.mxl",
+    "id": "Preludiul în mi minor, op. 28 nr. 4 - Frédéric Chopin",
+    "t": "Preludiul în mi minor, op. 28 nr. 4",
+    "c": "Frédéric Chopin",
+    "niv": "mediu",
+    "txt": "O pagină. Dreapta aproape stă pe loc, iar acordurile coboară pe sub ea. S-a cântat la înmormântarea lui. Cel mai bun început dacă vrei să înțelegi armonia."
+   },
+   {
+    "f": "vals-la-minor.mxl",
+    "id": "Vals în la minor - Frédéric Chopin",
+    "t": "Vals în la minor",
+    "c": "Frédéric Chopin",
+    "niv": "mediu",
+    "txt": "Publicat după moartea lui. Primul vals de Chopin pe care îl învață aproape toată lumea."
+   },
+   {
+    "f": "nocturna-do-diez.mxl",
+    "id": "Nocturna în do diez minor, postumă - Frédéric Chopin",
+    "t": "Nocturna în do diez minor, postumă",
+    "c": "Frédéric Chopin",
+    "niv": "greu",
+    "txt": "1830, trimisă surorii lui, Ludwika. E piesa din filmul „Pianistul”."
+   },
+   {
+    "f": "nocturna-9-2.mxl",
+    "id": "Nocturna op. 9 nr. 2 - Frédéric Chopin",
+    "t": "Nocturna op. 9 nr. 2",
+    "c": "Frédéric Chopin",
+    "niv": "greu",
+    "txt": "Originalul, scris pe la 20 de ani. De fiecare dată când revine tema, e altfel împodobită."
+   },
+   {
+    "f": "vals-64-2.mxl",
+    "id": "Valsul op. 64 nr. 2, do diez minor - Frédéric Chopin",
+    "t": "Valsul op. 64 nr. 2, do diez minor",
+    "c": "Frédéric Chopin",
+    "niv": "greu",
+    "txt": "1847, unul dintre ultimele publicate în timpul vieții."
+   },
+   {
+    "f": "nocturna-9-1.mxl",
+    "id": "Nocturna op. 9 nr. 1 - Frédéric Chopin",
+    "t": "Nocturna op. 9 nr. 1",
+    "c": "Frédéric Chopin",
+    "niv": "greu",
+    "txt": ""
+   },
+   {
+    "f": "balada-1.mxl",
+    "id": "Balada nr. 1, sol minor - Frédéric Chopin",
+    "t": "Balada nr. 1, sol minor",
+    "c": "Frédéric Chopin",
+    "niv": "foarte greu",
+    "txt": "O poveste întreagă în nouă minute. De ascultat."
+   }
+  ]
+ },
+ {
+  "id": "bach",
+  "nume": "Johann Sebastian Bach",
+  "sub": "1685 Eisenach – 1750 Leipzig · Germania",
+  "text": [
+   "Organist și capelmaistru, a avut douăzeci de copii și scria muzică pentru slujba din fiecare duminică. După moarte a fost aproape uitat, până când Mendelssohn a cântat Patimile după Matei în 1829.",
+   "La Bach nu există melodie și acompaniament: fiecare mână are vocea ei. E cea mai bună școală pentru independența mâinilor și vine din aceeași lume barocă în care s-a format Alice Duport-Percier."
+  ],
+  "piese": [
+   {
+    "f": "menuet-sol.mxl",
+    "id": "Menuet în sol major - Christian Petzold",
+    "t": "Menuet în sol major",
+    "c": "Christian Petzold",
+    "niv": "ușor",
+    "txt": "Din caietul Annei Magdalena Bach. Mult timp s-a crezut că e de Bach; e de Christian Petzold."
+   },
+   {
+    "f": "preludiu-do.mxl",
+    "id": "Preludiul în do major, BWV 846 - Johann Sebastian Bach",
+    "t": "Preludiul în do major, BWV 846",
+    "c": "Johann Sebastian Bach",
+    "niv": "mediu",
+    "txt": "1722. Doar acorduri desfăcute, fără melodie. Pornește „Acorduri” și urmărește cum se îndepărtează de casă și se întoarce."
+   },
+   {
+    "f": "aria.mxl",
+    "id": "Aria din Suita nr. 3, la pian - Johann Sebastian Bach",
+    "t": "Aria din Suita nr. 3, la pian",
+    "c": "Johann Sebastian Bach",
+    "niv": "mediu",
+    "txt": "Scrisă pentru orchestră. Aici e un aranjament pentru pian."
+   },
+   {
+    "f": "preludiu-do-minor.mxl",
+    "id": "Preludiul în do minor, BWV 847 - Johann Sebastian Bach",
+    "t": "Preludiul în do minor, BWV 847",
+    "c": "Johann Sebastian Bach",
+    "niv": "greu",
+    "txt": ""
+   },
+   {
+    "f": "toccata.mxl",
+    "id": "Toccata și fuga în re minor, la pian - Johann Sebastian Bach",
+    "t": "Toccata și fuga în re minor, la pian",
+    "c": "Johann Sebastian Bach",
+    "niv": "foarte greu",
+    "txt": "Pentru orgă, aici la pian. Unii cercetători se îndoiesc că e a lui."
+   }
+  ]
+ },
+ {
+  "id": "mozart",
+  "nume": "Wolfgang Amadeus Mozart",
+  "sub": "1756 Salzburg – 1791 Viena · Austria",
+  "text": [
+   "Copil-minune plimbat prin Europa de tatăl lui, a lăsat peste 600 de lucrări și a murit la 35 de ani.",
+   "Muzica lui pare simplă și tocmai de aceea e greu de cântat: se aude fiecare notă inegală. Cântă ușor, cu puțină pedală."
+  ],
+  "piese": [
+   {
+    "f": "turca.mxl",
+    "id": "Marșul turcesc, din Sonata K. 331 - Wolfgang Amadeus Mozart",
+    "t": "Marșul turcesc, din Sonata K. 331",
+    "c": "Wolfgang Amadeus Mozart",
+    "niv": "greu",
+    "txt": "La Viena era la modă fanfara otomană; stânga imită tobele."
+   },
+   {
+    "f": "sonata-facile.mxl",
+    "id": "Sonata „facile” K. 545, partea întâi - Wolfgang Amadeus Mozart",
+    "t": "Sonata „facile” K. 545, partea întâi",
+    "c": "Wolfgang Amadeus Mozart",
+    "niv": "mediu",
+    "txt": "1788. El însuși a notat-o „pentru începători”. A fost prea optimist."
+   },
+   {
+    "f": "variatiuni.mxl",
+    "id": "12 variațiuni pe „Ah vous dirai-je, Maman” - Wolfgang Amadeus Mozart",
+    "t": "12 variațiuni pe „Ah vous dirai-je, Maman”",
+    "c": "Wolfgang Amadeus Mozart",
+    "niv": "greu",
+    "txt": "Melodia o știi ca „Twinkle Twinkle Little Star”. Un cântec de copii transformat de douăsprezece ori: teorie la vedere."
+   },
+   {
+    "f": "lacrimosa.mxl",
+    "id": "Lacrimosa, din Requiem, la pian - Wolfgang Amadeus Mozart",
+    "t": "Lacrimosa, din Requiem, la pian",
+    "c": "Wolfgang Amadeus Mozart",
+    "niv": "mediu",
+    "txt": "1791. A murit înainte să o termine; a completat-o elevul lui, Süssmayr. Aranjament pentru pian."
+   }
+  ]
+ },
+ {
+  "id": "debussy",
+  "nume": "Debussy și Satie",
+  "sub": "Paris, în jur de 1900 · Franța",
+  "text": [
+   "Claude Debussy (1862–1918) și Erik Satie (1866–1925) erau prieteni. Amândoi au ieșit din regulile armoniei germane: acordurile nu mai trebuie să ducă undeva, pot fi pur și simplu culori.",
+   "E strămoșul direct al muzicii de film și de joc. Lumière și Aline le seamănă mai mult decât lui Beethoven."
+  ],
+  "piese": [
+   {
+    "f": "gymnopedie-1.mxl",
+    "id": "Gymnopédie nr. 1 - Erik Satie",
+    "t": "Gymnopédie nr. 1",
+    "c": "Erik Satie",
+    "niv": "ușor",
+    "txt": "1888. „Lent și dureros”, scrie pe ea. Puține note și mult aer. Foarte bună pentru tine acum."
+   },
+   {
+    "f": "gnossienne-1.mxl",
+    "id": "Gnossienne nr. 1 - Erik Satie",
+    "t": "Gnossienne nr. 1",
+    "c": "Erik Satie",
+    "niv": "mediu",
+    "txt": "Scrisă fără bare de măsură, cu indicații ciudate, ca „pe vârful gândului”."
+   },
+   {
+    "f": "arabesque-1.mxl",
+    "id": "Arabesque nr. 1 - Claude Debussy",
+    "t": "Arabesque nr. 1",
+    "c": "Claude Debussy",
+    "niv": "greu",
+    "txt": "Trei note într-o mână peste două în cealaltă."
+   },
+   {
+    "f": "clair-de-lune.mxl",
+    "id": "Clair de lune - Claude Debussy",
+    "t": "Clair de lune",
+    "c": "Claude Debussy",
+    "niv": "greu",
+    "txt": "Începută pe la 1890, publicată în 1905. Titlul vine dintr-o poezie de Verlaine."
+   }
+  ]
+ },
+ {
+  "id": "schubert",
+  "nume": "Schubert și Liszt",
+  "sub": "Viena, Weimar, Budapesta · secolul 19",
+  "text": [
+   "Franz Schubert (1797–1828) a trăit 31 de ani și a scris peste 600 de cântece. Franz Liszt (1811–1886), născut în Ungaria de atunci, a fost primul pianist-vedetă din istorie și a transcris multe dintre ele pentru pian.",
+   "Piesele de aici sunt grele, dar sunt cea mai bună lecție despre cum imită pianul o voce."
+  ],
+  "piese": [
+   {
+    "f": "ave-maria.mxl",
+    "id": "Ave Maria, la pian - Franz Schubert",
+    "t": "Ave Maria, la pian",
+    "c": "Franz Schubert",
+    "niv": "greu",
+    "txt": "1825. La origine e un cântec după un poem de Walter Scott, nu o rugăciune."
+   },
+   {
+    "f": "serenada.mxl",
+    "id": "Serenada (Ständchen) - Franz Schubert",
+    "t": "Serenada (Ständchen)",
+    "c": "Franz Schubert",
+    "niv": "greu",
+    "txt": "1828, ultimul lui an de viață. Transcrisă de Liszt.",
+    "a": "Franz Liszt"
+   },
+   {
+    "f": "liebestraum.mxl",
+    "id": "Liebestraum nr. 3 - Franz Liszt",
+    "t": "Liebestraum nr. 3",
+    "c": "Franz Liszt",
+    "niv": "foarte greu",
+    "txt": "1850. Melodia trece de la o mână la alta, în mijlocul claviaturii."
+   },
+   {
+    "f": "campanella.mxl",
+    "id": "La Campanella - Franz Liszt",
+    "t": "La Campanella",
+    "c": "Franz Liszt",
+    "niv": "foarte greu",
+    "txt": "După un concert de vioară de Paganini. „Clopoțelul”: nota înaltă care tot revine."
+   }
+  ]
+ },
+ {
+  "id": "altii",
+  "nume": "Ceaikovski, Brahms, Joplin și alții",
+  "sub": "Rusia, Germania, Statele Unite",
+  "text": [
+   "Piotr Ilici Ceaikovski (1840–1893) a scris Lacul lebedelor și Spărgătorul de nuci. Johannes Brahms (1833–1897) a adunat dansuri ungurești la patru mâini. Scott Joplin (în jur de 1868–1917), fiu de fost sclav, a făcut din ragtime o artă, înainte de jazz. Johann Pachelbel (1653–1706) e cunoscut astăzi pentru o singură piesă, redescoperită în secolul 20."
+  ],
+  "piese": [
+   {
+    "f": "greensleeves.mxl",
+    "id": "Greensleeves - melodie engleză, secolul 16",
+    "t": "Greensleeves",
+    "c": "melodie engleză, secolul 16",
+    "niv": "ușor",
+    "txt": "Autorul nu se știe. Legenda că ar fi scris-o Henric al VIII-lea e falsă."
+   },
+   {
+    "f": "canon-usor.mxl",
+    "id": "Canon în re, variantă ușoară - Johann Pachelbel",
+    "t": "Canon în re, variantă ușoară",
+    "c": "Johann Pachelbel",
+    "niv": "ușor",
+    "txt": "Aceleași opt note de bas se repetă de la început până la sfârșit."
+   },
+   {
+    "f": "canon.mxl",
+    "id": "Canon în re - Johann Pachelbel",
+    "t": "Canon în re",
+    "c": "Johann Pachelbel",
+    "niv": "mediu",
+    "txt": ""
+   },
+   {
+    "f": "lacul-lebedelor.mxl",
+    "id": "Lacul lebedelor, tema - Piotr Ilici Ceaikovski",
+    "t": "Lacul lebedelor, tema",
+    "c": "Piotr Ilici Ceaikovski",
+    "niv": "ușor",
+    "txt": "1877. La premieră a fost primit prost."
+   },
+   {
+    "f": "vals-flori.mxl",
+    "id": "Valsul florilor - Piotr Ilici Ceaikovski",
+    "t": "Valsul florilor",
+    "c": "Piotr Ilici Ceaikovski",
+    "niv": "mediu",
+    "txt": "1892, din Spărgătorul de nuci."
+   },
+   {
+    "f": "zana-dulciurilor.mxl",
+    "id": "Dansul zânei dulciurilor - Piotr Ilici Ceaikovski",
+    "t": "Dansul zânei dulciurilor",
+    "c": "Piotr Ilici Ceaikovski",
+    "niv": "greu",
+    "txt": "Scris pentru celestă, un instrument nou atunci."
+   },
+   {
+    "f": "dans-unguresc-5.mxl",
+    "id": "Dansul unguresc nr. 5 - Johannes Brahms",
+    "t": "Dansul unguresc nr. 5",
+    "c": "Johannes Brahms",
+    "niv": "greu",
+    "txt": ""
+   },
+   {
+    "f": "entertainer.mxl",
+    "id": "The Entertainer - Scott Joplin",
+    "t": "The Entertainer",
+    "c": "Scott Joplin",
+    "niv": "greu",
+    "txt": "1902. Joplin scria pe partituri să nu se cânte repede."
+   },
+   {
+    "f": "maple-leaf.mxl",
+    "id": "Maple Leaf Rag - Scott Joplin",
+    "t": "Maple Leaf Rag",
+    "c": "Scott Joplin",
+    "niv": "foarte greu",
+    "txt": "1899."
+   }
+  ]
+ }
+]

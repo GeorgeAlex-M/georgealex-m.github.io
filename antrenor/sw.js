@@ -4,8 +4,10 @@ const CORE = ['./', 'manifest.webmanifest', 'icon-180.png', 'vendor/osmd-3.0.0.m
   'auz/auz.js', 'auz/model.json', 'auz/group1-shard1of1.bin', 'auz/tfjs-backend-wasm-simd.wasm',
   ...['C2', 'Ds2', 'Fs2', 'A2', 'C3', 'Ds3', 'Fs3', 'A3', 'C4', 'Ds4', 'Fs4', 'A4', 'C5', 'Ds5', 'Fs5', 'A5', 'C6', 'Ds6', 'Fs6'].map((n) => '../sunete/' + n + '.mp3')];
 const keep = async (q, r) => { if (r && (r.ok || r.type === 'opaque')) { const c = await caches.open(C); await c.put(q, r.clone()); } return r; };
+// partiturile clasice se aduc pe rând, după instalare
+const more = async () => { try { const r = await fetch('clasice/dosare.json', { cache: 'no-cache' }); await keep('clasice/dosare.json', r.clone()); const l = (await r.json()).flatMap((d) => d.piese.map((x) => x.f).filter(Boolean)), c = await caches.open(C); for (const f of l) if (!(await c.match('clasice/' + f))) await fetch('clasice/' + f).then((x) => keep('clasice/' + f, x)).catch(() => {}); } catch (e) { /* data viitoare */ } };
 self.addEventListener('install', (e) => e.waitUntil(Promise.all(CORE.map((u) => fetch(new Request(u, { mode: u.startsWith('https') ? 'no-cors' : 'same-origin' })).then((r) => keep(u, r)).catch(() => {}))).then(() => self.skipWaiting())));
-self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('antrenor-') && x !== C).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('antrenor-') && x !== C).map((x) => caches.delete(x)))).then(() => self.clients.claim()).then(more)));
 self.addEventListener('fetch', (e) => {
   const q = e.request, u = new URL(q.url);
   if (q.method !== 'GET' || !u.protocol.startsWith('http') || /\/raft\/|versiune\.json/.test(u.pathname) || !(u.origin === location.origin || /^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname))) return;
