@@ -1,5 +1,24 @@
 [
  {
+  "id": "noi",
+  "nume": "Compuse pentru tine",
+  "sub": "Piese noi, care nu există nicăieri altundeva",
+  "raft": true,
+  "text": [
+   "Muzică scrisă de la zero, în lumea pieselor care îți plac: pian care curge, coarde, o voce joasă și caldă, versuri în franceză. Melodia, armonia și textul sunt noi.",
+   "În înregistrare, un clarinet ține locul vocii, până o cântă cineva. Pornește „Orchestra” și „Pianul din piesă” fără clarinet și ai acompaniamentul gata."
+  ],
+  "piese": [
+   {
+    "id": "La lampe allumée - Claude, pentru George",
+    "t": "La lampe allumée",
+    "c": "schiță compusă cu Claude (AI), decembrie 2026",
+    "niv": "mediu",
+    "txt": "Re minor, refren în fa major. Cineva lasă o lampă aprinsă la fereastră pentru cine a plecat. Stânga coboară treaptă cu treaptă în strofă; refrenul se deschide."
+   }
+  ]
+ },
+ {
   "id": "co",
   "nume": "Clair Obscur: Expedition 33",
   "sub": "Lorien Testard și Alice Duport-Percier · Franța · 2025",
