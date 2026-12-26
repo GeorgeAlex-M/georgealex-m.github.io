@@ -516,7 +516,7 @@ function chordAt(R, L, x, y) {
   }
   if (!best || best.sc < .15) return null;
   const rt = nm[best.q] || SH[best.q], sf = /^[a-z]/.test(best.suf) ? '\u00a0' + best.suf : best.suf, sl = bass !== best.q && best.iv.some((i) => (best.q + i) % 12 === bass) ? '/' + (nm[bass] || SH[bass]) : '';
-  return { sc: best.sc, name: rt + sf + sl, full: rt + ' ' + best.full + (sl ? ', cu ' + (nm[bass] || SH[bass]) + ' în bas' : ''), pcs: best.iv.map((i) => (best.q + i) % 12) };
+  return { sc: best.sc, q: best.q, name: rt + sf + sl, full: rt + ' ' + best.full + (sl ? ', cu ' + (nm[bass] || SH[bass]) + ' în bas' : ''), pcs: best.iv.map((i) => (best.q + i) % 12) };
 }
 function chords(S, set) { // alege împărțirea piesei în acorduri care explică cel mai bine notele, fără schimbări inutile
   const R = S.lines[set.l[0]].notes, L = set.l[1] == null ? [] : S.lines[set.l[1]].notes, U = [];
@@ -524,8 +524,9 @@ function chords(S, set) { // alege împărțirea piesei în acorduri care explic
   const N = U.length, T = [...U.map((u) => u.t), S.end], big1 = 16, near = (ns) => { let i = 0; return (x, y) => { while (i < ns.length && ns[i].t < x - big1) i++; const o = []; for (let j = i; j < ns.length && ns[j].t < y - 1e-4; j++) if (ns[j].t + ns[j].d > x + 1e-4) o.push(ns[j]); return o; }; }, fr = near(R), fl = near(L);
   const mid = S.bars.map((B) => B.len).sort((x, y) => x - y)[S.bars.length >> 1], cost = Math.min(.9, mid * .27);
   const V = Array(N + 1).fill(-1e9), from = [], pick = []; V[0] = 0;
+  const g1 = near(R), g2 = near(L), one = U.map((u, i) => { const L1 = g2(T[i], T[i + 1]), c = chordAt(g1(T[i], T[i + 1]), L1, T[i], T[i + 1]), l = L1.filter((n) => n.t >= T[i] - 1e-4 && n.t < T[i] + .3).sort((a, b) => a.m - b.m)[0]; return c && c.sc >= .8 && l && l.m % 12 === c.q ? c.q : -1; }); // bucăți în care basul și notele spun limpede un acord: nu se topesc în vecinul lor (Re și Si m nu fac Si m7)
   for (let i = 0; i < N; i++) for (let k = 1; k <= 4 && i + k <= N; k++) {
-    const x = T[i], y = T[i + k], r = fr(x, y), l = fl(x, y), c = chordAt(r, l, x, y), v = V[i] + (c ? c.sc * (y - x) : r.length + l.length ? 0 : .01) - cost;
+    const x = T[i], y = T[i + k], r = fr(x, y), l = fl(x, y), c = chordAt(r, l, x, y); let alt = 0; if (c && k > 1) for (let j = i; j < i + k; j++) if (one[j] >= 0 && one[j] !== c.q) alt += T[j + 1] - T[j]; const v = V[i] + (c ? c.sc * (y - x) - .55 * alt : r.length + l.length ? 0 : .01) - cost;
     if (v > V[i + k]) { V[i + k] = v; from[i + k] = i; pick[i + k] = c; }
   }
   const o = []; for (let i = N; i > 0; i = from[i]) if (pick[i]) o.unshift({ ...pick[i], t: r4(T[from[i]]), end: r4(T[i]), mi: U[from[i]].mi });
@@ -1943,7 +1944,7 @@ async function raft(pass) {
 }
 $('rf').onsubmit = (e) => { e.preventDefault(); const v = $('rp').value; if (!v.trim()) return; raftNote('Deschid…'); raft(v); };
 /* versiunea: pagina întreabă din când în când dacă a apărut una nouă */
-const VER = '26.12-1227'; $('ver').textContent = 'Versiunea ' + VER + '.'; const isNew = () => fetch('versiune.json?' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((x) => { if (x.v !== VER) $('upd').hidden = false; }).catch(() => {});
+const VER = '26.12-1546'; $('ver').textContent = 'Versiunea ' + VER + '.'; const isNew = () => fetch('versiune.json?' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((x) => { if (x.v !== VER) $('upd').hidden = false; }).catch(() => {});
 $('upd').querySelector('button').onclick = () => location.reload(); setInterval(() => { if (!document.hidden) isNew(); }, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) isNew(); }); setTimeout(isNew, 3000);
 if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 addEventListener('online', () => raft());

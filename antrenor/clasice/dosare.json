@@ -203,6 +203,24 @@
   ]
  },
  {
+  "id": "manele",
+  "nume": "Manele",
+  "sub": "Cântate la pian, cu o singură linie în dreapta",
+  "raft": true,
+  "text": [
+   "Mâna dreaptă cântă o singură notă odată, fără acorduri, iar stânga ține basul și armonia, tot notă cu notă. Așa se aude clar și rămâne loc pentru voce."
+  ],
+  "piese": [
+   {
+    "id": "Da fata se vede belea - acompaniament la pian",
+    "t": "Da fata se vede belea",
+    "c": "muzica: Leo Cioc · acompaniament nou de Claude (AI)",
+    "niv": "mediu",
+    "txt": "Si minor, 80 bătăi pe minut. Acordurile și forma sunt ale piesei; melodia din dreapta e nouă, scrisă ca să meargă sub voce. Înveți partea A (4 măsuri) și partea B (8 măsuri) și ai aproape toată piesa. Partea A cere în stânga ritmul 3-3-2: exerseaz-o întâi singură."
+   }
+  ]
+ },
+ {
   "id": "beethoven",
   "nume": "Ludwig van Beethoven",
   "sub": "1770 Bonn – 1827 Viena · Germania și Austria",
