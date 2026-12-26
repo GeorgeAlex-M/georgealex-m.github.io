@@ -1,7 +1,7 @@
 // Ține pagina și sunetele pe dispozitiv, ca antrenorul să meargă și fără internet.
 const C = 'antrenor-1';
 const CORE = ['./', 'manifest.webmanifest', 'icon-180.png', 'vendor/osmd-3.0.0.min.js', '../doodle/doodle.css', '../doodle/engine/palette.js', '../images/fav-icon.png', 'https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap',
-  'auz/pian.js', 'auz/pian1.bin', 'auz/tfjs-backend-wasm-simd.wasm', 'banda/banda.js', 'banda/lamejs.iife.js',
+  'auz/pian.js', 'auz/pian1.bin', 'auz/tfjs-backend-wasm-simd.wasm', 'banda/banda.js', 'banda/lamejs.iife.js', 'orga/sunete.json',
   ...['C2', 'Ds2', 'Fs2', 'A2', 'C3', 'Ds3', 'Fs3', 'A3', 'C4', 'Ds4', 'Fs4', 'A4', 'C5', 'Ds5', 'Fs5', 'A5', 'C6', 'Ds6', 'Fs6'].map((n) => '../sunete/' + n + '.mp3')];
 const keep = async (q, r) => { if (r && (r.ok || r.type === 'opaque')) { const c = await caches.open(C); await c.put(q, r.clone()); } return r; };
 // partiturile clasice se aduc pe rând, după instalare
