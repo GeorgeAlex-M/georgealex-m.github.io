@@ -233,6 +233,13 @@
     "txt": "Sol♯ minor, 74 bătăi pe minut, ca în înregistrare. Aproape toată piesa stă pe un singur acord, Sol♯ minor; acordurile se schimbă doar în „Urcarea”. Transpune cu +1 și o citești în La minor. Refrenul: măsurile 17-24. Acordurile și forma sunt ale piesei; melodia din dreapta e nouă."
    },
    {
+    "id": "Stăteam așa - cum ține orga",
+    "t": "Stăteam așa, cum ține orga",
+    "c": "muzica: Arun Bobocel · acompaniament nou de Claude (AI)",
+    "niv": "mediu",
+    "txt": "Acompaniament de petrecere, cu balans. Stânga face mereu același ritm: unu, și-a, doi, și. Dreapta răspunde scurt, câte două note, exact unde respiră solistul, și cântă melodie doar când el tace (măsurile 25-32 și 54-57). Pornește-o cu vocea și orchestra. Transpune cu -2 și ajunge în La minor."
+   },
+   {
     "id": "Stăteam așa - acompaniament la pian",
     "t": "Stăteam așa",
     "c": "muzica: Arun Bobocel · acompaniament nou de Claude (AI)",
@@ -259,6 +266,13 @@
     "c": "muzica: Leo de Vis · acompaniament nou de Claude (AI)",
     "niv": "ușor spre mediu",
     "txt": "Si♭ minor, 79 bătăi pe minut. Transpune cu -1 și ajunge în La minor, numai pe clape albe. Refrenul: măsurile 22-29. Acordurile și forma sunt ale piesei; melodia din dreapta e nouă."
+   },
+   {
+    "id": "MI AMOR - acompaniament la pian",
+    "t": "MI AMOR",
+    "c": "cântă: EFRA și Alex Botea · muzica: Mario, Lazy Ed, EFRA · acompaniament nou de Claude (AI)",
+    "niv": "mediu",
+    "txt": "Sol♯ minor, 82 de bătăi pe minut. Transpune cu +1 și o citești în La minor. Aceleași patru măsuri se tot întorc, iar basul urcă pe rând pe clape vecine: în La minor e Re, Re♯, Mi. Refrenul: măsurile 10-17. Acordurile și forma sunt ale piesei; melodia din dreapta e nouă."
    }
   ]
  },
