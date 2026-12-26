@@ -1,0 +1,5 @@
+Mostrele din acest dosar
+
+rototom.json: rototomuri din AVL Drumkits, Glen MacArthur (http://www.bandshed.net/avldrumkits/, https://github.com/studiorack/avl-drumkits), CC BY-SA 3.0. Modificate: acordate mai sus, egalizate, scurtate, convertite in MP3. Fisierul rezultat ramane sub CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/).
+sunete.json: basul din Swagbass (Karoryfer Samples, CC0); tobele din Virtuosity Drums (CC0) si VCSL (CC0); chitara din FluidR3 GM (CC BY 3.0), scurtata.
+solisti.json: saxofonul din Weresax (Karoryfer Samples, CC0); clarinetul, vioara, viorile si alamurile din VSCO 2 CE (CC0); acordeonul din FreePats Button Accordion HN (CC0).
