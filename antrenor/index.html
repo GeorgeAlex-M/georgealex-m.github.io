@@ -552,8 +552,8 @@ function chordAt(R, L, x, y) {
   return { sc: best.sc, q: best.q, name: rt + sf + sl, full: rt + ' ' + best.full + (sl ? ', cu ' + (nm[bass] || SH[bass]) + ' în bas' : ''), pcs: best.iv.map((i) => (best.q + i) % 12), iv: best.iv, suf: best.suf };
 }
 function acScrise(S) { // „0:Bm 2:Em …”: timpul și acordul, în tonalitatea originală
-  const n = G.tr || 0, L = S.ac.split(' ').map((x) => { const [, t, l, a, suf] = x.match(/^([\d.]+):([A-G]|-)([#b]?)(.*)$/); return { t: +t, l, a, suf }; });
-  return L.map((x, i) => { if (x.l === '-') return null; const ct = CT.find((c) => c[0] === x.suf), q = ((ST[x.l] + (x.a === '#' ? 1 : x.a ? -1 : 0) + n) % 12 + 12) % 12, end = L[i + 1] ? L[i + 1].t : S.end; let mi = S.bars.length - 1; while (mi > 0 && S.bars[mi].t > x.t + 1e-3) mi--; return { sc: 1, q, name: SH[q] + (/^[a-z]/.test(x.suf) ? '\u00a0' : '') + x.suf, full: SH[q] + ' ' + ct[3], pcs: ct[1].map((k) => (q + k) % 12), iv: ct[1], suf: x.suf, t: x.t, end, mi }; }).filter(Boolean);
+  const n = G.tr || 0, L = S.ac.split(' ').map((x) => { const [, t, l, a, suf, bl, ba] = x.match(/^([\d.]+):([A-G]|-)([#b]?)([^/]*)(?:\/([A-G])([#b]?))?$/); return { t: +t, l, a, suf, bl, ba }; }), pt = (l, a) => ((ST[l] + (a === '#' ? 1 : a ? -1 : 0) + n) % 12 + 12) % 12;
+  return L.map((x, i) => { if (x.l === '-') return null; const ct = CT.find((c) => c[0] === x.suf), q = pt(x.l, x.a), jos = x.bl ? SH[pt(x.bl, x.ba)] : '', end = L[i + 1] ? L[i + 1].t : S.end; let mi = S.bars.length - 1; while (mi > 0 && S.bars[mi].t > x.t + 1e-3) mi--; return { sc: 1, q, name: SH[q] + (/^[a-z]/.test(x.suf) ? '\u00a0' : '') + x.suf + (jos ? '/' + jos : ''), full: SH[q] + ' ' + ct[3] + (jos ? ', cu ' + jos + ' în bas' : ''), pcs: ct[1].map((k) => (q + k) % 12), iv: ct[1], suf: x.suf, t: x.t, end, mi }; }).filter(Boolean);
 }
 function chords(S, set) { // alege împărțirea piesei în acorduri care explică cel mai bine notele, fără schimbări inutile
   if (S.ac) return acScrise(S); const R = S.lines[set.l[0]].notes, L = set.l[1] == null ? [] : S.lines[set.l[1]].notes, U = [];
@@ -2096,7 +2096,7 @@ function pkUreche() {
 /* cântă: piesa adevărată, pe clapele de pe ecran */
 async function pkCanta() {
   pkStop(); PK.tap = null; $('pkp').replaceChildren(); const r = PK.r, have = new Map((await db.all()).map((p) => [p.id, p])); if (!PK || PK.r !== r) return; const all = Object.entries((FD && FD.piese) || {}).filter(([id, m]) => /^(foarte )?ușor/.test(m.niv || '') && (have.has(id) || m.f)), k0 = all.findIndex(([id]) => /patru clape/.test(id)); if (k0 > 0) all.unshift(...all.splice(k0, 1));
-  const rand = ([id, m]) => { const v = have.get(id), voc = /acompaniament la pian/.test(id); return el('li', {}, el('span', { textContent: m.t || id.split(' - ')[0] }), pkBtn('Pas cu pas', () => pkPas(id), {}), pkBtn(voc ? 'Dreapta, cu formația' : 'Dreapta, cu pianul', () => pkSing(id, 'r'), { go: 1 }), pkBtn('Stânga', () => pkSing(id, 'l'))); };
+  const rand = ([id, m]) => { const v = have.get(id), voc = /acompaniament la pian/.test(id); return el('li', {}, el('span', { textContent: m.t || id.split(' - ')[0] }), pkBtn('Pas cu pas', () => pkPas(id), {}), pkBtn(voc ? 'Dreapta, cu formația' : m.v ? 'Dreapta, cu vocea' : 'Dreapta, cu pianul', () => pkSing(id, 'r'), { go: 1 }), pkBtn('Stânga', () => pkSing(id, 'l'))); };
   const ul = el('ul', { className: 'pl1' }, ...all.map(rand)); ul.style.cssText = 'list-style:none;padding:0;margin:.4rem 0;display:grid;gap:10px'; ul.querySelectorAll('li').forEach((x) => { x.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-bottom:1.5px solid var(--dim);padding:4px 0 10px'; x.firstChild.style.cssText = 'flex:1 1 240px;font-size:1.25rem'; });
   $('pkb').replaceChildren(el('p', { textContent: 'Cânți pe clapele de pe ecran, odată cu piesa. Pe iPad sunt cât cele adevărate, deci mâna învață distanțele bune. La sfârșit îți spun câte note au căzut pe timp și ce măsură e cea mai grea.' }), all.length ? ul : el('p', { textContent: 'Nu găsesc piese ușoare pe dispozitiv. Deschide întâi raftul, cu internet.' })); pkSay(all.length ? 'Întâi „Pas cu pas”, unde pagina te așteaptă, apoi cu formația.' : '');
 }
@@ -2283,7 +2283,7 @@ async function raft(pass) {
 }
 $('rf').onsubmit = (e) => { e.preventDefault(); const v = $('rp').value; if (!v.trim()) return; raftNote('Deschid…'); raft(v); };
 /* versiunea: pagina întreabă din când în când dacă a apărut una nouă */
-const VER = '29.12-1457'; $('ver').textContent = 'Versiunea ' + VER + '.'; const isNew = () => fetch('versiune.json?' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((x) => { if (x.v !== VER) $('upd').hidden = false; }).catch(() => {});
+const VER = '29.12-1727'; $('ver').textContent = 'Versiunea ' + VER + '.'; const isNew = () => fetch('versiune.json?' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((x) => { if (x.v !== VER) $('upd').hidden = false; }).catch(() => {});
 $('upd').querySelector('button').onclick = () => location.reload(); setInterval(() => { if (!document.hidden) isNew(); }, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) isNew(); }); setTimeout(isNew, 3000);
 if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 addEventListener('online', () => raft());
