@@ -211,6 +211,24 @@
   ]
  },
  {
+  "id": "lop",
+  "nume": "Lies of P",
+  "sub": "Muzica jocului Lies of P: Overture · Coreea de Sud · 2025",
+  "raft": true,
+  "text": [
+   "Un joc în care Pinocchio umblă printr-un oraș din La Belle Époque. Muzica extensiei Overture a apărut în septembrie 2025."
+  ],
+  "piese": [
+   {
+    "id": "Lisrim - partitură pentru pian",
+    "t": "Lisrim",
+    "c": "onoken · în joc, aranjament de Sangji Koh",
+    "niv": "greu",
+    "txt": "Si minor, 120 de bătăi pe minut, fără voce. În înregistrare cântă bandoneon, pian, vioară și violoncel, iar la bandoneon e chiar Sangji Koh. Stânga merge în optimi rupte. Începe cu ea, primele opt măsuri."
+   }
+  ]
+ },
+ {
   "id": "manele",
   "nume": "Manele",
   "sub": "Cântate la pian, cu o singură linie în dreapta",
