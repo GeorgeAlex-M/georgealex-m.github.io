@@ -12,9 +12,8 @@
    {
     "id": "La lampe allumée - Claude, pentru George",
     "t": "La lampe allumée",
-    "c": "schiță compusă cu Claude (AI), decembrie 2026",
-    "niv": "mediu",
-    "txt": "Re minor, refren în fa major. Cineva lasă o lampă aprinsă la fereastră pentru cine a plecat. Stânga coboară treaptă cu treaptă în strofă; refrenul se deschide."
+    "c": "Claude",
+    "niv": "mediu"
    }
   ]
  },
@@ -48,115 +47,83 @@
    {
     "id": "Aline - arr. Caliko",
     "t": "Aline",
-    "c": "Lorien Testard",
-    "v": "Alice Duport-Percier",
-    "txt": ""
+    "c": "Lorien Testard"
    },
    {
     "id": "Until Next Life - arr. RebelRush Music",
     "t": "Until Next Life",
-    "c": "Lorien Testard",
-    "v": "Alice Duport-Percier",
-    "txt": "În înregistrare cântă și Ben Starr, vocea lui Verso în engleză."
+    "c": "Lorien Testard"
    },
    {
     "id": "Alicia (vioară) - arr. Sebastien Skaf",
     "t": "Alicia (vioară)",
-    "c": "Lorien Testard",
-    "v": "",
-    "txt": "Varianta cu vioară solo. Vioara și pianul sunt pe canale separate."
+    "c": "Lorien Testard"
    },
    {
     "id": "Le Grand Café de Lumière - arr. shatterday",
     "t": "Le Grand Café de Lumière",
-    "c": "Lorien Testard",
-    "v": "",
-    "txt": ""
+    "c": "Lorien Testard"
    },
    {
     "id": "Loin d'Elle - arr. shatterday",
     "t": "Loin d'Elle",
-    "c": "Lorien Testard",
-    "v": "Alice Duport-Percier",
-    "txt": ""
+    "c": "Lorien Testard"
    },
    {
     "id": "Un 33 Décembre à Paris - arr. shatterday",
     "t": "Un 33 Décembre à Paris",
-    "c": "Lorien Testard",
-    "v": "Alice Duport-Percier",
-    "txt": ""
+    "c": "Lorien Testard"
    },
    {
     "id": "Nocturne pour Lumière - arr. shatterday",
     "t": "Nocturne pour Lumière",
-    "c": "Lorien Testard",
-    "v": "",
-    "txt": ""
+    "c": "Lorien Testard"
    },
    {
     "id": "Sciel - arr. shatterday",
     "t": "Sciel",
-    "c": "Lorien Testard",
-    "v": "Alice Duport-Percier",
-    "txt": ""
+    "c": "Lorien Testard"
    },
    {
     "id": "Alicia - arr. Sebastien Skaf",
     "t": "Alicia",
-    "c": "Lorien Testard",
-    "v": "Alice Duport-Percier",
-    "txt": ""
+    "c": "Lorien Testard"
    },
    {
     "id": "Maelle - arr. Sandoval si Guanipa",
     "t": "Maelle",
-    "c": "Lorien Testard",
-    "v": "Alice Duport-Percier",
-    "txt": "Partitură de orchestră; antrenorul ia partea de pian."
+    "c": "Lorien Testard"
    },
    {
     "id": "Pour que Naisse un Bouquet - partea de pian",
     "t": "Pour que Naisse un Bouquet",
     "c": "Lorien Testard",
-    "v": "Alice Duport-Percier",
-    "txt": "Partea de pian, transcrisă din înregistrare. Strofele sunt în patru timpi, refrenul trece în trei. Dreapta cântă mult în octave, iar stânga merge în optimi rupte.",
     "niv": "mediu"
    },
    {
     "id": "Lost Voice - arr. Myers_Music",
     "t": "Lost Voice",
-    "c": "Lorien Testard",
-    "v": "Alice Duport-Percier",
-    "txt": "Partitură de ansamblu; antrenorul ia partea de pian."
+    "c": "Lorien Testard"
    },
    {
     "id": "The Departure - arr. shatterday",
     "t": "The Departure",
-    "c": "Lorien Testard",
-    "v": "Alice Duport-Percier",
-    "txt": ""
+    "c": "Lorien Testard"
    },
    {
     "id": "Lumière - arr. superamigo987",
     "t": "Lumière",
-    "c": "Lorien Testard",
-    "v": "Alice Duport-Percier",
-    "txt": ""
+    "c": "Lorien Testard"
    },
    {
     "id": "Aux lendemains non écrits - arr. Sebastien Skaf",
     "t": "Aux lendemains non écrits",
-    "c": "Lorien Testard",
-    "v": "Alice Duport-Percier",
-    "txt": ""
+    "c": "Lorien Testard"
    },
    {
     "id": "L'Amour d'un Père - piano solo",
     "t": "L'Amour d'un Père",
-    "c": "Lorien Testard",
-    "v": "Alice Duport-Percier",
-    "txt": ""
+    "c": "Lorien Testard"
    },
    {
     "id": "Lullaby for my Sister - arr. junijwi",
@@ -190,17 +157,17 @@
    },
    {
     "id": "Old Lumière - Révérence - arr. Caliko",
-    "t": "Old Lumière",
+    "t": "Old Lumière, varianta 1",
     "c": "Lorien Testard"
    },
    {
     "id": "Old Lumière - Révérence - arr. Sebastien Skaf",
-    "t": "Old Lumière",
+    "t": "Old Lumière, varianta 2",
     "c": "Lorien Testard"
    },
    {
     "id": "Nocturne pour Lumière - fragment duet - arr. DZankis",
-    "t": "Nocturne pour Lumière",
+    "t": "Nocturne pour Lumière, fragment",
     "c": "Lorien Testard"
    },
    {
@@ -222,16 +189,14 @@
    {
     "id": "Lisrim - partitură pentru pian",
     "t": "Lisrim",
-    "c": "onoken · în joc, aranjament de Sangji Koh",
-    "niv": "greu",
-    "txt": "Si minor, 120 de bătăi pe minut, fără voce. Pianul din înregistrare e pe un canal separat: îl oprești și cânți tu cu acordeonul (un bandoneon, la care e chiar Sangji Koh), vioara și violoncelul. Ei intră abia la măsura 9, până atunci cântă doar pianul. Stânga merge în optimi rupte; începe cu ea."
+    "c": "onoken",
+    "niv": "greu"
    },
    {
     "id": "Lisrim, versiunea de acordeon - partitură pentru pian",
     "t": "Lisrim, versiunea de acordeon",
-    "c": "onoken · în joc, aranjament de Sangji Koh",
-    "niv": "mediu spre greu",
-    "txt": "Stânga face bas și acord, ca la acordeon, iar dreapta ține melodia. Acordurile de la butoane sunt scrise întregi, deci se cântă și la pian. Are aceleași canale separate: acordeonul și corzile, respectiv pianul."
+    "c": "onoken",
+    "niv": "mediu spre greu"
    }
   ]
  },
@@ -248,79 +213,68 @@
    {
     "id": "Da fata se vede belea - acompaniament la pian",
     "t": "Da fata se vede belea",
-    "c": "muzica: Leo Cioc · aranjament nou pentru pian, pe armonia piesei",
-    "niv": "mediu",
-    "txt": "Si minor, 80 bătăi pe minut. Acordurile și forma sunt ale piesei; melodia din dreapta e nouă, scrisă ca să meargă sub voce. Înveți partea A (4 măsuri) și partea B (8 măsuri) și ai aproape toată piesa. Partea A cere în stânga ritmul 3-3-2: exerseaz-o întâi singură. Din măsura 39 tempoul crește, de la 80 la 103, ține așa măsurile 43-50, apoi revine la 80 la măsura 55."
+    "c": "Leo Cioc",
+    "niv": "mediu"
    },
    {
     "id": "Da fata se vede belea, același ritm - acompaniament la pian",
     "t": "Da fata se vede belea, același ritm",
-    "c": "muzica: Leo Cioc · aranjament nou pentru pian, pe armonia piesei",
-    "niv": "mediu",
-    "txt": "Aceeași piesă, fără partea în care crește tempoul: din măsura 38 sare direct la ultima parte A. Rămâne la 80 de bătăi pe minut de la cap la coadă, și în partitură, și în înregistrare."
+    "c": "Leo Cioc",
+    "niv": "mediu"
    },
    {
     "id": "Da fata se vede belea, cu patru clape - acompaniament la pian",
     "t": "Da fata se vede belea, cu patru clape",
-    "c": "muzica: Leo Cioc · variantă ușoară, de cântat cu orga și cu vocea",
-    "niv": "ușor",
-    "txt": "Pentru început, și bună de filmat: sub un minut, la 80 de bătăi pe minut. Dreapta stă pe loc și cântă doar patru clape albe, Re, Mi, Sol și La, cu degetele 1, 2, 4 și 5. Primele două măsuri sunt doar orga, apoi vine strofa, cu vorbele din titlu, și refrenul. Ai de învățat șase măsuri: 3-4 se repetă de patru ori, 11-14 de două ori. Stânga e la alegere: o notă ținută pe fiecare acord; dacă n-o cânți, basul e deja la orgă."
+    "c": "Leo Cioc",
+    "niv": "ușor"
    },
    {
     "id": "Meșterul Manele - acompaniament la pian",
     "t": "Meșterul Manele",
-    "c": "muzica: Leo Cioc · aranjament nou pentru pian, pe armonia piesei",
-    "niv": "mediu",
-    "txt": "Sol♯ minor, 85 bătăi pe minut, ca în înregistrare. Are cinci diezi la cheie: dacă vrei s-o citești ușor, transpune cu +1 și ajunge în La minor. Acordurile și forma sunt ale piesei; melodia din dreapta e nouă. Începe cu refrenul, măsurile 23-30: apare de patru ori, o dată într-o variantă mai înaltă."
+    "c": "Leo Cioc",
+    "niv": "mediu"
    },
    {
     "id": "Păpușa Barbie - acompaniament la pian",
     "t": "Păpușa Barbie",
-    "c": "muzica: Leo Cioc · aranjament nou pentru pian, pe armonia piesei",
-    "niv": "ușor spre mediu",
-    "txt": "Sol♯ minor, 74 bătăi pe minut, ca în înregistrare. Aproape toată piesa stă pe un singur acord, Sol♯ minor; acordurile se schimbă doar în „Urcarea”. Transpune cu +1 și o citești în La minor. Refrenul: măsurile 17-24. Acordurile și forma sunt ale piesei; melodia din dreapta e nouă."
+    "c": "Leo Cioc",
+    "niv": "ușor spre mediu"
    },
    {
     "id": "Stăteam așa - cum ține orga",
     "t": "Stăteam așa, cum ține orga",
-    "c": "muzica: Arun Bobocel · aranjament nou pentru pian, pe armonia piesei",
-    "niv": "mediu",
-    "txt": "Acompaniament de petrecere, cu balans. Stânga face mereu același ritm: unu, și-a, doi, și. Dreapta răspunde scurt, câte două note, exact unde respiră solistul, și cântă melodie doar când el tace (măsurile 25-32 și 54-57). Pornește-o cu vocea și orchestra. Transpune cu -2 și ajunge în La minor."
+    "c": "Arun Bobocel",
+    "niv": "mediu"
    },
    {
     "id": "Stăteam așa - acompaniament la pian",
     "t": "Stăteam așa",
-    "c": "muzica: Arun Bobocel · aranjament nou pentru pian, pe armonia piesei",
-    "niv": "mediu",
-    "txt": "Si minor, 77 bătăi pe minut. Patru acorduri care se tot repetă: Si m, Si m, Mi m, Fa♯7. Transpune cu -2 și ajunge în La minor. Refrenul: măsurile 17-24. Acordurile și forma sunt ale piesei; melodia din dreapta e nouă."
+    "c": "Arun Bobocel",
+    "niv": "mediu"
    },
    {
     "id": "Stau bine pe cașcavaloș - acompaniament la pian",
     "t": "Stau bine pe cașcavaloș",
-    "c": "muzica: Marius de la Focșani · aranjament nou pentru pian, pe armonia piesei",
-    "niv": "mediu",
-    "txt": "Re♯ minor, 86 bătăi pe minut, ca în înregistrare. Are șase diezi la cheie: transpune cu +1 și rămâne unul singur, în Mi minor. Aproape toată merge pe trei acorduri: Re♯ m, Si, Do♯. Refrenul vine după punte, la măsurile 28-35; prima dată se aude scurt la început, măsurile 6-9. Acordurile și forma sunt ale piesei; melodia din dreapta e nouă."
+    "c": "Marius de la Focșani",
+    "niv": "mediu"
    },
    {
     "id": "Îmi plac banii - acompaniament la pian",
     "t": "Îmi plac banii",
-    "c": "cântă: Florin Salam · aranjament nou pentru pian, pe armonia piesei",
-    "niv": "mediu",
-    "txt": "Do♯ minor, 76 bătăi pe minut. Transpune cu +3 și o citești în Mi minor. Strofa are cele mai multe acorduri și se termină cu o jumătate de măsură. Între strofe și refrene sunt bucăți instrumentale de 8 măsuri. Refrenul: măsurile 20-27. Acordurile și forma sunt ale piesei; melodia din dreapta e nouă."
+    "c": "Florin Salam",
+    "niv": "mediu"
    },
    {
     "id": "Pe buzunarul meu - acompaniament la pian",
     "t": "Pe buzunarul meu",
-    "c": "muzica: Leo de Vis · aranjament nou pentru pian, pe armonia piesei",
-    "niv": "ușor spre mediu",
-    "txt": "Si♭ minor, 79 bătăi pe minut. Transpune cu -1 și ajunge în La minor, numai pe clape albe. Refrenul: măsurile 22-29. Acordurile și forma sunt ale piesei; melodia din dreapta e nouă."
+    "c": "Leo de Vis",
+    "niv": "ușor spre mediu"
    },
    {
     "id": "MI AMOR - acompaniament la pian",
     "t": "MI AMOR",
-    "c": "cântă: EFRA și Alex Botea · muzica: Mario, Lazy Ed, EFRA · aranjament nou pentru pian, pe armonia piesei",
-    "niv": "mediu",
-    "txt": "Sol♯ minor, 82 de bătăi pe minut. Transpune cu +1 și o citești în La minor. Aceleași patru măsuri se tot întorc, iar basul urcă pe rând pe clape vecine: în La minor e Re, Re♯, Mi. Începe direct cu refrenul (măsurile 2-17); strofa e la măsura 22. Acordurile și forma sunt ale piesei; melodia din dreapta e nouă."
+    "c": "Mario, Lazy Ed, EFRA",
+    "niv": "mediu"
    }
   ]
  },
@@ -338,56 +292,49 @@
     "id": "Oda bucuriei, variantă ușoară - Ludwig van Beethoven",
     "t": "Oda bucuriei, variantă ușoară",
     "c": "Ludwig van Beethoven",
-    "niv": "începător",
-    "txt": "Tema din Simfonia a noua (1824). Astăzi e imnul Uniunii Europene."
+    "niv": "începător"
    },
    {
     "f": "fur-elise-usor.mxl",
     "id": "Für Elise, variantă ușoară - Ludwig van Beethoven",
     "t": "Für Elise, variantă ușoară",
     "c": "Ludwig van Beethoven",
-    "niv": "începător",
-    "txt": "Doar tema, simplificată. Bună ca să intri în ea."
+    "niv": "începător"
    },
    {
     "f": "fur-elise.mxl",
     "id": "Für Elise - Ludwig van Beethoven",
     "t": "Für Elise",
     "c": "Ludwig van Beethoven",
-    "niv": "mediu",
-    "txt": "Scrisă în 1810, publicată abia în 1867, după moartea lui. Nu se știe sigur cine a fost Elise. Tema e ușoară, mijlocul nu."
+    "niv": "mediu"
    },
    {
     "f": "patetica-2.mxl",
     "id": "Sonata „Patetica”, partea a doua - Ludwig van Beethoven",
     "t": "Sonata „Patetica”, partea a doua",
     "c": "Ludwig van Beethoven",
-    "niv": "mediu",
-    "txt": "1799. O melodie care cântă deasupra unui acompaniament egal: exact ce faci când acompaniezi o voce."
+    "niv": "mediu"
    },
    {
     "f": "sonata-lunii-1.mxl",
     "id": "Sonata Lunii, partea întâi - Ludwig van Beethoven",
     "t": "Sonata Lunii, partea întâi",
     "c": "Ludwig van Beethoven",
-    "niv": "mediu",
-    "txt": "1801, dedicată elevei lui, Giulietta Guicciardi. Numele nu e al lui: l-a dat un critic după ce Beethoven murise. Ține pedala și lasă vocea de sus să iasă."
+    "niv": "mediu"
    },
    {
     "f": "sonata-lunii-3.mxl",
     "id": "Sonata Lunii, partea a treia - Ludwig van Beethoven",
     "t": "Sonata Lunii, partea a treia",
     "c": "Ludwig van Beethoven",
-    "niv": "foarte greu",
-    "txt": "Aceeași sonată, furtuna de la final. De ascultat acum, de cântat peste câțiva ani."
+    "niv": "foarte greu"
    },
    {
     "f": "simfonia-5.mxl",
     "id": "Simfonia a cincea, partea întâi, la pian - Ludwig van Beethoven",
     "t": "Simfonia a cincea, partea întâi, la pian",
     "c": "Ludwig van Beethoven",
-    "niv": "foarte greu",
-    "txt": "1808. Toată partea crește din patru note."
+    "niv": "foarte greu"
    }
   ]
  },
@@ -407,7 +354,6 @@
     "t": "Nocturna op. 9 nr. 2, variantă ușoară",
     "c": "Frédéric Chopin",
     "niv": "ușor",
-    "txt": "Cea mai cunoscută nocturnă a lui, simplificată.",
     "a": "Murilo Pedroza"
    },
    {
@@ -415,56 +361,49 @@
     "id": "Preludiul în mi minor, op. 28 nr. 4 - Frédéric Chopin",
     "t": "Preludiul în mi minor, op. 28 nr. 4",
     "c": "Frédéric Chopin",
-    "niv": "mediu",
-    "txt": "O pagină. Dreapta aproape stă pe loc, iar acordurile coboară pe sub ea. S-a cântat la înmormântarea lui. Cel mai bun început dacă vrei să înțelegi armonia."
+    "niv": "mediu"
    },
    {
     "f": "vals-la-minor.mxl",
     "id": "Vals în la minor - Frédéric Chopin",
     "t": "Vals în la minor",
     "c": "Frédéric Chopin",
-    "niv": "mediu",
-    "txt": "Publicat după moartea lui. Primul vals de Chopin pe care îl învață aproape toată lumea."
+    "niv": "mediu"
    },
    {
     "f": "nocturna-do-diez.mxl",
     "id": "Nocturna în do diez minor, postumă - Frédéric Chopin",
     "t": "Nocturna în do diez minor, postumă",
     "c": "Frédéric Chopin",
-    "niv": "greu",
-    "txt": "1830, trimisă surorii lui, Ludwika. E piesa din filmul „Pianistul”."
+    "niv": "greu"
    },
    {
     "f": "nocturna-9-2.mxl",
     "id": "Nocturna op. 9 nr. 2 - Frédéric Chopin",
     "t": "Nocturna op. 9 nr. 2",
     "c": "Frédéric Chopin",
-    "niv": "greu",
-    "txt": "Originalul, scris pe la 20 de ani. De fiecare dată când revine tema, e altfel împodobită."
+    "niv": "greu"
    },
    {
     "f": "vals-64-2.mxl",
     "id": "Valsul op. 64 nr. 2, do diez minor - Frédéric Chopin",
     "t": "Valsul op. 64 nr. 2, do diez minor",
     "c": "Frédéric Chopin",
-    "niv": "greu",
-    "txt": "1847, unul dintre ultimele publicate în timpul vieții."
+    "niv": "greu"
    },
    {
     "f": "nocturna-9-1.mxl",
     "id": "Nocturna op. 9 nr. 1 - Frédéric Chopin",
     "t": "Nocturna op. 9 nr. 1",
     "c": "Frédéric Chopin",
-    "niv": "greu",
-    "txt": ""
+    "niv": "greu"
    },
    {
     "f": "balada-1.mxl",
     "id": "Balada nr. 1, sol minor - Frédéric Chopin",
     "t": "Balada nr. 1, sol minor",
     "c": "Frédéric Chopin",
-    "niv": "foarte greu",
-    "txt": "O poveste întreagă în nouă minute. De ascultat."
+    "niv": "foarte greu"
    }
   ]
  },
@@ -482,40 +421,35 @@
     "id": "Menuet în sol major - Christian Petzold",
     "t": "Menuet în sol major",
     "c": "Christian Petzold",
-    "niv": "ușor",
-    "txt": "Din caietul Annei Magdalena Bach. Mult timp s-a crezut că e de Bach; e de Christian Petzold."
+    "niv": "ușor"
    },
    {
     "f": "preludiu-do.mxl",
     "id": "Preludiul în do major, BWV 846 - Johann Sebastian Bach",
     "t": "Preludiul în do major, BWV 846",
     "c": "Johann Sebastian Bach",
-    "niv": "mediu",
-    "txt": "1722. Doar acorduri desfăcute, fără melodie. Pornește „Acorduri” și urmărește cum se îndepărtează de casă și se întoarce."
+    "niv": "mediu"
    },
    {
     "f": "aria.mxl",
     "id": "Aria din Suita nr. 3, la pian - Johann Sebastian Bach",
     "t": "Aria din Suita nr. 3, la pian",
     "c": "Johann Sebastian Bach",
-    "niv": "mediu",
-    "txt": "Scrisă pentru orchestră. Aici e un aranjament pentru pian."
+    "niv": "mediu"
    },
    {
     "f": "preludiu-do-minor.mxl",
     "id": "Preludiul în do minor, BWV 847 - Johann Sebastian Bach",
     "t": "Preludiul în do minor, BWV 847",
     "c": "Johann Sebastian Bach",
-    "niv": "greu",
-    "txt": ""
+    "niv": "greu"
    },
    {
     "f": "toccata.mxl",
     "id": "Toccata și fuga în re minor, la pian - Johann Sebastian Bach",
     "t": "Toccata și fuga în re minor, la pian",
     "c": "Johann Sebastian Bach",
-    "niv": "foarte greu",
-    "txt": "Pentru orgă, aici la pian. Unii cercetători se îndoiesc că e a lui."
+    "niv": "foarte greu"
    }
   ]
  },
@@ -533,32 +467,28 @@
     "id": "Marșul turcesc, din Sonata K. 331 - Wolfgang Amadeus Mozart",
     "t": "Marșul turcesc, din Sonata K. 331",
     "c": "Wolfgang Amadeus Mozart",
-    "niv": "greu",
-    "txt": "La Viena era la modă fanfara otomană; stânga imită tobele."
+    "niv": "greu"
    },
    {
     "f": "sonata-facile.mxl",
     "id": "Sonata „facile” K. 545, partea întâi - Wolfgang Amadeus Mozart",
     "t": "Sonata „facile” K. 545, partea întâi",
     "c": "Wolfgang Amadeus Mozart",
-    "niv": "mediu",
-    "txt": "1788. El însuși a notat-o „pentru începători”. A fost prea optimist."
+    "niv": "mediu"
    },
    {
     "f": "variatiuni.mxl",
     "id": "12 variațiuni pe „Ah vous dirai-je, Maman” - Wolfgang Amadeus Mozart",
     "t": "12 variațiuni pe „Ah vous dirai-je, Maman”",
     "c": "Wolfgang Amadeus Mozart",
-    "niv": "greu",
-    "txt": "Melodia o știi ca „Twinkle Twinkle Little Star”. Un cântec de copii transformat de douăsprezece ori: teorie la vedere."
+    "niv": "greu"
    },
    {
     "f": "lacrimosa.mxl",
     "id": "Lacrimosa, din Requiem, la pian - Wolfgang Amadeus Mozart",
     "t": "Lacrimosa, din Requiem, la pian",
     "c": "Wolfgang Amadeus Mozart",
-    "niv": "mediu",
-    "txt": "1791. A murit înainte să o termine; a completat-o elevul lui, Süssmayr. Aranjament pentru pian."
+    "niv": "mediu"
    }
   ]
  },
@@ -576,32 +506,28 @@
     "id": "Gymnopédie nr. 1 - Erik Satie",
     "t": "Gymnopédie nr. 1",
     "c": "Erik Satie",
-    "niv": "ușor",
-    "txt": "1888. „Lent și dureros”, scrie pe ea. Puține note și mult aer. Foarte bună pentru tine acum."
+    "niv": "ușor"
    },
    {
     "f": "gnossienne-1.mxl",
     "id": "Gnossienne nr. 1 - Erik Satie",
     "t": "Gnossienne nr. 1",
     "c": "Erik Satie",
-    "niv": "mediu",
-    "txt": "Scrisă fără bare de măsură, cu indicații ciudate, ca „pe vârful gândului”."
+    "niv": "mediu"
    },
    {
     "f": "arabesque-1.mxl",
     "id": "Arabesque nr. 1 - Claude Debussy",
     "t": "Arabesque nr. 1",
     "c": "Claude Debussy",
-    "niv": "greu",
-    "txt": "Trei note într-o mână peste două în cealaltă."
+    "niv": "greu"
    },
    {
     "f": "clair-de-lune.mxl",
     "id": "Clair de lune - Claude Debussy",
     "t": "Clair de lune",
     "c": "Claude Debussy",
-    "niv": "greu",
-    "txt": "Începută pe la 1890, publicată în 1905. Titlul vine dintr-o poezie de Verlaine."
+    "niv": "greu"
    }
   ]
  },
@@ -619,8 +545,7 @@
     "id": "Ave Maria, la pian - Franz Schubert",
     "t": "Ave Maria, la pian",
     "c": "Franz Schubert",
-    "niv": "greu",
-    "txt": "1825. La origine e un cântec după un poem de Walter Scott, nu o rugăciune."
+    "niv": "greu"
    },
    {
     "f": "serenada.mxl",
@@ -628,7 +553,6 @@
     "t": "Serenada (Ständchen)",
     "c": "Franz Schubert",
     "niv": "greu",
-    "txt": "1828, ultimul lui an de viață. Transcrisă de Liszt.",
     "a": "Franz Liszt"
    },
    {
@@ -636,16 +560,14 @@
     "id": "Liebestraum nr. 3 - Franz Liszt",
     "t": "Liebestraum nr. 3",
     "c": "Franz Liszt",
-    "niv": "foarte greu",
-    "txt": "1850. Melodia trece de la o mână la alta, în mijlocul claviaturii."
+    "niv": "foarte greu"
    },
    {
     "f": "campanella.mxl",
     "id": "La Campanella - Franz Liszt",
     "t": "La Campanella",
     "c": "Franz Liszt",
-    "niv": "foarte greu",
-    "txt": "După un concert de vioară de Paganini. „Clopoțelul”: nota înaltă care tot revine."
+    "niv": "foarte greu"
    }
   ]
  },
@@ -662,72 +584,63 @@
     "id": "Greensleeves - melodie engleză, secolul 16",
     "t": "Greensleeves",
     "c": "melodie engleză, secolul 16",
-    "niv": "ușor",
-    "txt": "Autorul nu se știe. Legenda că ar fi scris-o Henric al VIII-lea e falsă."
+    "niv": "ușor"
    },
    {
     "f": "canon-usor.mxl",
     "id": "Canon în re, variantă ușoară - Johann Pachelbel",
     "t": "Canon în re, variantă ușoară",
     "c": "Johann Pachelbel",
-    "niv": "ușor",
-    "txt": "Aceleași opt note de bas se repetă de la început până la sfârșit."
+    "niv": "ușor"
    },
    {
     "f": "canon.mxl",
     "id": "Canon în re - Johann Pachelbel",
     "t": "Canon în re",
     "c": "Johann Pachelbel",
-    "niv": "mediu",
-    "txt": ""
+    "niv": "mediu"
    },
    {
     "f": "lacul-lebedelor.mxl",
     "id": "Lacul lebedelor, tema - Piotr Ilici Ceaikovski",
     "t": "Lacul lebedelor, tema",
     "c": "Piotr Ilici Ceaikovski",
-    "niv": "ușor",
-    "txt": "1877. La premieră a fost primit prost."
+    "niv": "ușor"
    },
    {
     "f": "vals-flori.mxl",
     "id": "Valsul florilor - Piotr Ilici Ceaikovski",
     "t": "Valsul florilor",
     "c": "Piotr Ilici Ceaikovski",
-    "niv": "mediu",
-    "txt": "1892, din Spărgătorul de nuci."
+    "niv": "mediu"
    },
    {
     "f": "zana-dulciurilor.mxl",
     "id": "Dansul zânei dulciurilor - Piotr Ilici Ceaikovski",
     "t": "Dansul zânei dulciurilor",
     "c": "Piotr Ilici Ceaikovski",
-    "niv": "greu",
-    "txt": "Scris pentru celestă, un instrument nou atunci."
+    "niv": "greu"
    },
    {
     "f": "dans-unguresc-5.mxl",
     "id": "Dansul unguresc nr. 5 - Johannes Brahms",
     "t": "Dansul unguresc nr. 5",
     "c": "Johannes Brahms",
-    "niv": "greu",
-    "txt": ""
+    "niv": "greu"
    },
    {
     "f": "entertainer.mxl",
     "id": "The Entertainer - Scott Joplin",
     "t": "The Entertainer",
     "c": "Scott Joplin",
-    "niv": "greu",
-    "txt": "1902. Joplin scria pe partituri să nu se cânte repede."
+    "niv": "greu"
    },
    {
     "f": "maple-leaf.mxl",
     "id": "Maple Leaf Rag - Scott Joplin",
     "t": "Maple Leaf Rag",
     "c": "Scott Joplin",
-    "niv": "foarte greu",
-    "txt": "1899."
+    "niv": "foarte greu"
    }
   ]
  }
