@@ -543,7 +543,7 @@ function parse(xml) {
   let sets = Object.values(by).filter((g) => g.length > 1).map((g) => ({ name: lines[g[0]].part, l: g.length < 3 ? g.slice(0, 2) : [g.slice(0, -1).reduce((x, y) => (lines[y].notes.length > lines[x].notes.length ? y : x)), g[g.length - 1]] }));
   if (!sets.length) sets = lines.length > 1 ? [{ name: '', l: [0, 1] }] : [{ name: '', l: [0] }];
   const T = (x) => ({ ...x, t: r4(bars[x.mi].t + x.rel) }), srt = (x, y) => x.t - y.t; let en = null; bars.forEach((b) => { if (b.es) en = b.es; b.en = en; if (b.ee) en = null; });
-  return { root, parts, bars, lines, tempi: tm, sets, nop: !!root.querySelector('miscellaneous-field[name="pedala"]'), ac: (root.querySelector('miscellaneous-field[name="acorduri"]') || {}).textContent || '', end: r4(t), dyn: dyn.map(T).sort(srt), wed: wed.map(T).sort(srt), ped: ped.map(T).sort(srt) };
+  return { root, parts, bars, lines, tempi: tm, sets, nop: !!root.querySelector('miscellaneous-field[name="pedala"]'), ord: (root.querySelector('miscellaneous-field[name="ordine"]') || {}).textContent || '', ac: (root.querySelector('miscellaneous-field[name="acorduri"]') || {}).textContent || '', end: r4(t), dyn: dyn.map(T).sort(srt), wed: wed.map(T).sort(srt), ped: ped.map(T).sort(srt) };
 }
 
 /* ---------- acordurile, deduse din note: pe măsură sau pe jumătate de măsură ---------- */
@@ -565,7 +565,7 @@ function chordAt(R, L, x, y) {
 }
 function acScrise(S) { // „0:Bm 2:Em …”: timpul și acordul, în tonalitatea originală
   const n = G.tr || 0, L = S.ac.split(' ').map((x) => { const [, t, l, a, suf, bl, ba] = x.match(/^([\d.]+):([A-G]|-)([#b]?)([^/]*)(?:\/([A-G])([#b]?))?$/); return { t: +t, l, a, suf, bl, ba }; }), pt = (l, a) => ((ST[l] + (a === '#' ? 1 : a ? -1 : 0) + n) % 12 + 12) % 12;
-  return L.map((x, i) => { if (x.l === '-') return null; const ct = CT.find((c) => c[0] === x.suf), q = pt(x.l, x.a), jos = x.bl ? SH[pt(x.bl, x.ba)] : '', end = L[i + 1] ? L[i + 1].t : S.end; let mi = S.bars.length - 1; while (mi > 0 && S.bars[mi].t > x.t + 1e-3) mi--; return { sc: 1, q, name: SH[q] + (/^[a-z]/.test(x.suf) ? '\u00a0' : '') + x.suf + (jos ? '/' + jos : ''), full: SH[q] + ' ' + ct[3] + (jos ? ', cu ' + jos + ' în bas' : ''), pcs: ct[1].map((k) => (q + k) % 12), iv: ct[1], suf: x.suf, t: x.t, end, mi }; }).filter(Boolean);
+  return L.map((x, i) => { if (x.l === '-') return null; const ct = CT.find((c) => c[0] === x.suf), q = pt(x.l, x.a), jos = x.bl ? (!n && x.ba === '#' && pt(x.bl, x.ba) === 10 ? 'La♯' : SH[pt(x.bl, x.ba)]) : '', end = L[i + 1] ? L[i + 1].t : S.end; let mi = S.bars.length - 1; while (mi > 0 && S.bars[mi].t > x.t + 1e-3) mi--; return { sc: 1, q, name: SH[q] + (/^[a-z]/.test(x.suf) ? '\u00a0' : '') + x.suf + (jos ? '/' + jos : ''), full: SH[q] + ' ' + ct[3] + (jos ? ', cu ' + jos + ' în bas' : ''), pcs: ct[1].map((k) => (q + k) % 12), iv: ct[1], suf: x.suf, t: x.t, end, mi }; }).filter(Boolean);
 }
 function chords(S, set) { // alege împărțirea piesei în acorduri care explică cel mai bine notele, fără schimbări inutile
   if (S.ac) return acScrise(S); const R = S.lines[set.l[0]].notes, L = set.l[1] == null ? [] : S.lines[set.l[1]].notes, U = [];
@@ -1323,6 +1323,7 @@ async function listen() { say(`Ascultă ${MN[hand]}, la ${pct}% din tempo.`, VO 
 let F = null;
 function order() { // ordinea în care se cântă măsurile, cu repetiții și volte
   const o = [], B1 = S.bars; let i = 0, from = 0, n = 1, g = 0;
+  if (S.ord) { const w = S.ord.trim().split(/\s+/).flatMap((z) => { const [p, q = p] = z.split('-').map(Number); return Array.from({ length: Math.max(0, q - p + 1) || 0 }, (y, j) => p - 1 + j); }); if (w.length && w.every((j) => B1[j])) return w; } // forma întregii piese, scrisă în partitură: „1-32 33-48 33-48 …”
   while (i < B1.length && g++ < 20000) {
     const x = B1[i]; if (x.rf && from !== i) { from = i; n = 1; }
     if (x.en && !x.en.includes(n)) { i++; continue; }
@@ -2423,7 +2424,7 @@ async function raft(pass) {
 }
 $('rf').onsubmit = (e) => { e.preventDefault(); const v = $('rp').value; if (!v.trim()) return; raftNote('Deschid…'); raft(v); };
 /* versiunea: pagina întreabă din când în când dacă a apărut una nouă */
-const VER = '29.12-2331'; $('ver').textContent = 'Versiunea ' + VER + '.'; const isNew = () => fetch('versiune.json?' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((x) => { if (x.v !== VER) $('upd').hidden = false; }).catch(() => {});
+const VER = '30.12-1553'; $('ver').textContent = 'Versiunea ' + VER + '.'; const isNew = () => fetch('versiune.json?' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((x) => { if (x.v !== VER) $('upd').hidden = false; }).catch(() => {});
 $('upd').querySelector('button').onclick = () => location.reload(); setInterval(() => { if (!document.hidden) isNew(); }, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) isNew(); }); setTimeout(isNew, 3000);
 if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 addEventListener('online', () => raft());

@@ -279,6 +279,23 @@
   ]
  },
  {
+  "id": "orga",
+  "nume": "Acompaniamente la orgă",
+  "sub": "Bas, acorduri și melodia dintre strofe",
+  "raft": true,
+  "text": [
+   "Stânga ține basul. Dreapta cântă melodia din instrumental, iar la strofă și la refren pune acordurile pe contratimp."
+  ],
+  "piese": [
+   {
+    "id": "Orgă în Si minor - acompaniament la orgă",
+    "t": "Orgă în Si minor",
+    "c": "",
+    "niv": "mediu"
+   }
+  ]
+ },
+ {
   "id": "beethoven",
   "nume": "Ludwig van Beethoven",
   "sub": "1770 Bonn – 1827 Viena · Germania și Austria",
